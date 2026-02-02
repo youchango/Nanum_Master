@@ -1,0 +1,97 @@
+import axios, { type AxiosInstance } from 'axios';
+import { message } from 'antd';
+
+// 환경 변수에서 기본 URL 가져오기 (없으면 로컬호스트)
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
+const apiClient: AxiosInstance = axios.create({
+  baseURL: BASE_URL,
+  timeout: 10000,
+  withCredentials: true,
+});
+
+// Request Interceptor: Removed for Cookie-Based Auth
+
+// Response Interceptor: 401 처리 등
+// Response Interceptor: 401 처리 등
+let isRefreshing = false;
+let failedQueue: any[] = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+
+  failedQueue = [];
+};
+
+apiClient.interceptors.response.use(
+  (response) => {
+    return response;
+  },
+  async (error) => {
+    const originalRequest = error.config;
+
+    // 401 Unauthorized 처리 (토큰 만료 등)
+    if (error.response && error.response.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        return new Promise(function (resolve, reject) {
+          failedQueue.push({ resolve, reject });
+        })
+          .then(() => {
+             // Cookie-based: No need to inject token into header
+            return apiClient(originalRequest);
+          })
+          .catch((err) => {
+            return Promise.reject(err);
+          });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        // Refresh Token으로 토큰 갱신 시도
+        // Master app needs withCredentials: true (added separately)
+        const { data } = await apiClient.post('/api/v1/auth/refresh');
+
+        // New tokens are in cookies (Set-Cookie)
+        const newAccessToken = data.data?.accessToken;
+        
+        processQueue(null, newAccessToken);
+        
+        return apiClient(originalRequest);
+
+      } catch (err) {
+         processQueue(err, null);
+
+          console.log('Refresh Failed - Logout Triggered');
+         //  localStorage.removeItem('accessToken'); // Removed
+         //  localStorage.removeItem('refreshToken'); // Removed
+          localStorage.removeItem('memberInfo');
+         sessionStorage.removeItem('auth-storage');
+         if (window.location.pathname !== '/login') {
+           window.location.href = '/login';
+         }
+         return Promise.reject(err);
+      } finally {
+        isRefreshing = false;
+      }
+    } else {
+       // Global Error Handling
+       if (error.response && error.response.data) {
+           const msg = error.response.data.message || error.response.data.error?.message;
+           if (msg) {
+               message.error(msg); // Show toast
+           }
+       }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default apiClient;

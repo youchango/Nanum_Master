@@ -1,0 +1,417 @@
+import React, { useState } from 'react';
+import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, DatePicker, Radio, Row, Col } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import { PictureOutlined, UploadOutlined } from '@ant-design/icons';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getBannerList, createBanner, updateBanner, deleteBanner, type BannerDTO } from '../../../services/adminService';
+import dayjs from 'dayjs';
+import TableActionButtons from '../../../components/common/TableActionButtons';
+import CommonTable from '../../../components/common/CommonTable';
+import SearchFilterBar from '../../../components/common/SearchFilterBar';
+
+const { Option } = Select;
+const { RangePicker } = DatePicker;
+
+const BannerListPage: React.FC = () => {
+    const queryClient = useQueryClient();
+    
+    // UI States
+    const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+    const [inputUseYn, setInputUseYn] = useState<string>('ALL');
+    const [inputType, setInputType] = useState<string>('title');
+    const [inputKeyword, setInputKeyword] = useState<string>('');
+
+    // Query States
+    const [queryDateRange, setQueryDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+    const [queryUseYn, setQueryUseYn] = useState<string>('ALL');
+    const [queryType, setQueryType] = useState<string>('title');
+    const [queryKeyword, setQueryKeyword] = useState<string>('');
+
+    const [pageSize, setPageSize] = useState<number>(20); // 100개씩 보기 (요청사항)
+    const [currentPage, setCurrentPage] = useState<number>(1);
+
+    // Create Mode
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [form] = Form.useForm();
+    const [fileList, setFileList] = useState<any[]>([]);
+
+    // Edit Mode
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [editForm] = Form.useForm();
+    const [editFileList, setEditFileList] = useState<any[]>([]);
+    const [editingId, setEditingId] = useState<number | null>(null);
+
+    const { data: bannerData, isLoading } = useQuery({
+        queryKey: ['bannerList', currentPage, pageSize, queryDateRange, queryUseYn, queryType, queryKeyword],
+        queryFn: () => getBannerList({
+            page: currentPage,
+            recordSize: pageSize,
+            searchStartDate: queryDateRange?.[0] ? queryDateRange[0].format('YYYY-MM-DD') : undefined,
+            searchEndDate: queryDateRange?.[1] ? queryDateRange[1].format('YYYY-MM-DD') : undefined,
+            searchUseYn: queryUseYn,
+            searchType: queryType,
+            searchKeyword: queryKeyword
+        }),
+        select: (res) => {
+            return res.data.data;
+        }
+    });
+
+    const onSearch = () => {
+        setCurrentPage(1);
+        setQueryDateRange(inputDateRange);
+        setQueryUseYn(inputUseYn);
+        setQueryType(inputType);
+        setQueryKeyword(inputKeyword);
+    };
+
+    const onReset = () => {
+        setInputDateRange(null);
+        setInputUseYn('ALL');
+        setInputType('title');
+        setInputKeyword('');
+        
+        setQueryDateRange(null);
+        setQueryUseYn('ALL');
+        setQueryType('title');
+        setQueryKeyword('');
+        
+        setCurrentPage(1);
+    };
+
+    // Create Mutation
+    const createMutation = useMutation({
+        mutationFn: (formData: FormData) => createBanner(formData),
+        onSuccess: () => {
+            message.success('배너가 등록되었습니다.');
+            setIsModalOpen(false);
+            form.resetFields();
+            setFileList([]);
+            queryClient.invalidateQueries({ queryKey: ['bannerList'] });
+        },
+        onError: () => message.error('등록 실패')
+    });
+
+    // Update Mutation
+    const updateMutation = useMutation({
+        mutationFn: ({ id, formData }: { id: number, formData: FormData }) => updateBanner(id, formData),
+        onSuccess: () => {
+            message.success('배너가 수정되었습니다.');
+            setIsEditModalOpen(false);
+            editForm.resetFields();
+            setEditFileList([]);
+            setEditingId(null);
+            queryClient.invalidateQueries({ queryKey: ['bannerList'] });
+        },
+        onError: () => message.error('수정 실패')
+    });
+
+    // Delete Mutation
+    const deleteMutation = useMutation({
+        mutationFn: (id: number) => deleteBanner(id),
+        onSuccess: () => {
+            message.success('배너가 삭제되었습니다.');
+            queryClient.invalidateQueries({ queryKey: ['bannerList'] });
+        },
+        onError: () => message.error('삭제 실패')
+    });
+
+    const handleCreate = (values: any) => {
+        if (fileList.length === 0) {
+            message.error('이미지 파일을 선택해주세요.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('title', values.title || '');
+        formData.append('bannerType', values.bannerType || 'MAIN_TOP');
+        formData.append('linkType', 'URL');
+        formData.append('linkUrl', values.linkUrl || '');
+        formData.append('deviceType', 'ALL');
+        formData.append('sortOrder', (values.sortOrder || 1).toString());
+        
+        formData.append('startDatetime', dayjs(values.period[0]).format('YYYY-MM-DDTHH:mm'));
+        formData.append('endDatetime', dayjs(values.period[1]).format('YYYY-MM-DDTHH:mm'));
+        formData.append('useYn', values.useYn || 'Y');
+        
+        if (fileList[0].originFileObj) {
+            formData.append('imageFile', fileList[0].originFileObj);
+        } else {
+            formData.append('imageFile', fileList[0]);
+        }
+
+        createMutation.mutate(formData);
+    };
+
+    const handleUpdate = (values: any) => {
+        if (!editingId) return;
+
+        const formData = new FormData();
+        formData.append('title', values.title || '');
+        formData.append('bannerType', values.bannerType || 'MAIN_TOP');
+        formData.append('linkType', 'URL');
+        formData.append('linkUrl', values.linkUrl || '');
+        formData.append('sortOrder', (values.sortOrder || 1).toString());
+        formData.append('deviceType', 'ALL');
+        
+        if (values.period) {
+            formData.append('startDatetime', dayjs(values.period[0]).format('YYYY-MM-DDTHH:mm'));
+            formData.append('endDatetime', dayjs(values.period[1]).format('YYYY-MM-DDTHH:mm'));
+        }
+        
+        formData.append('useYn', values.useYn || 'Y');
+
+        if (editFileList.length > 0) {
+             if (editFileList[0].originFileObj) {
+                formData.append('imageFile', editFileList[0].originFileObj);
+            }
+        }
+
+        updateMutation.mutate({ id: editingId, formData });
+    };
+
+    const openEditModal = (record: BannerDTO) => {
+        setEditingId(record.bannerId);
+        editForm.setFieldsValue({
+            title: record.title,
+            bannerType: record.bannerType,
+            linkUrl: record.linkUrl,
+            sortOrder: record.sortOrder,
+            useYn: record.useYn,
+            period: [dayjs(record.startDatetime), dayjs(record.endDatetime)]
+        });
+        setIsEditModalOpen(true);
+    };
+
+
+
+    const columns: ColumnsType<BannerDTO> = [
+        {
+            title: 'No',
+            key: 'no',
+            render: (_, __, index) => (currentPage - 1) * pageSize + index + 1
+        },
+        {
+            title: '제목',
+            dataIndex: 'title',
+            key: 'title',
+        },
+        {
+            title: '기간',
+            key: 'period',
+            render: (_, record) => (
+                <span style={{ fontSize: '13px' }}>
+                    {dayjs(record.startDatetime).format('YYYY-MM-DD HH:mm')} ~ <br/>
+                    {dayjs(record.endDatetime).format('YYYY-MM-DD HH:mm')}
+                </span>
+            )
+        },
+        {
+            title: '이동구분',
+            dataIndex: 'linkType',
+            key: 'linkType',
+        },
+        {
+            title: '이동경로',
+            dataIndex: 'linkUrl',
+            key: 'linkUrl',
+            ellipsis: true,
+        },
+        {
+            title: '이미지',
+            key: 'image',
+            render: (_, record) => (
+                <Image 
+                    width={80} 
+                    src={record.imageFileName ? `${record.imageFileName}` : 'https://via.placeholder.com/80x40?text=No+Image'} 
+                />
+            )
+        },
+        {
+            title: '사용유무',
+            dataIndex: 'useYn',
+            key: 'useYn',
+            render: (value) => value === 'Y' ? <span style={{color:'blue'}}>사용</span> : <span style={{color:'red'}}>미사용</span>
+        },
+        {
+            title: '등록일',
+            dataIndex: 'createdAt',
+            key: 'createdAt',
+            render: (value) => value ? dayjs(value).format('YYYY-MM-DD') : '-'
+        },
+        {
+            title: '관리',
+            key: 'action',
+            width: 150,
+            render: (_, record) => (
+                <TableActionButtons
+                    onEdit={() => openEditModal(record)}
+                    onDelete={() => deleteMutation.mutate(record.bannerId)}
+                    deleteTitle="배너 삭제"
+                />
+            )
+        }
+    ];
+
+    return (
+        <Card title="배너 관리" extra={<Button type="primary" icon={<PictureOutlined />} onClick={() => setIsModalOpen(true)}>배너 등록</Button>}>
+            
+            {/* Search Filter Area */}
+            <SearchFilterBar 
+                onSearch={onSearch} 
+                onReset={onReset}
+                pageSize={pageSize}
+                onPageSizeChange={(val) => {
+                    setPageSize(val);
+                    setCurrentPage(1);
+                }}
+            >
+                <RangePicker 
+                    value={inputDateRange}
+                    onChange={setInputDateRange}
+                    placeholder={['시작일', '종료일']}
+                />
+                <Select value={inputUseYn} onChange={setInputUseYn} style={{ width: 120 }}>
+                    <Option value="ALL">전체</Option>
+                    <Option value="Y">사용</Option>
+                    <Option value="N">미사용</Option>
+                </Select>
+                <Select 
+                    value={inputType} 
+                    onChange={setInputType}
+                    style={{ width: 120 }}
+                >
+                    <Option value="title">제목</Option>
+                </Select>
+                <Input 
+                    placeholder="검색어를 입력하세요" 
+                    value={inputKeyword}
+                    onChange={(e) => setInputKeyword(e.target.value)}
+                    onPressEnter={onSearch}
+                    style={{ width: 200 }}
+                />
+            </SearchFilterBar>
+
+            <CommonTable 
+                columns={columns} 
+                dataSource={bannerData?.bannerList || []} 
+                rowKey="bannerId"
+                loading={isLoading}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                totalCount={bannerData?.totalCount || 0}
+                onPageChange={setCurrentPage}
+            />
+
+            {/* Create Modal */}
+            <Modal
+                title="배너 등록"
+                open={isModalOpen}
+                onCancel={() => setIsModalOpen(false)}
+                footer={null}
+                width={600}
+            >
+                <Form form={form} layout="vertical" onFinish={handleCreate} initialValues={{ sortOrder: 1, useYn: 'Y', bannerType: 'MAIN_TOP' }}>
+                    <Form.Item name="title" label="제목" rules={[{ required: true, message: '제목을 입력해주세요' }]}>
+                        <Input placeholder="배너 제목 입력" />
+                    </Form.Item>
+                    
+                    <Row gutter={16}>
+                        <Col span={24}>
+                            <Form.Item name="useYn" label="사용 여부">
+                                <Radio.Group>
+                                    <Radio value="Y">사용</Radio>
+                                    <Radio value="N">미사용</Radio>
+                                </Radio.Group>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+
+                    <Form.Item name="period" label="게시 기간" rules={[{ required: true, message: '게시 기간을 선택해주세요' }]}>
+                        <RangePicker showTime format="YYYY-MM-DD HH:mm" style={{ width: '100%' }} />
+                    </Form.Item>
+                    
+                    <Form.Item name="linkUrl" label="링크 URL (선택)">
+                        <Input placeholder="https://..." />
+                    </Form.Item>
+                    
+                    <Form.Item name="sortOrder" label="노출 순서">
+                        <Input type="number" />
+                    </Form.Item>
+                    
+                    <Form.Item label="이미지 첨부" required>
+                        <Upload 
+                            listType="picture"
+                            maxCount={1}
+                            fileList={fileList}
+                            onChange={({ fileList }) => setFileList(fileList)}
+                            beforeUpload={() => false} 
+                        >
+                            <Button icon={<UploadOutlined />}>파일 선택</Button>
+                        </Upload>
+                    </Form.Item>
+
+                    <Button type="primary" htmlType="submit" block loading={createMutation.isPending}>
+                        등록
+                    </Button>
+                </Form>
+            </Modal>
+
+            {/* Edit Modal */}
+            <Modal
+                title="배너 수정"
+                open={isEditModalOpen}
+                onCancel={() => setIsEditModalOpen(false)}
+                footer={null}
+                width={600}
+            >
+                <Form form={editForm} layout="vertical" onFinish={handleUpdate}>
+                    <Form.Item name="title" label="제목" rules={[{ required: true, message: '제목을 입력해주세요' }]}>
+                        <Input placeholder="배너 제목 입력" />
+                    </Form.Item>
+
+                     <Row gutter={16}>
+                        <Col span={24}>
+                            <Form.Item name="useYn" label="사용 여부">
+                                <Radio.Group>
+                                    <Radio value="Y">사용</Radio>
+                                    <Radio value="N">미사용</Radio>
+                                </Radio.Group>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+
+                    <Form.Item name="period" label="게시 기간" rules={[{ required: true, message: '게시 기간을 선택해주세요' }]}>
+                        <RangePicker showTime format="YYYY-MM-DD HH:mm" style={{ width: '100%' }} />
+                    </Form.Item>
+
+                    <Form.Item name="linkUrl" label="링크 URL (선택)">
+                        <Input placeholder="https://..." />
+                    </Form.Item>
+
+                    <Form.Item name="sortOrder" label="노출 순서">
+                        <Input type="number" />
+                    </Form.Item>
+
+                    <Form.Item label="이미지 변경 (선택)">
+                        <Upload 
+                            listType="picture"
+                            maxCount={1}
+                            fileList={editFileList}
+                            onChange={({ fileList }) => setEditFileList(fileList)}
+                            beforeUpload={() => false} 
+                        >
+                            <Button icon={<UploadOutlined />}>파일 선택</Button>
+                        </Upload>
+                    </Form.Item>
+
+                    <Button type="primary" htmlType="submit" block loading={updateMutation.isPending}>
+                        수정 저장
+                    </Button>
+                </Form>
+            </Modal>
+        </Card>
+    );
+};
+
+export default BannerListPage;
