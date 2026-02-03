@@ -7,14 +7,13 @@ export default defineConfig({
   server: {
     proxy: {
       '/api/v1': {
-        // target: 'http://localhost:8090',
-        target: 'https://ctsoserver.ttcc.co.kr/',
+        target: 'http://localhost:8090', // Nanum Backend (Local)
+        // target: 'https://production-server.com/', // Production server (uncomment when deploying)
         changeOrigin: true,
         secure: false,
       },
       '/resources': {
         target: 'http://localhost:8090',
-        // target: 'https://',
         changeOrigin: true,
         secure: false,
       },

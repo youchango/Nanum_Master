@@ -2,11 +2,9 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
 interface MemberInfo {
-  memberId: number;
-  memberLogin: string;
-  memberName: string;
-  role: 'ROLE_USER' | 'ROLE_BIZ' | 'ROLE_MASTER';
-  companyCode?: string;
+  loginId: string;        // 백엔드: member.getMemberId() -> loginId
+  memberName: string;     // 백엔드: member.getMemberName()
+  role: string;           // 백엔드: member.getRole().name() -> "ROLE_MASTER", "ROLE_BIZ", "ROLE_USER"
 }
 
 interface AuthState {
