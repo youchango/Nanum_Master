@@ -7,8 +7,8 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 const UPLOAD_ENDPOINT = `${BASE_URL}/common/upload`;
 
 interface TextEditorProps {
-    value: string;
-    onChange: (data: string) => void;
+    value?: string;
+    onChange?: (data: string) => void;
     placeholder?: string;
 }
 
@@ -45,7 +45,7 @@ class MyUploadAdapter {
 
         xhr.open('POST', UPLOAD_ENDPOINT, true);
         xhr.responseType = 'json';
-        
+
         // Add Authorization header if token exists
         const token = localStorage.getItem('accessToken');
         if (token) {
@@ -124,7 +124,7 @@ const TextEditor: React.FC<TextEditorProps> = ({ value, onChange, placeholder })
                 }}
                 onChange={(_, editor) => {
                     const data = editor.getData();
-                    onChange(data);
+                    onChange?.(data);
                 }}
             />
             <style>{`
