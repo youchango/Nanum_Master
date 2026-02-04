@@ -1,82 +1,48 @@
 # 📊 프론트엔드 개발 진척도 (Frontend Progress)
 
 ## 📌 Summary
-- **Total Pages**: 25+
-- **Progress**: 0% (Init)
+- **Total Pages**: 30+
+- **Transition Status**: Pivoting to Shopping Mall Platform (Corporate Member Focus)
 
 ---
 
 ## 1. Master (관리자)
 - [x] **Dashboard** (`/dashboard`)
-    - [x] StatCards
-    - [ ] MonthlyChart
-    - [x] RecentRequests
-    - [x] Layout Customization (Full Width)
-- [x] **Service**
-    - [x] ServiceRequestList (`/services/requests`)
-    - [x] AssetList (`/assets`)
-    - [x] AssetForm (`/assets/new`)
-    - [x] FacilityManage (`/assets/:id/facilities`)
-    - [x] ScheduleGen (`/schedules/generate`)
-    - [x] ScheduleList (`/schedules`)
-- [x] **Inspection**
-    - [x] InspectionList (`/inspections`)
-        - [x] InspectionTable
-        - [x] PhotoGallery
-        - [ ] ApprovalAction
-- [x] **Member**
-    - [x] MemberList (`/members`)
-    - [ ] MemberForm (`/members/new`) (integrated in modal)
-- [x] **Billing**
-    - [x] BillingList (`/billing`)
-        - [x] GenerateBill (Batch)Table
-        - [ ] BillGenerateButton
-- [x] **Display**
-    - [x] BannerList (`/display/banners`)
-        - [x] BannerUpload
-    - [ ] PopupList (`/display/popups`)
-- [x] **Content**
-    - [x] NoticeList (`/contents/notices`)
-        - [x] NoticeFormt**
-- [x] **Support**
-    - [x] InquiryList (`/inquiries`)
-    - [x] InquiryReply (Modal)
+- [ ] **Product (상품 관리)**
+    - [x] CategoryManagement (`/products/categories`) - **Refactored**
+    - [ ] ProductList (`/products`)
+    - [ ] ProductForm (`/products/new`)
+- [ ] **Order (주문 관리)**
+    - [ ] OrderList (`/orders`)
+    - [ ] OrderDetail (`/orders/:id`)
+- [x] **Member (회원 관리)**
+    - [x] MemberList (`/members/users`)
+    - [ ] BizMemberList (`/members/biz`)
 - [x] **System**
     - [x] CodeList (`/codes`)
 
 ---
 
-## 2. Biz (업무 담당자)
-- [ ] **Home** (`/home`)
-    - [ ] TodaySchedule
-    - [ ] NoticeWidget
-- [ ] **Work**
-    - [ ] ScheduleList (`/schedules`)
-    - [ ] WorkDetail (`/schedules/:id`)
-    - [ ] InspectionForm (`/inspections/:id`)
-- [ ] **Attendance**
-    - [ ] VacationRequest (`/vacations`)
-- [ ] **My Info**
-    - [ ] MyPage (`/me`)
+## 2. Biz (기업회원)
+- [ ] **Dashboard** (`/home`)
+- [ ] **Info Management** (`/my/biz-info`) - **[New Task]** 사업자 정보 수정
+- [ ] **My Orders** (`/orders`)
 
 ---
 
-## 3. User (고객)
-- [ ] **Home** (`/`)
-    - [ ] LandingPage
-- [ ] **Service**
-    - [ ] ServiceApply (`/service/apply`)
-- [ ] **My Page**
-    - [ ] MyDashboard (`/my`)
-    - [ ] BillingHistory (`/my/billing`)
-- [ ] **Support**
-    - [ ] NoticeList (`/support/notices`)
-    - [ ] InquiryList (`/support/inquiries`)
+## 3. User (쇼핑몰 고객)
+- [ ] **Store Home** (`/`)
+- [ ] **Product List/Detail**
+    - [ ] Product List & Filter (**Corporate Only Filter**)
+    - [ ] Product Detail
+- [ ] **Cart** (`/cart`)
+- [ ] **Checkout** (`/checkout`)
+- [ ] **My Page** (`/my`)
 
 ---
 
 ## 4. Auth (공통)
-- [ ] **Login** (`/login`)
-    - [x] LoginForm
-    - [ ] SocialLogin
+- [x] **Login** (`/login`)
 - [ ] **Join** (`/join`)
+    - [ ] General Member Signup
+    - [ ] **Corporate Member Signup (Biz Info Form)** - **[New Task]**

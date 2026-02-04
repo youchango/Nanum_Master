@@ -12,6 +12,7 @@ import InquiryListPage from './pages/admin/support/InquiryListPage';
 import CodeListPage from './pages/admin/system/CodeListPage';
 import TermsManagePage from './pages/admin/system/TermsManagePage';
 import AccessDeniedPage from './pages/error/AccessDeniedPage';
+import CategoryManagement from './pages/admin/product/category/CategoryManagement';
 import MainLayout from './layouts/MainLayout';
 import { useAuthStore } from './store/useAuthStore';
 
@@ -59,8 +60,8 @@ function App() {
                   <Route path="members/users" element={<MemberListPage />} />
                   <Route path="members/biz" element={<MemberListPage />} />
 
-                  {/* Product Routes - Placeholder pages */}
-                  <Route path="products/categories" element={<div>카테고리 관리 (준비중)</div>} />
+                  {/* Product Routes */}
+                  <Route path="products/categories" element={<CategoryManagement />} />
                   <Route path="products" element={<div>상품 목록 (준비중)</div>} />
 
                   {/* Order & Delivery Routes - Placeholder */}
