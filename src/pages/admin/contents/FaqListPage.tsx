@@ -3,7 +3,7 @@ import { Card, Button, Input, Modal, Form, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FormOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getContentList, createContent, type ContentDTO } from '../../../services/adminService';
+import { contentService, type ContentDTO } from '../../../services/management/contentService';
 import dayjs from 'dayjs';
 import TextEditor from '../../../components/common/TextEditor';
 import CommonTable from '../../../components/common/CommonTable';
@@ -17,19 +17,19 @@ const FaqListPage: React.FC = () => {
     const [queryKeyword, setQueryKeyword] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [form] = Form.useForm();
-    
+
     // Pagination (Client-side)
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageSize, setPageSize] = useState<number>(20);
 
     const { data: contentData, isLoading } = useQuery({
         queryKey: ['faqList', queryKeyword],
-        queryFn: () => getContentList({ keyword: queryKeyword, searchType: 'FAQ' }),
+        queryFn: () => contentService.getList({ keyword: queryKeyword, searchType: 'FAQ' }),
         select: (res: any) => res.data.data.contentList || []
     });
 
     const createMutation = useMutation({
-        mutationFn: (data: Partial<ContentDTO>) => createContent(data),
+        mutationFn: (data: Partial<ContentDTO>) => contentService.create(data),
         onSuccess: () => {
             message.success('FAQ가 등록되었습니다.');
             setIsModalOpen(false);
@@ -82,28 +82,28 @@ const FaqListPage: React.FC = () => {
 
     return (
         <Card title="FAQ 관리" extra={<Button type="primary" icon={<FormOutlined />} onClick={() => setIsModalOpen(true)}>FAQ 등록</Button>}>
-             <SearchFilterBar 
-                onSearch={handleSearch} 
+            <SearchFilterBar
+                onSearch={handleSearch}
                 onReset={handleReset}
                 pageSize={pageSize}
                 onPageSizeChange={(val) => {
                     setPageSize(val);
                     setCurrentPage(1);
                 }}
-             >
-                <Input 
-                    placeholder="제목 검색" 
+            >
+                <Input
+                    placeholder="제목 검색"
                     value={inputKeyword}
                     onChange={(e) => setInputKeyword(e.target.value)}
                     onPressEnter={handleSearch}
-                    style={{ width: 200 }} 
+                    style={{ width: 200 }}
                     allowClear
                 />
             </SearchFilterBar>
-            
-            <CommonTable 
-                columns={columns} 
-                dataSource={contentData || []} 
+
+            <CommonTable
+                columns={columns}
+                dataSource={contentData || []}
                 rowKey="contentId"
                 loading={isLoading}
                 currentPage={currentPage}
@@ -123,14 +123,14 @@ const FaqListPage: React.FC = () => {
                     <Form.Item name="subject" label="제목" rules={[{ required: true }]}>
                         <Input />
                     </Form.Item>
-                    <Form.Item 
-                        name="contentBody" 
-                        label="내용" 
+                    <Form.Item
+                        name="contentBody"
+                        label="내용"
                         rules={[{ required: true, message: '내용을 입력해주세요.' }]}
                         trigger="onChange"
                         validateTrigger="onBlur"
                     >
-                        <TextEditor value="" onChange={() => {}} placeholder="내용을 입력하세요..." />
+                        <TextEditor value="" onChange={() => { }} placeholder="내용을 입력하세요..." />
                     </Form.Item>
                     <Button type="primary" htmlType="submit" block loading={createMutation.isPending}>
                         등록

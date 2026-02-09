@@ -10,7 +10,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import CommonTable from '../../../components/common/CommonTable';
 import SearchFilterBar from '../../../components/common/SearchFilterBar';
 import ActionButtons from '../../../components/common/ActionButtons';
-import { getProducts, deleteProduct } from '../../../services/product/productService';
+import { getProducts, deleteProduct, updateProductStatus } from '../../../services/product/productService';
 import type { Product, ProductSearchDTO } from '../../../services/product/productService';
 
 const ProductList: React.FC = () => {
@@ -31,13 +31,16 @@ const ProductList: React.FC = () => {
         },
     });
 
-    // const statusMutation = useMutation({
-    //     mutationFn: ({ id, status }: { id: number; status: string }) => updateProductStatus(id, status),
-    //     onSuccess: () => {
-    //         message.success('상태가 변경되었습니다.');
-    //         queryClient.invalidateQueries({ queryKey: ['products'] });
-    //     },
-    // });
+    const statusMutation = useMutation({
+        mutationFn: ({ id, status }: { id: number; status: string }) => updateProductStatus(id, status),
+        onSuccess: () => {
+            message.success('상태가 변경되었습니다.');
+            queryClient.invalidateQueries({ queryKey: ['products'] });
+        },
+        onError: (error: any) => {
+            message.error(`상태 변경 실패: ${error.message || '오류가 발생했습니다.'}`);
+        }
+    });
 
     const handleSearch = (values: any) => {
         setSearchParams({ ...searchParams, ...values, page: 1 });
@@ -47,9 +50,9 @@ const ProductList: React.FC = () => {
         deleteMutation.mutate(id);
     };
 
-    // const handleStatusChange = (id: number, status: string) => {
-    //     statusMutation.mutate({ id, status });
-    // };
+    const handleStatusChange = (id: number, status: string) => {
+        statusMutation.mutate({ id, status });
+    };
 
     const columns: ColumnsType<Product> = [
         {
@@ -84,15 +87,26 @@ const ProductList: React.FC = () => {
             title: '상태',
             dataIndex: 'status',
             key: 'status',
-            width: 100,
-            render: (status: string) => {
-                let color = 'default';
-                let text = '기타';
-                if (status === 'SALE') { color = 'success'; text = '판매중'; }
-                else if (status === 'STOP') { color = 'error'; text = '판매중지'; }
-                else if (status === 'SOLD_OUT') { color = 'warning'; text = '품절'; }
-                return <Tag color={color}>{text}</Tag>;
-            },
+            width: 120,
+            render: (status: string, record: Product) => (
+                <Select
+                    defaultValue={status}
+                    style={{ width: 100 }}
+                    onChange={(value) => handleStatusChange(record.id, value)}
+                    onClick={(e) => e.stopPropagation()}
+                    size="small"
+                >
+                    <Select.Option value="SALE">
+                        <Tag color="success">판매중</Tag>
+                    </Select.Option>
+                    <Select.Option value="STOP">
+                        <Tag color="error">판매중지</Tag>
+                    </Select.Option>
+                    <Select.Option value="SOLD_OUT">
+                        <Tag color="warning">품절</Tag>
+                    </Select.Option>
+                </Select>
+            ),
         },
         {
             title: '등록일',

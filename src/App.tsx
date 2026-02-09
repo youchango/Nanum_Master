@@ -3,6 +3,8 @@ import { ConfigProvider } from 'antd';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import LoginPage from './pages/auth/LoginPage';
 import DashboardPageV2 from './pages/admin/DashboardPageV2';
+import ShopListPage from './pages/admin/shop/ShopListPage';
+import ShopRegisterPage from './pages/admin/shop/ShopRegisterPage';
 import MemberListPage from './pages/admin/members/MemberListPage';
 import NoticeListPage from './pages/admin/contents/NoticeListPage';
 import FaqListPage from './pages/admin/contents/FaqListPage';
@@ -56,6 +58,11 @@ function App() {
                 <Route path="/admin" element={<MainLayout />}>
                   <Route path="dashboard" element={<DashboardPageV2 />} />
 
+                  {/* Shop Routes */}
+                  <Route path="shops" element={<ShopListPage />} />
+                  <Route path="shops/new" element={<ShopRegisterPage />} />
+                  <Route path="shops/:id" element={<ShopRegisterPage />} />
+
                   {/* Member Routes */}
                   <Route path="members/users" element={<MemberListPage />} />
                   <Route path="members/biz" element={<MemberListPage />} />
@@ -86,11 +93,6 @@ function App() {
                 </Route>
               </Route>
             </Route>
-
-            {/* User/Biz Routes (TODO) */}
-
-            {/* Default Redirect */}
-            <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
         </BrowserRouter>
       </ConfigProvider>

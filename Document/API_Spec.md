@@ -11,6 +11,14 @@ Base URL: `/api/v1/auth`
 | `POST` | `/login` | 로그인 | Login ID/PW로 인증하여 Access/Refresh Token을 발급합니다. (Cookie) |
 | `POST` | `/refresh` | 토큰 갱신 | Refresh Token을 사용하여 Access Token을 재발급합니다. |
 
+### 1.2 Admin Auth (관리자 전용)
+Base URL: `/api/v1/admin/auth`
+
+| Method | Endpoint | Summary | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/login` | 관리자 로그인 | 관리자 ID/PW로 인증하여 Access/Refresh Token을 발급합니다. |
+| `POST` | `/refresh` | 토큰 갱신 | 관리자 전용 Refresh Token을 사용하여 Access Token을 재발급합니다. |
+
 ## 2. Member (회원)
 
 ### 2.1 Admin (관리자용)
@@ -48,7 +56,7 @@ Base URL: `/api/v1/admin/codes`
 ## 4. Product (상품)
 
 ### 4.1 Admin Category (카테고리 관리)
-Base URL: `/api/v1/admin/category`
+Base URL: `/api/v1/admin/categories`
 
 | Method | Endpoint | Summary | Description |
 | :--- | :--- | :--- | :--- |

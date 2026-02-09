@@ -1,0 +1,89 @@
+import React from 'react';
+import { Table, Button, Space, Tag } from 'antd';
+import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import { getShopList } from '../../../services/shopService';
+import { PlusOutlined, EditOutlined } from '@ant-design/icons';
+import type { ColumnsType } from 'antd/es/table';
+import type { ShopDTO } from '../../../services/shopService';
+
+const ShopListPage: React.FC = () => {
+    const navigate = useNavigate();
+
+    const { data, isLoading, isError } = useQuery({
+        queryKey: ['shops'],
+        queryFn: getShopList
+    });
+
+    const columns: ColumnsType<ShopDTO> = [
+        {
+            title: '사이트 코드',
+            dataIndex: 'siteCd',
+            key: 'siteCd',
+        },
+        {
+            title: '상점명',
+            dataIndex: 'shopName',
+            key: 'shopName',
+        },
+        {
+            title: '도메인',
+            dataIndex: 'shopDomain',
+            key: 'shopDomain',
+        },
+        {
+            title: '운영 모드',
+            dataIndex: 'shopMode',
+            key: 'shopMode',
+            render: (mode: string) => (
+                <Tag color={mode === 'RUN' ? 'green' : 'orange'}>{mode}</Tag>
+            ), // Assuming RUN / DEV or similar
+        },
+        {
+            title: '상태',
+            dataIndex: 'shopStatus',
+            key: 'shopStatus',
+            render: (status: string) => (
+                <Tag color={status === 'OK' ? 'blue' : 'red'}>{status}</Tag>
+            ),
+        },
+        {
+            title: '관리',
+            key: 'action',
+            render: (_, record) => (
+                <Space size="middle">
+                    <Button
+                        type="text"
+                        icon={<EditOutlined />}
+                        onClick={() => navigate(`/admin/shops/${record.shopKey}`)}
+                    >
+                        수정
+                    </Button>
+                </Space>
+            ),
+        },
+    ];
+
+    if (isError) {
+        return <div>Error loading shops</div>;
+    }
+
+    return (
+        <div style={{ padding: 24, background: '#fff' }}>
+            <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between' }}>
+                <h2>상점 관리</h2>
+                <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/admin/shops/new')}>
+                    상점 등록
+                </Button>
+            </div>
+            <Table
+                columns={columns}
+                dataSource={data?.data}
+                rowKey="shopKey"
+                loading={isLoading}
+            />
+        </div>
+    );
+};
+
+export default ShopListPage;

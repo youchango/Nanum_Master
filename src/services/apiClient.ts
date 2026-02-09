@@ -43,7 +43,7 @@ apiClient.interceptors.response.use(
           failedQueue.push({ resolve, reject });
         })
           .then(() => {
-             // Cookie-based: No need to inject token into header
+            // Cookie-based: No need to inject token into header
             return apiClient(originalRequest);
           })
           .catch((err) => {
@@ -57,38 +57,38 @@ apiClient.interceptors.response.use(
       try {
         // Refresh Token으로 토큰 갱신 시도
         // Master app needs withCredentials: true (added separately)
-        const { data } = await apiClient.post('/api/v1/auth/refresh');
+        const { data } = await apiClient.post('/api/v1/admin/auth/refresh');
 
-        // New tokens are in cookies (Set-Cookie)
-        const newAccessToken = data.data?.accessToken;
-        
+        // New tokens are in cookies (Set-Cookie) and body
+        const newAccessToken = data.accessToken;
+
         processQueue(null, newAccessToken);
-        
+
         return apiClient(originalRequest);
 
       } catch (err) {
-         processQueue(err, null);
+        processQueue(err, null);
 
-          console.log('Refresh Failed - Logout Triggered');
-         //  localStorage.removeItem('accessToken'); // Removed
-         //  localStorage.removeItem('refreshToken'); // Removed
-          localStorage.removeItem('memberInfo');
-         sessionStorage.removeItem('auth-storage');
-         if (window.location.pathname !== '/login') {
-           window.location.href = '/login';
-         }
-         return Promise.reject(err);
+        console.log('Refresh Failed - Logout Triggered');
+        //  localStorage.removeItem('accessToken'); // Removed
+        //  localStorage.removeItem('refreshToken'); // Removed
+        localStorage.removeItem('memberInfo');
+        sessionStorage.removeItem('auth-storage');
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
+        return Promise.reject(err);
       } finally {
         isRefreshing = false;
       }
     } else {
-       // Global Error Handling
-       if (error.response && error.response.data) {
-           const msg = error.response.data.message || error.response.data.error?.message;
-           if (msg) {
-               message.error(msg); // Show toast
-           }
-       }
+      // Global Error Handling
+      if (error.response && error.response.data) {
+        const msg = error.response.data.message || error.response.data.error?.message;
+        if (msg) {
+          message.error(msg); // Show toast
+        }
+      }
     }
     return Promise.reject(error);
   }

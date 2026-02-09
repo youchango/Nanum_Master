@@ -131,7 +131,7 @@ export const getAssetDetails = (masterId: number) => {
 // Assuming standard search
 export const getAssetList = (params: SearchDTO) => {
     // Note: API Spec might differ, using generic admin assets endpoint
-    return apiClient.get('/admin/assets', { params }); 
+    return apiClient.get('/admin/assets', { params });
 };
 
 // 6. Facility
@@ -386,92 +386,11 @@ export const updateInspectionStatus = (inspectionId: number, status: string) => 
     });
 };
 
-// 11. Content (Notice)
-export interface ContentDTO {
-    contentId: number;
-    contentType: string; // NOTICE, FAQ, ETC
-    subject: string;
-    contentBody: string;
-    createdAt: string;
-    createdBy: string;
-}
 
-export const getContentList = (params: SearchDTO) => {
-    return apiClient.get('/admin/contents', { params });
-};
 
-export const getContentDetail = (contentId: number) => {
-    return apiClient.get(`/admin/contents/${contentId}`);
-};
 
-export const createContent = (data: Partial<ContentDTO>) => {
-    return apiClient.post('/admin/contents', data);
-};
 
-export const updateContent = (contentId: number, data: Partial<ContentDTO>) => {
-    return apiClient.put(`/admin/contents/${contentId}`, data);
-};
 
-export const deleteContent = (contentId: number) => {
-    return apiClient.delete(`/admin/contents/${contentId}`);
-};
-
-// 12. Banner
-export interface BannerDTO {
-    bannerId: number;
-    title: string;
-    bannerType: string;
-    linkType?: string;
-    linkUrl?: string; // or linkType
-    useYn: string;
-    sortOrder: number;
-    deviceType: string;
-    startDatetime: string;
-    endDatetime: string;
-    imageUrl?: string; // (deprecated)
-    imageFileName?: string; // from backend (stored filename)
-    createdAt?: string;
-}
-
-export const getBannerList = (params: SearchDTO) => {
-    return apiClient.get('/admin/banners', { params });
-};
-
-export const createBanner = (formData: FormData) => {
-    return apiClient.post('/admin/banners', formData);
-};
-
-export const updateBanner = (bannerId: number, formData: FormData) => {
-    return apiClient.put(`/admin/banners/${bannerId}`, formData);
-};
-
-export const deleteBanner = (bannerId: number) => {
-    return apiClient.delete(`/admin/banners/${bannerId}`);
-};
-
-// 13. Inquiry (Support)
-export interface InquiryDTO {
-    inquiryId: number;
-    memberId: number;
-    inquiryTypeCode?: number;
-    typeCode?: { codeId: number; codeName: string }; // Lazy loaded relation
-    title: string;
-    content: string;
-    answer?: string;
-    inquiryStatus: string; // WAITING, COMPLETE
-    writerName?: string;
-    answererName?: string;
-    createdAt: string;
-    answeredAt?: string;
-}
-
-export const getInquiryList = (params: SearchDTO) => {
-    return apiClient.get('/admin/inquiries', { params });
-};
-
-export const replyInquiry = (inquiryId: number, answer: string) => {
-    return apiClient.post(`/admin/inquiries/${inquiryId}/answer`, { answer });
-};
 
 // 14. Code (System)
 export interface CodeDTO {
@@ -500,45 +419,7 @@ export const deleteCode = (codeId: string) => {
 };
 
 // 14.1 Get Codes by Type
-// 15. Popup (Display)
-export interface PopupDTO {
-    popupId: number;
-    title: string;
-    contentImage?: string;
-    contentHtml?: string;
-    linkType: string;
-    linkUrl?: string;
-    width: number;
-    height: number;
-    posX: number;
-    posY: number;
-    closeType: string; // NEVER, DAY, ONCE
-    deviceType: string; // ALL, PC, MOBILE
-    startDatetime: string;
-    endDatetime: string;
-    useYn: string;
-    creatorName?: string;
-}
 
-export const getPopupList = (params: SearchDTO) => {
-    return apiClient.get('/admin/popups', { params });
-};
-
-export const getPopupDetail = (id: number) => {
-    return apiClient.get(`/admin/popups/${id}`);
-};
-
-export const createPopup = (formData: FormData) => {
-    return apiClient.post('/admin/popups', formData);
-};
-
-export const updatePopup = (id: number, formData: FormData) => {
-    return apiClient.put(`/admin/popups/${id}`, formData);
-};
-
-export const deletePopup = (id: number) => {
-    return apiClient.delete(`/admin/popups/${id}`);
-};
 
 export const getCodesByType = (codeType: string) => {
     return apiClient.get(`/admin/codes/api/types/${codeType}`);

@@ -38,11 +38,13 @@
 - [ ] **Cart** (`/cart`)
 - [ ] **Checkout** (`/checkout`)
 - [ ] **My Page** (`/my`)
+    - [ ] Dashboard
+    - [ ] Order History
 
 ---
 
 ## 4. Auth (공통)
-- [x] **Login** (`/login`)
+- [x] **Login** (`/login`) - **(Manager API Integrated)**
 - [ ] **Join** (`/join`)
     - [ ] General Member Signup
     - [ ] **Corporate Member Signup (Biz Info Form)** - **[New Task]**

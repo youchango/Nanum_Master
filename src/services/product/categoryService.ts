@@ -11,26 +11,26 @@ export interface ProductCategory {
 }
 
 export const getCategoryTree = async (): Promise<ProductCategory[]> => {
-  const response = await apiClient.get('/admin/category');
+  const response = await apiClient.get('/admin/categories');
   return response.data.data;
 };
 
 export const createCategory = async (data: Partial<ProductCategory>): Promise<ProductCategory> => {
-  const response = await apiClient.post('/admin/category', data);
+  const response = await apiClient.post('/admin/categories', data);
   return response.data.data;
 };
 
 export const updateCategory = async (id: number, data: Partial<ProductCategory>): Promise<ProductCategory> => {
-  const response = await apiClient.put(`/admin/category/${id}`, data);
+  const response = await apiClient.put(`/admin/categories/${id}`, data);
   return response.data.data;
 };
 
 export const deleteCategory = async (id: number): Promise<void> => {
-  await apiClient.delete(`/admin/category/${id}`);
+  await apiClient.delete(`/admin/categories/${id}`);
 };
 
 export const toggleUseYn = async (id: number, useYn: 'Y' | 'N'): Promise<void> => {
-  await apiClient.patch(`/admin/category/${id}/use-yn`, null, {
+  await apiClient.patch(`/admin/categories/${id}/use-yn`, null, {
     params: { useYn },
   });
 };

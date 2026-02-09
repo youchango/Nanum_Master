@@ -45,6 +45,14 @@ const MainLayout: React.FC = () => {
       onClick: () => navigate('/admin/dashboard'),
       requiredRoles: ['ROLE_MASTER']
     },
+    // Shop Management
+    {
+      key: 'shops',
+      label: '상점 관리',
+      icon: <AppstoreOutlined />, // Reusing icon or pick another
+      requiredRoles: ['ROLE_MASTER'],
+      onClick: () => navigate('/admin/shops'),
+    },
     // Member Management
     {
       key: 'members',

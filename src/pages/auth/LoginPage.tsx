@@ -16,22 +16,25 @@ const LoginPage: React.FC = () => {
     setLoading(true);
     try {
       // API call
-      const response = await apiClient.post('/auth/login', values);
-      const { accessToken, memberInfo } = response.data.data; // Assuming standard API response structure
-      
-      // Mock Login (Removed)ㄷ
+      const response = await apiClient.post('/admin/auth/login', {
+        id: values.loginId,
+        password: values.password
+      });
+      const { accessToken, manager } = response.data; // ManagerDTO.LoginResponse structure
+
+      // Mock Login (Removed)
       // await new Promise(resolve => setTimeout(resolve, 1000));
       // ...
 
-      login(accessToken, memberInfo);
+      // Store manager info instead of memberInfo
+      login(accessToken, manager);
       message.success('로그인 성공');
-      
-      // Redirect based on role
-      if (memberInfo.role === 'ROLE_MASTER') {
+
+      // Redirect based on manager type
+      if (manager.type === 'MASTER' || manager.type === 'ADMIN' || manager.type === 'SCM') {
         navigate('/admin/dashboard');
-      } else if (memberInfo.role === 'ROLE_BIZ') {
-        navigate('/biz/home');
       } else {
+        message.error('접근 권한이 없습니다.');
         navigate('/');
       }
 
@@ -44,12 +47,12 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div style={{ 
-      display: 'flex', 
-      justifyContent: 'center', 
-      alignItems: 'center', 
-      height: '100vh', 
-      background: '#f0f2f5' 
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      height: '100vh',
+      background: '#f0f2f5'
     }}>
       <Card style={{ width: 400, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
@@ -82,7 +85,7 @@ const LoginPage: React.FC = () => {
               로그인
             </Button>
           </Form.Item>
-          
+
           {/* <div style={{ textAlign: 'center' }}>
             <Button type="link" onClick={() => navigate('/join')}>
               회원가입

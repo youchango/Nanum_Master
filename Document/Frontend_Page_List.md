@@ -39,7 +39,7 @@
 | | ProductList | `/products` | `ProductFilter` **(기업회원 전용 필터 포함)** | |
 | **Order** | Cart | `/cart` | `CartItemList`, `PriceSummary` | |
 | | Checkout | `/checkout` | `AddressForm`, `PaymentMethod` | |
-| **My Page** | MyDashboard | `/my` | `RecentOrders`, `WishList` | |
+| **My Page** | MyDashboard | `/my` | `RecentOrders`, `WishListPreview` | |
 | | OrderHistory | `/my/orders` | `OrderList`, `ReviewButton` | |
 
 ---
@@ -49,5 +49,5 @@
 
 | Feature | Page Name | Path | Components | Spec |
 | :--- | :--- | :--- | :--- | :--- |
-| **Login** | LoginPage | `/login` | `LoginForm`, `SocialLogin` | |
+| **Login** | LoginPage | `/login` | `LoginForm`, `SocialLogin` | `ManagerController` (Admin Auth) |
 | **Join** | JoinPage | `/join` | `JoinForm` **(일반/기업 분기 처리)** | |

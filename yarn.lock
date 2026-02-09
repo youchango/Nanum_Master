@@ -4559,6 +4559,41 @@ __metadata:
   languageName: node
   linkType: hard
 
+"nanum-shopping-admin@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "nanum-shopping-admin@workspace:."
+  dependencies:
+    "@ant-design/icons": "npm:^6.1.0"
+    "@ckeditor/ckeditor5-build-classic": "npm:^41.4.2"
+    "@ckeditor/ckeditor5-react": "npm:^11.0.1"
+    "@eslint/js": "npm:^9.39.1"
+    "@tanstack/react-query": "npm:^5.90.16"
+    "@types/node": "npm:^25.0.7"
+    "@types/react": "npm:^19.2.5"
+    "@types/react-dom": "npm:^19.2.3"
+    "@types/react-router-dom": "npm:^5.3.3"
+    "@vitejs/plugin-react": "npm:^5.1.1"
+    antd: "npm:^6.1.4"
+    apexcharts: "npm:^5.3.6"
+    axios: "npm:^1.13.2"
+    dayjs: "npm:^1.11.19"
+    eslint: "npm:^9.39.1"
+    eslint-plugin-react-hooks: "npm:^7.0.1"
+    eslint-plugin-react-refresh: "npm:^0.4.24"
+    globals: "npm:^16.5.0"
+    react: "npm:^19.2.0"
+    react-apexcharts: "npm:^1.9.0"
+    react-daum-postcode: "npm:^3.2.0"
+    react-dom: "npm:^19.2.0"
+    react-router-dom: "npm:^6"
+    recharts: "npm:^3.6.0"
+    typescript: "npm:~5.9.3"
+    typescript-eslint: "npm:^8.46.4"
+    vite: "npm:^7.2.4"
+    zustand: "npm:^5.0.10"
+  languageName: unknown
+  linkType: soft
+
 "natural-compare@npm:^1.4.0":
   version: 1.4.0
   resolution: "natural-compare@npm:1.4.0"
@@ -5220,41 +5255,6 @@ __metadata:
   checksum: 10c0/51f261afc437e1112c3e7919478d6176ea83f7f7727864d8c2cce10f0b03a631d1911644a567348c3063c45abdae39718ba97abb073d22aa3538b9a53ae1e31c
   languageName: node
   linkType: hard
-
-"temp_fe@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "temp_fe@workspace:."
-  dependencies:
-    "@ant-design/icons": "npm:^6.1.0"
-    "@ckeditor/ckeditor5-build-classic": "npm:^41.4.2"
-    "@ckeditor/ckeditor5-react": "npm:^11.0.1"
-    "@eslint/js": "npm:^9.39.1"
-    "@tanstack/react-query": "npm:^5.90.16"
-    "@types/node": "npm:^25.0.7"
-    "@types/react": "npm:^19.2.5"
-    "@types/react-dom": "npm:^19.2.3"
-    "@types/react-router-dom": "npm:^5.3.3"
-    "@vitejs/plugin-react": "npm:^5.1.1"
-    antd: "npm:^6.1.4"
-    apexcharts: "npm:^5.3.6"
-    axios: "npm:^1.13.2"
-    dayjs: "npm:^1.11.19"
-    eslint: "npm:^9.39.1"
-    eslint-plugin-react-hooks: "npm:^7.0.1"
-    eslint-plugin-react-refresh: "npm:^0.4.24"
-    globals: "npm:^16.5.0"
-    react: "npm:^19.2.0"
-    react-apexcharts: "npm:^1.9.0"
-    react-daum-postcode: "npm:^3.2.0"
-    react-dom: "npm:^19.2.0"
-    react-router-dom: "npm:^6"
-    recharts: "npm:^3.6.0"
-    typescript: "npm:~5.9.3"
-    typescript-eslint: "npm:^8.46.4"
-    vite: "npm:^7.2.4"
-    zustand: "npm:^5.0.10"
-  languageName: unknown
-  linkType: soft
 
 "throttle-debounce@npm:^5.0.0, throttle-debounce@npm:^5.0.2":
   version: 5.0.2

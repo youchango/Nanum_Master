@@ -3,7 +3,8 @@ import { Card, Button, Input, Modal, Form, message, Select, Spin } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FormOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getContentList, createContent, updateContent, deleteContent, type ContentDTO, getCodesByType } from '../../../services/adminService';
+import { getCodesByType } from '../../../services/adminService';
+import { contentService, type ContentDTO } from '../../../services/management/contentService';
 import dayjs from 'dayjs';
 import TextEditor from '../../../components/common/TextEditor';
 import CommonTable from '../../../components/common/CommonTable';
@@ -14,9 +15,9 @@ const { Option } = Select;
 
 const ContentListPage: React.FC = () => {
     const queryClient = useQueryClient();
-    
 
-    
+
+
     // UI States
     const [inputKeyword, setInputKeyword] = useState('');
     const [inputContentTypeId, setInputContentTypeId] = useState<number>(18); // Default to PRODUCT (18)
@@ -24,7 +25,7 @@ const ContentListPage: React.FC = () => {
     // Query States
     const [queryKeyword, setQueryKeyword] = useState('');
     const [queryContentTypeId, setQueryContentTypeId] = useState<number>(18);
-    
+
     // Create Mode
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [form] = Form.useForm();
@@ -33,7 +34,7 @@ const ContentListPage: React.FC = () => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editForm] = Form.useForm();
     const [editingId, setEditingId] = useState<number | null>(null);
-    
+
     // Pagination (Client-side)
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageSize, setPageSize] = useState<number>(20);
@@ -47,17 +48,17 @@ const ContentListPage: React.FC = () => {
 
     const { data: contentData, isLoading } = useQuery({
         queryKey: ['contentList', queryKeyword, queryContentTypeId, currentPage, pageSize],
-        queryFn: () => getContentList({ 
-            keyword: queryKeyword, 
+        queryFn: () => contentService.getList({
+            keyword: queryKeyword,
             searchType: queryContentTypeId.toString(),
             page: currentPage,
-            recordSize: pageSize
+            size: pageSize
         }),
         select: (res: any) => res.data.data
     });
 
     // ... (Mutations)
-    
+
     // const createMutation ...
     // const updateMutation ...
     // const deleteMutation ...
@@ -66,7 +67,7 @@ const ContentListPage: React.FC = () => {
 
     // Create Mutation
     const createMutation = useMutation({
-        mutationFn: (data: Partial<ContentDTO>) => createContent(data),
+        mutationFn: (data: Partial<ContentDTO>) => contentService.create(data),
         onSuccess: () => {
             message.success('컨텐츠가 등록되었습니다.');
             setIsModalOpen(false);
@@ -78,7 +79,7 @@ const ContentListPage: React.FC = () => {
 
     // Update Mutation
     const updateMutation = useMutation({
-        mutationFn: ({ id, data }: { id: number, data: Partial<ContentDTO>}) => updateContent(id, data),
+        mutationFn: ({ id, data }: { id: number, data: Partial<ContentDTO> }) => contentService.update(id, data),
         onSuccess: () => {
             message.success('컨텐츠가 수정되었습니다.');
             setIsEditModalOpen(false);
@@ -91,7 +92,7 @@ const ContentListPage: React.FC = () => {
 
     // Delete Mutation
     const deleteMutation = useMutation({
-        mutationFn: (id: number) => deleteContent(id),
+        mutationFn: (id: number) => contentService.delete(id),
         onSuccess: () => {
             message.success('컨텐츠가 삭제되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['contentList'] });
@@ -118,7 +119,7 @@ const ContentListPage: React.FC = () => {
 
     const openEditModal = (record: ContentDTO) => {
         setEditingId(record.contentId);
-        
+
         editForm.setFieldsValue({
             contentTypeId: record.contentType,
             subject: record.subject,
@@ -185,7 +186,7 @@ const ContentListPage: React.FC = () => {
     if (isCodesLoading) return <Spin size="large" />;
 
     return (
-        <Card 
+        <Card
             title="컨텐츠 관리"
             extra={
                 <Button type="primary" icon={<FormOutlined />} onClick={() => setIsModalOpen(true)}>
@@ -194,8 +195,8 @@ const ContentListPage: React.FC = () => {
             }
         >
             {/* Search Filter */}
-            <SearchFilterBar 
-                onSearch={handleSearch} 
+            <SearchFilterBar
+                onSearch={handleSearch}
                 onReset={handleReset}
                 pageSize={pageSize}
                 onPageSizeChange={(val) => {
@@ -203,8 +204,8 @@ const ContentListPage: React.FC = () => {
                     setCurrentPage(1);
                 }}
             >
-                <Select 
-                    value={inputContentTypeId} 
+                <Select
+                    value={inputContentTypeId}
                     onChange={(val) => {
                         setInputContentTypeId(val);
                         // Manual trigger: don't search yet
@@ -217,19 +218,19 @@ const ContentListPage: React.FC = () => {
                         </Option>
                     ))}
                 </Select>
-                <Input 
-                    placeholder="제목 검색" 
+                <Input
+                    placeholder="제목 검색"
                     value={inputKeyword}
                     onChange={(e) => setInputKeyword(e.target.value)}
                     onPressEnter={handleSearch}
-                    style={{ width: 200 }} 
+                    style={{ width: 200 }}
                     allowClear
                 />
             </SearchFilterBar>
-            
-            <CommonTable 
-                columns={columns} 
-                dataSource={contentData?.contentList || []} 
+
+            <CommonTable
+                columns={columns}
+                dataSource={contentData?.contentList || []}
                 rowKey="contentId"
                 loading={isLoading}
                 currentPage={currentPage}
@@ -257,14 +258,14 @@ const ContentListPage: React.FC = () => {
                     <Form.Item name="subject" label="제목" rules={[{ required: true }]}>
                         <Input />
                     </Form.Item>
-                    <Form.Item 
-                        name="contentBody" 
-                        label="내용" 
+                    <Form.Item
+                        name="contentBody"
+                        label="내용"
                         rules={[{ required: true, message: '내용을 입력해주세요.' }]}
-                        trigger="onChange" 
+                        trigger="onChange"
                         validateTrigger="onBlur"
                     >
-                        <TextEditor value="" onChange={() => {}} placeholder="내용을 입력하세요..." />
+                        <TextEditor value="" onChange={() => { }} placeholder="내용을 입력하세요..." />
                     </Form.Item>
                     <Button type="primary" htmlType="submit" block loading={createMutation.isPending}>
                         등록
@@ -291,14 +292,14 @@ const ContentListPage: React.FC = () => {
                     <Form.Item name="subject" label="제목" rules={[{ required: true }]}>
                         <Input />
                     </Form.Item>
-                    <Form.Item 
-                        name="contentBody" 
-                        label="내용" 
+                    <Form.Item
+                        name="contentBody"
+                        label="내용"
                         rules={[{ required: true, message: '내용을 입력해주세요.' }]}
-                        trigger="onChange" 
+                        trigger="onChange"
                         validateTrigger="onBlur"
                     >
-                        <TextEditor value="" onChange={() => {}} placeholder="내용을 입력하세요..." />
+                        <TextEditor value="" onChange={() => { }} placeholder="내용을 입력하세요..." />
                     </Form.Item>
                     <Button type="primary" htmlType="submit" block loading={updateMutation.isPending}>
                         수정 저장

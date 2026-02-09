@@ -3,7 +3,7 @@ import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, DateP
 import type { ColumnsType } from 'antd/es/table';
 import { PictureOutlined, UploadOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getBannerList, createBanner, updateBanner, deleteBanner, type BannerDTO } from '../../../services/adminService';
+import { bannerService, type BannerDTO } from '../../../services/management/bannerService';
 import dayjs from 'dayjs';
 import TableActionButtons from '../../../components/common/TableActionButtons';
 import CommonTable from '../../../components/common/CommonTable';
@@ -14,7 +14,7 @@ const { RangePicker } = DatePicker;
 
 const BannerListPage: React.FC = () => {
     const queryClient = useQueryClient();
-    
+
     // UI States
     const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
     const [inputUseYn, setInputUseYn] = useState<string>('ALL');
@@ -43,9 +43,9 @@ const BannerListPage: React.FC = () => {
 
     const { data: bannerData, isLoading } = useQuery({
         queryKey: ['bannerList', currentPage, pageSize, queryDateRange, queryUseYn, queryType, queryKeyword],
-        queryFn: () => getBannerList({
+        queryFn: () => bannerService.getList({
             page: currentPage,
-            recordSize: pageSize,
+            size: pageSize,
             searchStartDate: queryDateRange?.[0] ? queryDateRange[0].format('YYYY-MM-DD') : undefined,
             searchEndDate: queryDateRange?.[1] ? queryDateRange[1].format('YYYY-MM-DD') : undefined,
             searchUseYn: queryUseYn,
@@ -70,18 +70,18 @@ const BannerListPage: React.FC = () => {
         setInputUseYn('ALL');
         setInputType('title');
         setInputKeyword('');
-        
+
         setQueryDateRange(null);
         setQueryUseYn('ALL');
         setQueryType('title');
         setQueryKeyword('');
-        
+
         setCurrentPage(1);
     };
 
     // Create Mutation
     const createMutation = useMutation({
-        mutationFn: (formData: FormData) => createBanner(formData),
+        mutationFn: (formData: FormData) => bannerService.create(formData),
         onSuccess: () => {
             message.success('배너가 등록되었습니다.');
             setIsModalOpen(false);
@@ -94,7 +94,7 @@ const BannerListPage: React.FC = () => {
 
     // Update Mutation
     const updateMutation = useMutation({
-        mutationFn: ({ id, formData }: { id: number, formData: FormData }) => updateBanner(id, formData),
+        mutationFn: ({ id, formData }: { id: number, formData: FormData }) => bannerService.update(id, formData),
         onSuccess: () => {
             message.success('배너가 수정되었습니다.');
             setIsEditModalOpen(false);
@@ -108,7 +108,7 @@ const BannerListPage: React.FC = () => {
 
     // Delete Mutation
     const deleteMutation = useMutation({
-        mutationFn: (id: number) => deleteBanner(id),
+        mutationFn: (id: number) => bannerService.delete(id),
         onSuccess: () => {
             message.success('배너가 삭제되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['bannerList'] });
@@ -129,11 +129,11 @@ const BannerListPage: React.FC = () => {
         formData.append('linkUrl', values.linkUrl || '');
         formData.append('deviceType', 'ALL');
         formData.append('sortOrder', (values.sortOrder || 1).toString());
-        
+
         formData.append('startDatetime', dayjs(values.period[0]).format('YYYY-MM-DDTHH:mm'));
         formData.append('endDatetime', dayjs(values.period[1]).format('YYYY-MM-DDTHH:mm'));
         formData.append('useYn', values.useYn || 'Y');
-        
+
         if (fileList[0].originFileObj) {
             formData.append('imageFile', fileList[0].originFileObj);
         } else {
@@ -153,16 +153,16 @@ const BannerListPage: React.FC = () => {
         formData.append('linkUrl', values.linkUrl || '');
         formData.append('sortOrder', (values.sortOrder || 1).toString());
         formData.append('deviceType', 'ALL');
-        
+
         if (values.period) {
             formData.append('startDatetime', dayjs(values.period[0]).format('YYYY-MM-DDTHH:mm'));
             formData.append('endDatetime', dayjs(values.period[1]).format('YYYY-MM-DDTHH:mm'));
         }
-        
+
         formData.append('useYn', values.useYn || 'Y');
 
         if (editFileList.length > 0) {
-             if (editFileList[0].originFileObj) {
+            if (editFileList[0].originFileObj) {
                 formData.append('imageFile', editFileList[0].originFileObj);
             }
         }
@@ -201,7 +201,7 @@ const BannerListPage: React.FC = () => {
             key: 'period',
             render: (_, record) => (
                 <span style={{ fontSize: '13px' }}>
-                    {dayjs(record.startDatetime).format('YYYY-MM-DD HH:mm')} ~ <br/>
+                    {dayjs(record.startDatetime).format('YYYY-MM-DD HH:mm')} ~ <br />
                     {dayjs(record.endDatetime).format('YYYY-MM-DD HH:mm')}
                 </span>
             )
@@ -221,9 +221,9 @@ const BannerListPage: React.FC = () => {
             title: '이미지',
             key: 'image',
             render: (_, record) => (
-                <Image 
-                    width={80} 
-                    src={record.imageFileName ? `${record.imageFileName}` : 'https://via.placeholder.com/80x40?text=No+Image'} 
+                <Image
+                    width={80}
+                    src={record.imageFileName ? `${record.imageFileName}` : 'https://via.placeholder.com/80x40?text=No+Image'}
                 />
             )
         },
@@ -231,7 +231,7 @@ const BannerListPage: React.FC = () => {
             title: '사용유무',
             dataIndex: 'useYn',
             key: 'useYn',
-            render: (value) => value === 'Y' ? <span style={{color:'blue'}}>사용</span> : <span style={{color:'red'}}>미사용</span>
+            render: (value) => value === 'Y' ? <span style={{ color: 'blue' }}>사용</span> : <span style={{ color: 'red' }}>미사용</span>
         },
         {
             title: '등록일',
@@ -255,10 +255,10 @@ const BannerListPage: React.FC = () => {
 
     return (
         <Card title="배너 관리" extra={<Button type="primary" icon={<PictureOutlined />} onClick={() => setIsModalOpen(true)}>배너 등록</Button>}>
-            
+
             {/* Search Filter Area */}
-            <SearchFilterBar 
-                onSearch={onSearch} 
+            <SearchFilterBar
+                onSearch={onSearch}
                 onReset={onReset}
                 pageSize={pageSize}
                 onPageSizeChange={(val) => {
@@ -266,7 +266,7 @@ const BannerListPage: React.FC = () => {
                     setCurrentPage(1);
                 }}
             >
-                <RangePicker 
+                <RangePicker
                     value={inputDateRange}
                     onChange={setInputDateRange}
                     placeholder={['시작일', '종료일']}
@@ -276,15 +276,15 @@ const BannerListPage: React.FC = () => {
                     <Option value="Y">사용</Option>
                     <Option value="N">미사용</Option>
                 </Select>
-                <Select 
-                    value={inputType} 
+                <Select
+                    value={inputType}
                     onChange={setInputType}
                     style={{ width: 120 }}
                 >
                     <Option value="title">제목</Option>
                 </Select>
-                <Input 
-                    placeholder="검색어를 입력하세요" 
+                <Input
+                    placeholder="검색어를 입력하세요"
                     value={inputKeyword}
                     onChange={(e) => setInputKeyword(e.target.value)}
                     onPressEnter={onSearch}
@@ -292,9 +292,9 @@ const BannerListPage: React.FC = () => {
                 />
             </SearchFilterBar>
 
-            <CommonTable 
-                columns={columns} 
-                dataSource={bannerData?.bannerList || []} 
+            <CommonTable
+                columns={columns}
+                dataSource={bannerData?.bannerList || []}
                 rowKey="bannerId"
                 loading={isLoading}
                 currentPage={currentPage}
@@ -315,7 +315,7 @@ const BannerListPage: React.FC = () => {
                     <Form.Item name="title" label="제목" rules={[{ required: true, message: '제목을 입력해주세요' }]}>
                         <Input placeholder="배너 제목 입력" />
                     </Form.Item>
-                    
+
                     <Row gutter={16}>
                         <Col span={24}>
                             <Form.Item name="useYn" label="사용 여부">
@@ -330,22 +330,22 @@ const BannerListPage: React.FC = () => {
                     <Form.Item name="period" label="게시 기간" rules={[{ required: true, message: '게시 기간을 선택해주세요' }]}>
                         <RangePicker showTime format="YYYY-MM-DD HH:mm" style={{ width: '100%' }} />
                     </Form.Item>
-                    
+
                     <Form.Item name="linkUrl" label="링크 URL (선택)">
                         <Input placeholder="https://..." />
                     </Form.Item>
-                    
+
                     <Form.Item name="sortOrder" label="노출 순서">
                         <Input type="number" />
                     </Form.Item>
-                    
+
                     <Form.Item label="이미지 첨부" required>
-                        <Upload 
+                        <Upload
                             listType="picture"
                             maxCount={1}
                             fileList={fileList}
                             onChange={({ fileList }) => setFileList(fileList)}
-                            beforeUpload={() => false} 
+                            beforeUpload={() => false}
                         >
                             <Button icon={<UploadOutlined />}>파일 선택</Button>
                         </Upload>
@@ -370,7 +370,7 @@ const BannerListPage: React.FC = () => {
                         <Input placeholder="배너 제목 입력" />
                     </Form.Item>
 
-                     <Row gutter={16}>
+                    <Row gutter={16}>
                         <Col span={24}>
                             <Form.Item name="useYn" label="사용 여부">
                                 <Radio.Group>
@@ -394,12 +394,12 @@ const BannerListPage: React.FC = () => {
                     </Form.Item>
 
                     <Form.Item label="이미지 변경 (선택)">
-                        <Upload 
+                        <Upload
                             listType="picture"
                             maxCount={1}
                             fileList={editFileList}
                             onChange={({ fileList }) => setEditFileList(fileList)}
-                            beforeUpload={() => false} 
+                            beforeUpload={() => false}
                         >
                             <Button icon={<UploadOutlined />}>파일 선택</Button>
                         </Upload>

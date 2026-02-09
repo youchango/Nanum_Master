@@ -3,7 +3,7 @@ import { Card, Button, Input, Modal, Form, Tag, Descriptions, message, Space, Da
 import type { ColumnsType } from 'antd/es/table';
 import { CommentOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getInquiryList, replyInquiry, type InquiryDTO } from '../../../services/adminService';
+import { inquiryService, type InquiryDTO } from '../../../services/management/inquiryService';
 import dayjs from 'dayjs';
 import CommonTable from '../../../components/common/CommonTable';
 import SearchFilterBar from '../../../components/common/SearchFilterBar';
@@ -14,7 +14,7 @@ const { Option } = Select;
 
 const InquiryListPage: React.FC = () => {
     const queryClient = useQueryClient();
-    
+
     // UI States
     const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
     const [inputStatus, setInputStatus] = useState<string>('ALL');
@@ -36,9 +36,9 @@ const InquiryListPage: React.FC = () => {
 
     const { data: inquiryData, isLoading } = useQuery({
         queryKey: ['inquiryList', currentPage, pageSize, queryDateRange, queryStatus, queryType, queryKeyword],
-        queryFn: () => getInquiryList({
+        queryFn: () => inquiryService.getList({
             page: currentPage,
-            recordSize: pageSize,
+            size: pageSize,
             searchStartDate: queryDateRange?.[0] ? queryDateRange[0].format('YYYY-MM-DD') : undefined,
             searchEndDate: queryDateRange?.[1] ? queryDateRange[1].format('YYYY-MM-DD') : undefined,
             searchStatus: queryStatus === 'ALL' ? undefined : queryStatus,
@@ -64,17 +64,17 @@ const InquiryListPage: React.FC = () => {
         setInputStatus('ALL');
         setInputType('ALL');
         setInputKeyword('');
-        
+
         setQueryDateRange(null);
         setQueryStatus('ALL');
         setQueryType('ALL');
         setQueryKeyword('');
-        
+
         setCurrentPage(1);
     };
 
     const replyMutation = useMutation({
-        mutationFn: ({ id, content }: { id: number, content: string }) => replyInquiry(id, content),
+        mutationFn: ({ id, content }: { id: number, content: string }) => inquiryService.reply(id, content),
         onSuccess: () => {
             message.success('답변이 등록되었습니다.');
             setIsModalOpen(false);
@@ -154,8 +154,8 @@ const InquiryListPage: React.FC = () => {
     return (
         <Card title="문의 관리">
             {/* Search Filter */}
-            <SearchFilterBar 
-                onSearch={onSearch} 
+            <SearchFilterBar
+                onSearch={onSearch}
                 onReset={onReset}
                 pageSize={pageSize}
                 onPageSizeChange={(val) => {
@@ -163,7 +163,7 @@ const InquiryListPage: React.FC = () => {
                     setCurrentPage(1);
                 }}
             >
-                <RangePicker 
+                <RangePicker
                     value={inputDateRange}
                     onChange={setInputDateRange}
                     placeholder={['시작일', '종료일']}
@@ -173,8 +173,8 @@ const InquiryListPage: React.FC = () => {
                     <Option value="WAITING">대기중</Option>
                     <Option value="COMPLETE">답변완료</Option>
                 </Select>
-                <Select 
-                    value={inputType} 
+                <Select
+                    value={inputType}
                     onChange={setInputType}
                     style={{ width: 120 }}
                 >
@@ -182,8 +182,8 @@ const InquiryListPage: React.FC = () => {
                     <Option value="title">제목</Option>
                     <Option value="writer">작성자</Option>
                 </Select>
-                <Input 
-                    placeholder="검색어를 입력하세요" 
+                <Input
+                    placeholder="검색어를 입력하세요"
                     value={inputKeyword}
                     onChange={(e) => setInputKeyword(e.target.value)}
                     onPressEnter={onSearch}
@@ -191,9 +191,9 @@ const InquiryListPage: React.FC = () => {
                 />
             </SearchFilterBar>
 
-            <CommonTable 
-                columns={columns} 
-                dataSource={inquiryData?.list || []} 
+            <CommonTable
+                columns={columns}
+                dataSource={inquiryData?.list || []}
                 rowKey="inquiryId"
                 loading={isLoading}
                 currentPage={currentPage}
@@ -220,13 +220,13 @@ const InquiryListPage: React.FC = () => {
                                 </pre>
                             </Descriptions.Item>
                         </Descriptions>
-                        
+
                         <div style={{ fontWeight: 'bold', marginTop: 10 }}>답변 작성</div>
                         <Form form={form} onFinish={handleReply}>
                             <Form.Item name="answer" rules={[{ required: true, message: '답변을 입력하세요' }]}>
-                                <TextArea 
-                                    rows={6} 
-                                    placeholder="답변 내용을 입력하세요..." 
+                                <TextArea
+                                    rows={6}
+                                    placeholder="답변 내용을 입력하세요..."
                                 />
                             </Form.Item>
                             <Button type="primary" htmlType="submit" block loading={replyMutation.isPending}>

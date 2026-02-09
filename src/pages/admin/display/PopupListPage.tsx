@@ -3,7 +3,7 @@ import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, Input
 import type { ColumnsType } from 'antd/es/table';
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getPopupList, createPopup, updatePopup, deletePopup, type PopupDTO } from '../../../services/adminService';
+import { popupService, type PopupDTO } from '../../../services/management/popupService';
 import dayjs from 'dayjs';
 import TableActionButtons from '../../../components/common/TableActionButtons';
 import CommonTable from '../../../components/common/CommonTable';
@@ -15,7 +15,7 @@ const { RangePicker } = DatePicker;
 
 const PopupListPage: React.FC = () => {
     const queryClient = useQueryClient();
-    
+
     // UI States
     const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
     const [inputUseYn, setInputUseYn] = useState<string>('ALL');
@@ -44,9 +44,9 @@ const PopupListPage: React.FC = () => {
 
     const { data: popupData, isLoading } = useQuery({
         queryKey: ['popupList', currentPage, pageSize, queryDateRange, queryUseYn, queryType, queryKeyword],
-        queryFn: () => getPopupList({
+        queryFn: () => popupService.getList({
             page: currentPage,
-            recordSize: pageSize,
+            size: pageSize,
             searchStartDate: queryDateRange?.[0] ? queryDateRange[0].format('YYYY-MM-DD') : undefined,
             searchEndDate: queryDateRange?.[1] ? queryDateRange[1].format('YYYY-MM-DD') : undefined,
             searchUseYn: queryUseYn,
@@ -74,13 +74,13 @@ const PopupListPage: React.FC = () => {
         setQueryUseYn('ALL');
         setQueryType('title');
         setQueryKeyword('');
-        
+
         setCurrentPage(1);
     };
 
     // Create Mutation
     const createMutation = useMutation({
-        mutationFn: (formData: FormData) => createPopup(formData),
+        mutationFn: (formData: FormData) => popupService.create(formData),
         onSuccess: () => {
             message.success('팝업이 등록되었습니다.');
             setIsModalOpen(false);
@@ -93,7 +93,7 @@ const PopupListPage: React.FC = () => {
 
     // Update Mutation
     const updateMutation = useMutation({
-        mutationFn: ({ id, formData }: { id: number, formData: FormData }) => updatePopup(id, formData),
+        mutationFn: ({ id, formData }: { id: number, formData: FormData }) => popupService.update(id, formData),
         onSuccess: () => {
             message.success('팝업이 수정되었습니다.');
             setIsEditModalOpen(false);
@@ -107,7 +107,7 @@ const PopupListPage: React.FC = () => {
 
     // Delete Mutation
     const deleteMutation = useMutation({
-        mutationFn: (id: number) => deletePopup(id),
+        mutationFn: (id: number) => popupService.delete(id),
         onSuccess: () => {
             message.success('삭제되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['popupList'] });
@@ -127,7 +127,7 @@ const PopupListPage: React.FC = () => {
         formData.append('useYn', values.useYn ? 'Y' : 'N');
         formData.append('linkType', 'URL');
         formData.append('linkUrl', values.linkUrl || '');
-        
+
         if (values.noticePeriod) {
             formData.append('startDatetime', values.noticePeriod[0].format('YYYY-MM-DDTHH:mm'));
             formData.append('endDatetime', values.noticePeriod[1].format('YYYY-MM-DDTHH:mm'));
@@ -156,7 +156,7 @@ const PopupListPage: React.FC = () => {
         formData.append('useYn', values.useYn ? 'Y' : 'N');
         formData.append('linkType', 'URL');
         formData.append('linkUrl', values.linkUrl || '');
-        
+
         if (values.noticePeriod) {
             formData.append('startDatetime', values.noticePeriod[0].format('YYYY-MM-DDTHH:mm'));
             formData.append('endDatetime', values.noticePeriod[1].format('YYYY-MM-DDTHH:mm'));
@@ -205,7 +205,7 @@ const PopupListPage: React.FC = () => {
             key: 'period',
             render: (_, record) => (
                 <div style={{ fontSize: '13px' }}>
-                    {dayjs(record.startDatetime).format('YYYY-MM-DD HH:mm')} ~ <br/>
+                    {dayjs(record.startDatetime).format('YYYY-MM-DD HH:mm')} ~ <br />
                     {dayjs(record.endDatetime).format('YYYY-MM-DD HH:mm')}
                 </div>
             )
@@ -241,7 +241,7 @@ const PopupListPage: React.FC = () => {
             title: '사용유무',
             dataIndex: 'useYn',
             key: 'useYn',
-            render: (val) => val === 'Y' ? <span style={{color:'blue'}}>사용</span> : <span style={{color:'red'}}>미사용</span>
+            render: (val) => val === 'Y' ? <span style={{ color: 'blue' }}>사용</span> : <span style={{ color: 'red' }}>미사용</span>
         },
         {
             title: '등록일',
@@ -254,7 +254,7 @@ const PopupListPage: React.FC = () => {
             key: 'action',
             width: 150,
             render: (_, record) => (
-                <TableActionButtons 
+                <TableActionButtons
                     onEdit={() => openEditModal(record)}
                     onDelete={() => deleteMutation.mutate(record.popupId)}
                     deleteTitle="팝업 삭제"
@@ -265,10 +265,10 @@ const PopupListPage: React.FC = () => {
 
     return (
         <Card title="팝업 관리" extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>팝업 등록</Button>}>
-            
+
             {/* Search Filter */}
-            <SearchFilterBar 
-                onSearch={onSearch} 
+            <SearchFilterBar
+                onSearch={onSearch}
                 onReset={onReset}
                 pageSize={pageSize}
                 onPageSizeChange={(val) => {
@@ -276,7 +276,7 @@ const PopupListPage: React.FC = () => {
                     setCurrentPage(1);
                 }}
             >
-                <RangePicker 
+                <RangePicker
                     value={inputDateRange}
                     onChange={setInputDateRange}
                     placeholder={['시작일', '종료일']}
@@ -286,15 +286,15 @@ const PopupListPage: React.FC = () => {
                     <Option value="Y">사용</Option>
                     <Option value="N">미사용</Option>
                 </Select>
-                <Select 
-                    value={inputType} 
+                <Select
+                    value={inputType}
                     onChange={setInputType}
                     style={{ width: 120 }}
                 >
                     <Option value="title">제목</Option>
                 </Select>
-                <Input 
-                    placeholder="검색어를 입력하세요" 
+                <Input
+                    placeholder="검색어를 입력하세요"
                     value={inputKeyword}
                     onChange={(e) => setInputKeyword(e.target.value)}
                     onPressEnter={onSearch}
@@ -302,9 +302,9 @@ const PopupListPage: React.FC = () => {
                 />
             </SearchFilterBar>
 
-            <CommonTable 
-                columns={columns} 
-                dataSource={popupData?.popupList || []} 
+            <CommonTable
+                columns={columns}
+                dataSource={popupData?.popupList || []}
                 rowKey="popupId"
                 loading={isLoading}
                 currentPage={currentPage}
@@ -321,17 +321,17 @@ const PopupListPage: React.FC = () => {
                 footer={null}
                 width={700}
             >
-                <Form 
-                    form={form} 
-                    layout="vertical" 
-                    onFinish={handleCreate} 
-                    initialValues={{ 
-                        width: 400, 
-                        height: 500, 
-                        posX: 0, 
-                        posY: 0, 
-                        closeType: 'DAY', 
-                        useYn: true 
+                <Form
+                    form={form}
+                    layout="vertical"
+                    onFinish={handleCreate}
+                    initialValues={{
+                        width: 400,
+                        height: 500,
+                        posX: 0,
+                        posY: 0,
+                        closeType: 'DAY',
+                        useYn: true
                     }}
                 >
                     <Form.Item name="title" label="팝업 제목" rules={[{ required: true, message: '제목을 입력해주세요' }]}>
@@ -376,7 +376,7 @@ const PopupListPage: React.FC = () => {
                     </Form.Item>
 
                     <Form.Item label="이미지 첨부 (이미지형일 경우)">
-                        <Upload 
+                        <Upload
                             listType="picture"
                             maxCount={1}
                             fileList={fileList}
@@ -405,10 +405,10 @@ const PopupListPage: React.FC = () => {
                 footer={null}
                 width={700}
             >
-                <Form 
-                    form={editForm} 
-                    layout="vertical" 
-                    onFinish={handleUpdate} 
+                <Form
+                    form={editForm}
+                    layout="vertical"
+                    onFinish={handleUpdate}
                 >
                     <Form.Item name="title" label="팝업 제목" rules={[{ required: true, message: '제목을 입력해주세요' }]}>
                         <Input placeholder="관리용 제목을 입력하세요" />
@@ -452,7 +452,7 @@ const PopupListPage: React.FC = () => {
                     </Form.Item>
 
                     <Form.Item label="이미지 변경 (선택)">
-                        <Upload 
+                        <Upload
                             listType="picture"
                             maxCount={1}
                             fileList={editFileList}
