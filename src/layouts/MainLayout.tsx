@@ -62,6 +62,7 @@ const MainLayout: React.FC = () => {
       children: [
         { key: '/admin/members/users', label: '일반 회원', onClick: () => navigate('/admin/members/users') },
         { key: '/admin/members/biz', label: '기업 회원', onClick: () => navigate('/admin/members/biz') },
+        { key: '/admin/members/managers', label: '관리자 관리', onClick: () => navigate('/admin/members/managers') },
       ],
     },
     // Product Management
