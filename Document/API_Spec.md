@@ -104,3 +104,33 @@ Base URL: `/api/v1/orders`
 ## 6. Delivery (배송)
 Base URL: `/api/deliveries`
 - *Current Implementation Empty*
+
+## 7. Site Management (사이트 관리)
+Base URL: `/api/v1/admin/sites`
+
+| Method | Endpoint | Summary | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/policy` | 내 사이트 정책 조회 | 로그인한 관리자의 `site_cd`에 해당하는 정책을 조회합니다. (ADMIN 용) |
+| `GET` | `/policy/{siteCd}` | 특정 사이트 정책 조회 | 특정 `site_cd`의 정책을 조회합니다. (MASTER 용) |
+| `PUT` | `/policy/{siteCd}` | 특정 사이트 정책 수정 | 특정 `site_cd`의 정책을 수정합니다. |
+| `GET` | `/` | 사이트 목록 조회 | **[MASTER 전용]** 관리 가능한 모든 사이트 목록을 조회합니다. |
+
+## 8. Auth Group (권한 그룹 관리)
+Base URL: `/api/v1/admin/auth-groups`
+
+| Method | Endpoint | Summary | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | 권한 그룹 목록 | 전체 권한 그룹 목록을 조회합니다. |
+| `POST` | `/` | 권한 그룹 생성 | 신규 권한 그룹을 생성합니다. |
+| `PUT` | `/{id}` | 권한 그룹 수정 | 권한 그룹 정보를 수정합니다. |
+| `DELETE` | `/{id}` | 권한 그룹 삭제 | 권한 그룹을 삭제합니다. |
+
+## 9. Menu (메뉴 관리)
+Base URL: `/api/v1/admin/menus`
+
+| Method | Endpoint | Summary | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | 메뉴 목록 조회 | 전체 메뉴 목록을 트리 구조로 조회합니다. |
+| `POST` | `/` | 메뉴 생성 | 신규 메뉴를 생성합니다. (상위 메뉴 ID 포함) |
+| `PUT` | `/{id}` | 메뉴 수정 | 메뉴 정보를 수정합니다. |
+| `DELETE` | `/{id}` | 메뉴 삭제 | 메뉴를 삭제합니다. |

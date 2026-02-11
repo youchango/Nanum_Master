@@ -20,6 +20,12 @@
     - [ ] BizMemberList (`/members/biz`)
 - [x] **System**
     - [x] CodeList (`/codes`)
+- [ ] **Site Management (사이트 관리)**
+    - [ ] SiteSettings (`/site/settings`) - **[New Task]** TextEditor Integration
+    - [x] CodeList (`/codes`)
+    - [ ] **System Settings**
+        - [ ] AuthGroup (`/auth/groups`) - **[New Task]** 권한 그룹 관리
+        - [ ] MenuList (`/menus`) - **[New Task]** 메뉴 관리 (Tree)
 
 ---
 

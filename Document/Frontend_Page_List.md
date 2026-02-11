@@ -13,7 +13,10 @@
 | | OrderDetail | `/orders/:id` | `OrderInfo`, `DeliveryTracking` | |
 | **Member** | MemberList | `/members/users` | `MemberTable`, `RoleFilter` | |
 | | BizMemberList | `/members/biz` | `BizTable`, `ApprovalAction` | |
+| **Auth** | AuthGroup | `/auth/groups` | `AuthGroupList`, `AuthGroupModal` | [API_Spec.md](API_Spec.md) |
+| **Menu** | MenuList | `/menus` | `MenuTree`, `MenuForm` | |
 | **Content** | NoticeList | `/contents/notices` | `NoticeTable`, `NoticeEditor` | |
+| **Site** | SiteSettings | `/site/settings` | `SitePolicyEditor`, `SiteTabs` | [API_Spec.md](API_Spec.md) |
 | **System** | CodeList | `/codes` | `CodeTree`, `CodeForm` | |
 
 ---

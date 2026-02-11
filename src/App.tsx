@@ -14,6 +14,7 @@ import PopupListPage from './pages/admin/display/PopupListPage';
 import InquiryListPage from './pages/admin/support/InquiryListPage';
 import CodeListPage from './pages/admin/system/CodeListPage';
 import TermsManagePage from './pages/admin/system/TermsManagePage';
+import SiteSettingsPage from './pages/site/SiteSettingsPage';
 import AccessDeniedPage from './pages/error/AccessDeniedPage';
 import CategoryManagement from './pages/admin/product/category/CategoryManagement';
 import MainLayout from './layouts/MainLayout';
@@ -55,7 +56,7 @@ function App() {
             {/* Protected Routes (Authenticated) */}
             <Route element={<ProtectedRoute />}>
               {/* Admin Role Only Routes */}
-              <Route element={<ProtectedRoute allowedRoles={['ROLE_MASTER']} />}>
+              <Route element={<ProtectedRoute allowedRoles={['ROLE_MASTER', 'ROLE_ADMIN']} />}>
                 <Route path="/admin" element={<MainLayout />}>
                   <Route path="dashboard" element={<DashboardPageV2 />} />
 
@@ -89,6 +90,7 @@ function App() {
                   {/* System Routes */}
                   <Route path="codes" element={<CodeListPage />} />
                   <Route path="system/terms" element={<TermsManagePage />} />
+                  <Route path="site/settings" element={<SiteSettingsPage />} />
 
                   {/* Default redirect */}
                   <Route index element={<Navigate to="dashboard" replace />} />
