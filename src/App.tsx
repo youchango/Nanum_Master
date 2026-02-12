@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom
 import { ConfigProvider } from 'antd';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import LoginPage from './pages/auth/LoginPage';
+import ScmSignupForm from './components/auth/ScmSignupForm';
 import DashboardPageV2 from './pages/admin/DashboardPageV2';
 import ShopListPage from './pages/admin/shop/ShopListPage';
 import ShopRegisterPage from './pages/admin/shop/ShopRegisterPage';
@@ -14,7 +15,7 @@ import PopupListPage from './pages/admin/display/PopupListPage';
 import InquiryListPage from './pages/admin/support/InquiryListPage';
 import CodeListPage from './pages/admin/system/CodeListPage';
 import TermsManagePage from './pages/admin/system/TermsManagePage';
-import SiteSettingsPage from './pages/site/SiteSettingsPage';
+import SiteSettingsPage from './pages/admin/site/SiteSettingsPage';
 import AccessDeniedPage from './pages/error/AccessDeniedPage';
 import CategoryManagement from './pages/admin/product/category/CategoryManagement';
 import MainLayout from './layouts/MainLayout';
@@ -51,6 +52,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup/scm" element={<ScmSignupForm />} />
             <Route path="/403" element={<AccessDeniedPage />} />
 
             {/* Protected Routes (Authenticated) */}

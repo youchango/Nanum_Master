@@ -1,56 +1,41 @@
-# 📑 프론트엔드 페이지 및 컴포넌트 정의서
+# Nanum Master Frontend Page List
 
-## 1. Master (관리자)
-> Base Path: `/admin`
+## 1. Auth (인증/공통)
+- `/login`: 로그인 페이지 (`LoginPage.tsx`)
+- `/signup/scm`: SCM 파트너 가입 (`ScmSignupForm.tsx`)
+- `/403`: 접근 거부 페이지 (`AccessDeniedPage.tsx`)
 
-| Feature | Page Name | Path | Components (Container/Presentational) | Related Spec |
-| :--- | :--- | :--- | :--- | :--- |
-| **Dashboard** | DashboardPage | `/dashboard` | `StatCards`, `MonthlyChart`, `RecentOrders` | [Master_Dashboard.md](Spec/Master_Dashboard.md) |
-| **Product** | CategoryManagement | `/products/categories` | `CategoryTreeView`, `CommonModalForm` | [API_Spec.md](API_Spec.md) |
-| | ProductList | `/products` | `CommonTable`, `SearchFilterBar` | |
-| | ProductForm | `/products/new` or `/:id` | `ProductBasicForm`, `ProductDetailEditor` | |
-| **Order** | OrderList | `/orders` | `OrderTable`, `OrderStatusBadge` | |
-| | OrderDetail | `/orders/:id` | `OrderInfo`, `DeliveryTracking` | |
-| **Member** | MemberList | `/members/users` | `MemberTable`, `RoleFilter` | |
-| | BizMemberList | `/members/biz` | `BizTable`, `ApprovalAction` | |
-| **Auth** | AuthGroup | `/auth/groups` | `AuthGroupList`, `AuthGroupModal` | [API_Spec.md](API_Spec.md) |
-| **Menu** | MenuList | `/menus` | `MenuTree`, `MenuForm` | |
-| **Content** | NoticeList | `/contents/notices` | `NoticeTable`, `NoticeEditor` | |
-| **Site** | SiteSettings | `/site/settings` | `SitePolicyEditor`, `SiteTabs` | [API_Spec.md](API_Spec.md) |
-| **System** | CodeList | `/codes` | `CodeTree`, `CodeForm` | |
+## 2. Admin: Dashboard (대시보드)
+- `/admin/dashboard`: 관리자 대시보드 (`DashboardPageV2.tsx`)
 
----
+## 3. Admin: Shop (상점 관리)
+- `/admin/shops`: 상점 목록 (`ShopListPage.tsx`)
+- `/admin/shops/new`: 상점 등록 (`ShopRegisterPage.tsx`)
+- `/admin/shops/:id`: 상점 상세/수정 (`ShopRegisterPage.tsx`)
 
-## 2. Biz (기업회원)
-> Base Path: `/biz` (또는 `/my` 하위)
+## 4. Admin: Member (회원 관리)
+- `/admin/members/users`: 일반 회원 목록 (`MemberListPage.tsx`)
+- `/admin/members/biz`: 기업 회원 목록 (`MemberListPage.tsx`)
+- `/admin/members/managers`: 관리자 목록 (`ManagerListPage.tsx`)
 
-| Feature | Page Name | Path | Components | Related Spec |
-| :--- | :--- | :--- | :--- | :--- |
-| **Dashboard** | BizDashboard | `/home` | `MyProductStats`, `OrderSummary` | |
-| **Info** | BizInfo | `/my/biz-info` | `BizInfoForm` **(New)** | |
-| **Order** | BizOrderList | `/orders` | `OrderTable` | |
+## 5. Admin: Product (상품 관리)
+- `/admin/products/categories`: 카테고리 관리 (`CategoryManagement.tsx`)
+- `/admin/products`: 상품 목록 (준비중)
 
----
+## 6. Admin: Order & Delivery (주문/배송)
+- `/admin/orders`: 주문 관리 (준비중)
+- `/admin/delivery`: 배송 관리 (준비중)
 
-## 3. User (쇼핑몰 고객 - 일반/기업 공통)
-> Base Path: `/`
+## 7. Admin: Marketing (전시 관리)
+- `/admin/display/banners`: 배너 관리 (`BannerListPage.tsx`)
+- `/admin/display/popups`: 팝업 관리 (`PopupListPage.tsx`)
 
-| Feature | Page Name | Path | Components | Related Spec |
-| :--- | :--- | :--- | :--- | :--- |
-| **Store** | LandingPage | `/` | `MainBanner`, `CategoryNav`, `ProductGrid` | |
-| | ProductDetail | `/products/:id` | `ProductImageGallery`, `OptionSelect` | |
-| | ProductList | `/products` | `ProductFilter` **(기업회원 전용 필터 포함)** | |
-| **Order** | Cart | `/cart` | `CartItemList`, `PriceSummary` | |
-| | Checkout | `/checkout` | `AddressForm`, `PaymentMethod` | |
-| **My Page** | MyDashboard | `/my` | `RecentOrders`, `WishListPreview` | |
-| | OrderHistory | `/my/orders` | `OrderList`, `ReviewButton` | |
+## 8. Admin: Customer Service (고객센터)
+- `/admin/inquiries`: 1:1 문의 관리 (`InquiryListPage.tsx`)
+- `/admin/contents/notices`: 공지사항 관리 (`NoticeListPage.tsx`)
+- `/admin/contents/faqs`: FAQ 관리 (`FaqListPage.tsx`)
 
----
-
-## 4. Auth (공통)
-> Base Path: `/auth` or Root
-
-| Feature | Page Name | Path | Components | Spec |
-| :--- | :--- | :--- | :--- | :--- |
-| **Login** | LoginPage | `/login` | `LoginForm`, `SocialLogin` | `ManagerController` (Admin Auth) |
-| **Join** | JoinPage | `/join` | `JoinForm` **(일반/기업 분기 처리)** | |
+## 9. Admin: System (시스템 관리)
+- `/admin/codes`: 공통 코드 관리 (`CodeListPage.tsx`)
+- `/admin/system/terms`: 약관 관리 (`TermsManagePage.tsx`)
+- `/admin/site/settings`: 사이트 설정 (`SiteSettingsPage.tsx`)

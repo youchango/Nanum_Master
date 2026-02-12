@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Card, Tabs, Typography, message, Select, Space, Spin } from 'antd';
-import { useAuthStore } from '../../store/useAuthStore';
-import SitePolicyEditor from '../../components/site/SitePolicyEditor';
-import apiClient from '../../services/apiClient';
+import { useAuthStore } from '../../../store/useAuthStore';
+import SitePolicyEditor from '../../../components/site/SitePolicyEditor';
+import apiClient from '../../../services/apiClient';
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -104,10 +104,10 @@ const SiteSettingsPage: React.FC = () => {
     if (!member) return <div>로그인이 필요합니다.</div>;
 
     const tabItems = [
-        { key: 'terms', label: '이용약관', children: <SitePolicyEditor value={policy.termsOfUse} onChange={(val) => setPolicy({ ...policy, termsOfUse: val })} /> },
-        { key: 'privacy', label: '개인정보처리방침', children: <SitePolicyEditor value={policy.privacyPolicy} onChange={(val) => setPolicy({ ...policy, privacyPolicy: val })} /> },
-        { key: 'legal', label: '법적고지', children: <SitePolicyEditor value={policy.legalNotice} onChange={(val) => setPolicy({ ...policy, legalNotice: val })} /> },
-        { key: 'footer', label: '푸터 정보', children: <SitePolicyEditor value={policy.footerInfo} onChange={(val) => setPolicy({ ...policy, footerInfo: val })} /> }
+        { key: 'terms', label: '이용약관', children: <SitePolicyEditor value={policy.termsOfUse} onChange={(val: string) => setPolicy({ ...policy, termsOfUse: val })} /> },
+        { key: 'privacy', label: '개인정보처리방침', children: <SitePolicyEditor value={policy.privacyPolicy} onChange={(val: string) => setPolicy({ ...policy, privacyPolicy: val })} /> },
+        { key: 'legal', label: '법적고지', children: <SitePolicyEditor value={policy.legalNotice} onChange={(val: string) => setPolicy({ ...policy, legalNotice: val })} /> },
+        { key: 'footer', label: '푸터 정보', children: <SitePolicyEditor value={policy.footerInfo} onChange={(val: string) => setPolicy({ ...policy, footerInfo: val })} /> }
     ];
 
     return (

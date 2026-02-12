@@ -21,11 +21,9 @@
 - [x] **System**
     - [x] CodeList (`/codes`)
 - [ ] **Site Management (사이트 관리)**
-    - [ ] SiteSettings (`/site/settings`) - **[New Task]** TextEditor Integration
+    - [x] SiteSettings (`/site/settings`) - **[Done]** TextEditor Integration & Moved
     - [x] CodeList (`/codes`)
-    - [ ] **System Settings**
-        - [ ] AuthGroup (`/auth/groups`) - **[New Task]** 권한 그룹 관리
-        - [ ] MenuList (`/menus`) - **[New Task]** 메뉴 관리 (Tree)
+    - [x] **Frontend Refresh** - Project Structure Cleanup & Dashboard Refactor
 
 ---
 
@@ -53,4 +51,4 @@
 - [x] **Login** (`/login`) - **(Manager API Integrated)**
 - [ ] **Join** (`/join`)
     - [ ] General Member Signup
-    - [ ] **Corporate Member Signup (Biz Info Form)** - **[New Task]**
+    - [x] **Corporate Member Signup (SCM Form)** - **[Done]** SCM Signup Implemented

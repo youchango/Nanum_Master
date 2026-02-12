@@ -224,7 +224,7 @@ const MainLayout: React.FC = () => {
               {!collapsed ? (
                 <>
                   <span style={{ fontSize: 15, color: '#555', fontWeight: 600 }}> {/* Darker gray, slightly bolder */}
-                    {member?.memberName || '관리자'}
+                    {member?.name || '관리자'}
                     <span style={{ fontSize: 13, color: '#888', fontWeight: 400, marginLeft: 2 }}>님</span> {/* Lighter '님' */}
                   </span>
                   <CaretDownFilled style={{ fontSize: 10, color: '#aaa', marginTop: 2 }} />

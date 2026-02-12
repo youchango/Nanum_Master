@@ -86,14 +86,17 @@ const LoginPage: React.FC = () => {
             </Button>
           </Form.Item>
 
-          {/* <div style={{ textAlign: 'center' }}>
-            <Button type="link" onClick={() => navigate('/join')}>
-              회원가입
+          <div style={{ textAlign: 'center' }}>
+            <Button type="link" onClick={() => navigate('/signup/scm')}>
+              SCM 파트너 회원가입
             </Button>
+            {/* <Button type="link" onClick={() => navigate('/join')}>
+              회원가입
+            </Button> */}
             <Button type="link">
               비밀번호 찾기
             </Button>
-          </div> */}
+          </div>
         </Form>
       </Card>
     </div>
