@@ -2,17 +2,17 @@ import React from 'react';
 import { Table, Button, Space, Tag } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { getShopList } from '../../../services/shopService';
 import { PlusOutlined, EditOutlined } from '@ant-design/icons';
+import { shopService } from '../../../services/admin/shop/shopService';
 import type { ColumnsType } from 'antd/es/table';
-import type { ShopDTO } from '../../../services/shopService';
+import type { ShopDTO } from '../../../services/admin/shop/shopService';
 
 const ShopListPage: React.FC = () => {
     const navigate = useNavigate();
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ['shops'],
-        queryFn: getShopList
+        queryFn: () => shopService.getList().then(res => res.data.data),
     });
 
     const columns: ColumnsType<ShopDTO> = [

@@ -3,7 +3,7 @@ import { Card, Button, Input, Modal, Form, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FormOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { contentService, type ContentDTO } from '../../../services/management/contentService';
+import { contentService, type ContentDTO } from '../../../services/admin/support/contentService';
 import dayjs from 'dayjs';
 import TextEditor from '../../../components/common/TextEditor';
 import CommonTable from '../../../components/common/CommonTable';

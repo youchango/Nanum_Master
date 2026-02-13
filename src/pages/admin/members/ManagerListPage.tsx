@@ -18,9 +18,9 @@ import {
     UserOutlined,
     SearchOutlined,
 } from '@ant-design/icons';
-import { managerService } from '../../../services/management/managerService';
-import type { Manager, CreateManagerRequest } from '../../../services/management/managerService';
-import { getShopList } from '../../../services/shopService';
+import { managerService } from '../../../services/admin/member/managerService';
+import type { Manager, CreateManagerRequest } from '../../../services/admin/member/managerService';
+import { shopService } from '../../../services/admin/shop/shopService';
 import { useAuthStore } from '../../../store/useAuthStore';
 
 const { Title } = Typography;
@@ -57,7 +57,7 @@ const ManagerListPage: React.FC = () => {
 
     const fetchShops = async () => {
         try {
-            const response = await getShopList();
+            const response = await shopService.getList();
             setShops(response.data);
         } catch (error) {
             console.error('Failed to fetch shops', error);

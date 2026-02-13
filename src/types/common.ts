@@ -4,6 +4,12 @@ export interface ResponseDTO<T> {
     data: T;
 }
 
+export interface ApiResponse<T> {
+    success: boolean;
+    data: T;
+    message: string | null;
+}
+
 export interface PageResponse<T> {
     content: T[];
     pageable: {

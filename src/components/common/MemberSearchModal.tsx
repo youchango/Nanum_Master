@@ -3,7 +3,7 @@ import { Modal, Input, Table, Button, Tag, Space, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { SearchOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { getMemberList, type MemberDTO } from '../../services/adminService';
+import { memberService, type MemberDTO } from '../../services/admin/member/memberService';
 
 interface MemberSearchModalProps {
     open: boolean;
@@ -15,10 +15,10 @@ interface MemberSearchModalProps {
     closeOnSelect?: boolean; // Whether to close modal after selection (default: true)
 }
 
-const MemberSearchModal: React.FC<MemberSearchModalProps> = ({ 
-    open, 
-    onCancel, 
-    onSelect, 
+const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
+    open,
+    onCancel,
+    onSelect,
     roleFilter,
     title = "회원 검색",
     disabledIds = [],
@@ -27,7 +27,7 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
     // UI Search States
     const [inputKeyword, setInputKeyword] = useState('');
     const [inputRole, setInputRole] = useState<string | undefined>(roleFilter);
-    
+
     // Query States
     const [queryKeyword, setQueryKeyword] = useState('');
     const [queryRole, setQueryRole] = useState<string | undefined>(roleFilter);
@@ -38,9 +38,9 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
 
     const { data: memberData, isLoading } = useQuery({
         queryKey: ['memberSearch', queryKeyword, queryRole, currentPage],
-        queryFn: () => getMemberList({ 
+        queryFn: () => memberService.getList({
             page: currentPage,
-            recordSize: pageSize,
+            size: pageSize,
             searchKeyword: queryKeyword, // memberName or memberLogin
             searchRole: queryRole
         }),
@@ -60,8 +60,8 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
         if (closeOnSelect) {
             onCancel();
         } else {
-             // Optional: Show feedback toast
-             // message.success(`${record.memberName} 님이 추가되었습니다.`); // Need to import message
+            // Optional: Show feedback toast
+            // message.success(`${record.memberName} 님이 추가되었습니다.`); // Need to import message
         }
     };
 
@@ -98,9 +98,9 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
             render: (_, record) => {
                 const isDisabled = disabledIds.includes(record.memberId!);
                 return (
-                    <Button 
-                        size="small" 
-                        type={isDisabled ? 'default' : 'primary'} 
+                    <Button
+                        size="small"
+                        type={isDisabled ? 'default' : 'primary'}
                         disabled={isDisabled}
                         onClick={() => handleRowSelect(record)}
                     >
@@ -121,7 +121,7 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
             destroyOnClose
         >
             <Space style={{ marginBottom: 16 }} wrap>
-                <Select 
+                <Select
                     placeholder="권한 선택"
                     style={{ width: 140 }}
                     value={inputRole}
@@ -134,10 +134,10 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
                     <Select.Option value="ROLE_MANAGER">현장 관리자</Select.Option>
                     <Select.Option value="ROLE_USER">일반 회원</Select.Option>
                 </Select>
-                <Input 
-                    placeholder="이름/ID 검색" 
-                    value={inputKeyword} 
-                    onChange={(e) => setInputKeyword(e.target.value)} 
+                <Input
+                    placeholder="이름/ID 검색"
+                    value={inputKeyword}
+                    onChange={(e) => setInputKeyword(e.target.value)}
                     onPressEnter={handleSearch}
                     style={{ width: 200 }}
                 />
@@ -146,7 +146,7 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
                 </Button>
             </Space>
 
-            <Table 
+            <Table
                 columns={columns}
                 dataSource={memberData?.memberList || []}
                 rowKey="memberId"

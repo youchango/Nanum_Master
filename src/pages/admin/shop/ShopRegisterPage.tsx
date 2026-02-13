@@ -2,8 +2,8 @@ import React, { useEffect } from 'react';
 import { Form, Input, Button, Select, Card, message, Row, Col } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createShop, getShopDetail, updateShop } from '../../../services/shopService';
-import type { ShopDTO } from '../../../services/shopService';
+import { shopService } from '../../../services/admin/shop/shopService';
+import type { ShopDTO } from '../../../services/admin/shop/shopService';
 
 const { Option } = Select;
 
@@ -16,7 +16,7 @@ const ShopRegisterPage: React.FC = () => {
 
     const { data: shopData } = useQuery({
         queryKey: ['shop', id],
-        queryFn: () => getShopDetail(Number(id)),
+        queryFn: () => shopService.getDetail(Number(id)),
         enabled: isEditMode
     });
 
@@ -27,7 +27,7 @@ const ShopRegisterPage: React.FC = () => {
     }, [shopData, form]);
 
     const createMutation = useMutation({
-        mutationFn: createShop,
+        mutationFn: (data: ShopDTO) => shopService.create(data),
         onSuccess: () => {
             message.success('상점이 등록되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['shops'] });
@@ -39,7 +39,7 @@ const ShopRegisterPage: React.FC = () => {
     });
 
     const updateMutation = useMutation({
-        mutationFn: (data: ShopDTO) => updateShop(Number(id), data),
+        mutationFn: (data: ShopDTO) => shopService.update(Number(id), data),
         onSuccess: () => {
             message.success('상점이 수정되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['shops'] });

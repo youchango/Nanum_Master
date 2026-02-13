@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, message, Select, Form, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { saveBasic, getBasic, type BasicDTO } from '../../../services/adminService';
+import { termService } from '../../../services/admin/system/termService';
+import type { TermDTO } from '../../../services/admin/system/termService';
 
 import TextEditor from '../../../components/common/TextEditor';
 
@@ -21,18 +22,18 @@ const TermsManagePage: React.FC = () => {
     const [form] = Form.useForm();
 
     // 2. 선택된 약관 내용 조회
-    const { data: termsData, isLoading: isContentLoading } = useQuery({
-        queryKey: ['basicTerms', selectedType],
-        queryFn: () => getBasic(selectedType),
+    const { data: termData, isLoading: isContentLoading } = useQuery({
+        queryKey: ['terms', selectedType],
+        queryFn: () => termService.get(selectedType),
         enabled: !!selectedType,
         select: (res) => res.data.data
     });
 
     // 3. 데이터 로드 시 폼 업데이트
     useEffect(() => {
-        if (termsData) {
+        if (termData) {
             form.setFieldsValue({
-                content: termsData.content
+                content: termData.content
             });
         } else {
             // 데이터가 없거나 새로운 경우
@@ -40,18 +41,16 @@ const TermsManagePage: React.FC = () => {
                 content: ''
             });
         }
-    }, [termsData, selectedType, form]);
+    }, [termData, selectedType, form]);
 
     // 4. 저장 Mutation
-    const mutation = useMutation({
-        mutationFn: (data: BasicDTO) => saveBasic(data),
+    const saveMutation = useMutation({
+        mutationFn: (data: TermDTO) => termService.save(data),
         onSuccess: () => {
             message.success('저장되었습니다.');
-            queryClient.invalidateQueries({ queryKey: ['basicTerms', selectedType] });
+            queryClient.invalidateQueries({ queryKey: ['terms', selectedType] });
         },
-        onError: () => {
-            message.error('저장 실패');
-        }
+        onError: () => message.error('저장 실패')
     });
 
     const handleSave = (values: { content: string }) => {
@@ -60,11 +59,11 @@ const TermsManagePage: React.FC = () => {
             return;
         }
 
-        const payload: BasicDTO = {
+        const payload: TermDTO = {
             type: selectedType,
             content: values.content
         };
-        mutation.mutate(payload);
+        saveMutation.mutate(payload);
     };
 
     const handleTypeChange = (val: string) => {
@@ -75,9 +74,9 @@ const TermsManagePage: React.FC = () => {
         <Card title="약관 관리">
             <div style={{ marginBottom: 16 }}>
                 <span style={{ marginRight: 8 }}>약관 종류:</span>
-                <Select 
-                    style={{ width: 200 }} 
-                    placeholder="선택하세요" 
+                <Select
+                    style={{ width: 200 }}
+                    placeholder="선택하세요"
                     value={selectedType}
                     onChange={handleTypeChange}
                 >
@@ -92,22 +91,20 @@ const TermsManagePage: React.FC = () => {
             {selectedType && (
                 <Spin spinning={isContentLoading}>
                     <Form form={form} layout="vertical" onFinish={handleSave}>
-                        <Form.Item 
-                            name="content" 
-                            label="약관 내용" 
+                        <Form.Item
+                            name="content"
+                            label="약관 내용"
                             rules={[{ required: true, message: '내용을 입력하세요.' }]}
-                            trigger="onChange" 
+                            trigger="onChange"
                             validateTrigger="onBlur"
                         >
-                            <TextEditor 
-                                value="" 
-                                onChange={() => {}} 
-                                placeholder="약관 내용을 입력하세요..." 
+                            <TextEditor
+                                placeholder="약관 내용을 입력하세요..."
                             />
                         </Form.Item>
-                        
+
                         <div style={{ textAlign: 'right' }}>
-                            <Button type="primary" htmlType="submit" loading={mutation.isPending}>
+                            <Button type="primary" htmlType="submit" loading={saveMutation.isPending}>
                                 저장
                             </Button>
                         </div>

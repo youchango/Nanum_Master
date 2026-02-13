@@ -3,7 +3,7 @@ import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, DateP
 import type { ColumnsType } from 'antd/es/table';
 import { PictureOutlined, UploadOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { bannerService, type BannerDTO } from '../../../services/management/bannerService';
+import { bannerService, type BannerDTO } from '../../../services/admin/display/bannerService';
 import dayjs from 'dayjs';
 import TableActionButtons from '../../../components/common/TableActionButtons';
 import CommonTable from '../../../components/common/CommonTable';

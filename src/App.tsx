@@ -3,7 +3,8 @@ import { ConfigProvider } from 'antd';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import LoginPage from './pages/auth/LoginPage';
 import ScmSignupForm from './components/auth/ScmSignupForm';
-import DashboardPageV2 from './pages/admin/DashboardPageV2';
+
+import DashboardPage from './pages/admin/DashboardPage';
 import ShopListPage from './pages/admin/shop/ShopListPage';
 import ShopRegisterPage from './pages/admin/shop/ShopRegisterPage';
 import MemberListPage from './pages/admin/members/MemberListPage';
@@ -60,7 +61,7 @@ function App() {
               {/* Admin Role Only Routes */}
               <Route element={<ProtectedRoute allowedRoles={['ROLE_MASTER', 'ROLE_ADMIN']} />}>
                 <Route path="/admin" element={<MainLayout />}>
-                  <Route path="dashboard" element={<DashboardPageV2 />} />
+                  <Route path="dashboard" element={<DashboardPage />} />
 
                   {/* Shop Routes */}
                   <Route path="shops" element={<ShopListPage />} />

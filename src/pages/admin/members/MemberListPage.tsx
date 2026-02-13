@@ -4,7 +4,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { UserAddOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import { memberService, type MemberDTO } from '../../../services/member/memberService';
+import { memberService, type MemberDTO } from '../../../services/admin/member/memberService';
 import dayjs from 'dayjs';
 import TableActionButtons from '../../../components/common/TableActionButtons';
 import CommonTable from '../../../components/common/CommonTable';

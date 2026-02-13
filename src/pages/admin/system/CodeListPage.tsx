@@ -3,7 +3,8 @@ import { Card, Button, Input, Modal, Form, Select, message, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FolderOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getCodeList, createCode, updateCode, deleteCode, type CodeDTO } from '../../../services/adminService';
+import { codeService } from '../../../services/admin/system/codeService';
+import type { CodeDTO } from '../../../services/admin/system/codeService';
 import CommonTable from '../../../components/common/CommonTable';
 import TableActionButtons from '../../../components/common/TableActionButtons';
 import SearchFilterBar from '../../../components/common/SearchFilterBar';
@@ -20,45 +21,60 @@ const CodeListPage: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingCode, setEditingCode] = useState<CodeDTO | null>(null);
     const [form] = Form.useForm();
-    
+
     // Pagination (Client-side)
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageSize, setPageSize] = useState<number>(100);
 
-    const { data: codeData, isLoading } = useQuery({
-        queryKey: ['codeList', queryKeyword, currentPage, pageSize],
-        queryFn: () => getCodeList({ 
-            keyword: queryKeyword,
+    const searchParams = {
+        keyword: queryKeyword,
+    };
+
+    interface CodeListResponse {
+        codeList: CodeDTO[];
+        totalCount: number;
+    }
+
+    const { data: codeData, isLoading } = useQuery<CodeListResponse>({
+        queryKey: ['codeList', JSON.stringify(searchParams), currentPage, pageSize],
+        queryFn: () => codeService.getList({
+            ...searchParams,
             page: currentPage,
-            recordSize: pageSize
-        }),
-        select: (res) => res.data.data
+            size: pageSize
+        }).then(res => res.data.data),
+        placeholderData: (previousData) => previousData,
     });
 
     const createMutation = useMutation({
-        mutationFn: (data: CodeDTO) => createCode(data),
+        mutationFn: (data: CodeDTO) => codeService.create(data),
         onSuccess: () => {
-            message.success('코드가 생성되었습니다.');
-            closeModal();
+            message.success('코드가 등록되었습니다.');
+            setIsModalOpen(false);
+            form.resetFields();
             queryClient.invalidateQueries({ queryKey: ['codeList'] });
-        }
+        },
+        onError: () => message.error('등록 실패')
     });
 
     const updateMutation = useMutation({
-        mutationFn: (data: CodeDTO) => updateCode(data.codeId, data),
+        mutationFn: (data: CodeDTO) => codeService.update(data.codeId, data),
         onSuccess: () => {
             message.success('코드가 수정되었습니다.');
-            closeModal();
+            setIsModalOpen(false); // Assuming setIsEditModalOpen is setIsModalOpen
+            form.resetFields(); // Assuming editForm is form
+            setEditingCode(null); // Assuming setEditingId is setEditingCode
             queryClient.invalidateQueries({ queryKey: ['codeList'] });
-        }
+        },
+        onError: () => message.error('수정 실패')
     });
 
     const deleteMutation = useMutation({
-        mutationFn: (id: string) => deleteCode(id),
+        mutationFn: (id: string) => codeService.delete(id),
         onSuccess: () => {
             message.success('코드가 삭제되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['codeList'] });
-        }
+        },
+        onError: () => message.error('삭제 실패')
     });
 
     const closeModal = () => {
@@ -151,8 +167,8 @@ const CodeListPage: React.FC = () => {
 
     return (
         <Card title="코드 관리" extra={<Button type="primary" icon={<FolderOutlined />} onClick={() => setIsModalOpen(true)}>코드 등록</Button>}>
-            <SearchFilterBar 
-                onSearch={handleSearch} 
+            <SearchFilterBar
+                onSearch={handleSearch}
                 onReset={handleReset}
                 pageSize={pageSize}
                 onPageSizeChange={(val) => {
@@ -160,19 +176,19 @@ const CodeListPage: React.FC = () => {
                     setCurrentPage(1);
                 }}
             >
-                <Input 
-                    placeholder="코드명/ID 검색" 
+                <Input
+                    placeholder="코드명/ID 검색"
                     value={inputKeyword}
                     onChange={(e) => setInputKeyword(e.target.value)}
                     onPressEnter={handleSearch}
-                    style={{ width: 200 }} 
+                    style={{ width: 200 }}
                     allowClear
                 />
             </SearchFilterBar>
-            
-            <CommonTable 
-                columns={columns} 
-                dataSource={codeData?.codeList || []} 
+
+            <CommonTable
+                columns={columns}
+                dataSource={codeData?.codeList || []}
                 rowKey="codeId"
                 loading={isLoading}
                 currentPage={currentPage}
@@ -206,7 +222,7 @@ const CodeListPage: React.FC = () => {
                             <Option value="N">미사용 (N)</Option>
                         </Select>
                     </Form.Item>
-                    
+
                     <Button type="primary" htmlType="submit" block loading={createMutation.isPending || updateMutation.isPending}>
                         {editingCode ? '수정' : '등록'}
                     </Button>

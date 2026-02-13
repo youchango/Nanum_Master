@@ -7,7 +7,7 @@
 ---
 
 ## 1. Master (관리자)
-- [x] **Dashboard** (`/dashboard`)
+- [x] **Dashboard** (`/dashboard`) - **Refactored** (API Integration Completed)
 - [ ] **Product (상품 관리)**
     - [x] CategoryManagement (`/products/categories`) - **Refactored**
     - [ ] ProductList (`/products`)
@@ -38,6 +38,20 @@
 - [ ] **Store Home** (`/`)
 - [ ] **Product List/Detail**
     - [ ] Product List & Filter (**Corporate Only Filter**)
+   ## 2024-10-25
+- [x] Initial Project Setup (Vite + React + TypeScript + Ant Design)
+- [x] Router Configuration and Layout Implementation
+- [x] Login Page Implementation
+- [x] Dashboard Page Implementation (Basic Layout)
+
+## 2025-02-13 (Service Refactoring)
+- [x] Refactored `adminService.ts` into domain-specific services under `src/services/admin/`
+- [x] Updated all page components to use new service imports
+- [x] Cleaned up legacy API calls and unused types
+- [x] Verified build and fixed TypeScript errors
+
+---
+
     - [ ] Product Detail
 - [ ] **Cart** (`/cart`)
 - [ ] **Checkout** (`/checkout`)

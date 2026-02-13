@@ -1,4 +1,4 @@
-import apiClient from './apiClient';
+import apiClient from '../../apiClient';
 // --- Types ---
 export interface ShopDTO {
     shopKey?: number;
@@ -31,23 +31,20 @@ export interface ShopDTO {
 }
 
 // --- API Functions ---
+export const shopService = {
+    getList: () => {
+        return apiClient.get('/admin/shops');
+    },
 
-// 1. Shop List
-export const getShopList = () => {
-    return apiClient.get('/admin/shops');
-};
+    getDetail: (shopKey: number) => {
+        return apiClient.get(`/admin/shops/${shopKey}`);
+    },
 
-// 2. Shop Detail
-export const getShopDetail = (shopKey: number) => {
-    return apiClient.get(`/admin/shops/${shopKey}`);
-};
+    create: (data: ShopDTO) => {
+        return apiClient.post('/admin/shops', data);
+    },
 
-// 3. Create Shop
-export const createShop = (data: ShopDTO) => {
-    return apiClient.post('/admin/shops', data);
-};
-
-// 4. Update Shop
-export const updateShop = (shopKey: number, data: ShopDTO) => {
-    return apiClient.put(`/admin/shops/${shopKey}`, data);
+    update: (shopKey: number, data: ShopDTO) => {
+        return apiClient.put(`/admin/shops/${shopKey}`, data);
+    }
 };

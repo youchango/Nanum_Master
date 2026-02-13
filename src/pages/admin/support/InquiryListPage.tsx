@@ -3,7 +3,7 @@ import { Card, Button, Input, Modal, Form, Tag, Descriptions, message, Space, Da
 import type { ColumnsType } from 'antd/es/table';
 import { CommentOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { inquiryService, type InquiryDTO } from '../../../services/management/inquiryService';
+import { inquiryService, type InquiryDTO } from '../../../services/admin/support/inquiryService';
 import dayjs from 'dayjs';
 import CommonTable from '../../../components/common/CommonTable';
 import SearchFilterBar from '../../../components/common/SearchFilterBar';

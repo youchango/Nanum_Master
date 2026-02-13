@@ -3,7 +3,8 @@ import { Card, Button, DatePicker, Tag, message, Select, Input } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { DollarOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getPaymentList, generateMonthlyBills, type PaymentDTO } from '../../../services/adminService';
+import { paymentService } from '../../../services/admin/billing/paymentService';
+import type { PaymentDTO } from '../../../services/admin/billing/paymentService';
 import dayjs from 'dayjs';
 import CommonTable from '../../../components/common/CommonTable';
 import SearchFilterBar from '../../../components/common/SearchFilterBar';
@@ -13,7 +14,7 @@ const { Option } = Select;
 
 const BillingListPage: React.FC = () => {
     const queryClient = useQueryClient();
-    
+
     // UI States
     const [inputMonth, setInputMonth] = useState(dayjs());
     const [inputStatus, setInputStatus] = useState<string | undefined>(undefined);
@@ -25,7 +26,7 @@ const BillingListPage: React.FC = () => {
     const [queryKeyword, setQueryKeyword] = useState('');
 
     const [isGenerating, setIsGenerating] = useState(false);
-    
+
     // Pagination (Client-side)
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageSize, setPageSize] = useState<number>(20);
@@ -36,21 +37,21 @@ const BillingListPage: React.FC = () => {
         queryFn: () => {
             const startDate = queryMonth.startOf('month').format('YYYY-MM-DD');
             const endDate = queryMonth.endOf('month').format('YYYY-MM-DD');
-            return getPaymentList({ 
-                startDate, 
+            return paymentService.getList({
+                startDate,
                 endDate,
                 paymentStatus: queryStatus,
                 memberName: queryKeyword,
                 page: currentPage,
-                recordSize: pageSize
-            });
+                size: pageSize
+            }).then(res => res.data);
         },
         select: (res) => res.data.data
     });
 
     // Generate Bills Mutation
     const generateMutation = useMutation({
-        mutationFn: (yearMonth: string) => generateMonthlyBills(yearMonth),
+        mutationFn: (yearMonth: string) => paymentService.generateMonthlyBills(yearMonth),
         onSuccess: () => {
             message.success('청구서가 발행되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['paymentList'] });
@@ -63,7 +64,7 @@ const BillingListPage: React.FC = () => {
     });
 
     const handleGenerate = () => {
-        if (window.confirm(`${inputMonth.format('YYYY년 MM월')} 청구서를 발행하시겠습니까?`)) {
+        if (window.confirm(`${inputMonth.format('YYYY년 MM월')} 청구서를 발행하시겠습니까 ? `)) {
             setIsGenerating(true);
             generateMutation.mutate(inputMonth.format('YYYY-MM'));
         }
@@ -106,13 +107,13 @@ const BillingListPage: React.FC = () => {
             title: '청구 금액',
             dataIndex: 'paymentAmount',
             key: 'paymentAmount',
-            render: (val) => `${val?.toLocaleString()}원`
+            render: (val) => `${val?.toLocaleString()} 원`
         },
         {
             title: '사용한 포인트',
             dataIndex: 'usedPoint',
             key: 'usedPoint',
-            render: (val) => `${val?.toLocaleString()}P`
+            render: (val) => `${val?.toLocaleString()} P`
         },
         {
             title: '상태',
@@ -134,17 +135,17 @@ const BillingListPage: React.FC = () => {
 
     return (
         <Card title="정산 관리" extra={
-            <Button 
-                type="primary" 
-                danger 
-                icon={<DollarOutlined />} 
+            <Button
+                type="primary"
+                danger
+                icon={<DollarOutlined />}
                 loading={isGenerating}
                 onClick={handleGenerate}
             >
                 청구서 발행 (Batch)
             </Button>
         }>
-            <SearchFilterBar 
+            <SearchFilterBar
                 onSearch={handleSearch}
                 onReset={handleReset}
                 pageSize={pageSize}
@@ -153,15 +154,15 @@ const BillingListPage: React.FC = () => {
                     setCurrentPage(1);
                 }}
             >
-                <MonthPicker 
-                    value={inputMonth} 
-                    onChange={(val) => val && setInputMonth(val)} 
+                <MonthPicker
+                    value={inputMonth}
+                    onChange={(val) => val && setInputMonth(val)}
                     allowClear={false}
                     style={{ width: 120 }}
                 />
-                
-                <Select 
-                    placeholder="상태 전체" 
+
+                <Select
+                    placeholder="상태 전체"
                     style={{ width: 150 }}
                     value={inputStatus}
                     allowClear
@@ -172,21 +173,21 @@ const BillingListPage: React.FC = () => {
                     <Option value="CANCELLED">취소 (CANCELLED)</Option>
                 </Select>
 
-                <Input 
-                    placeholder="회원명 검색" 
+                <Input
+                    placeholder="회원명 검색"
                     value={inputKeyword}
                     onChange={(e) => setInputKeyword(e.target.value)}
                     onPressEnter={handleSearch}
-                    style={{ width: 200 }} 
+                    style={{ width: 200 }}
                     allowClear
                 />
 
 
             </SearchFilterBar>
 
-            <CommonTable 
-                columns={columns} 
-                dataSource={paymentData?.content || []} 
+            <CommonTable
+                columns={columns}
+                dataSource={paymentData?.content || []}
                 rowKey="paymentId"
                 loading={isLoading}
                 currentPage={currentPage}

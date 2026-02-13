@@ -1,272 +1,295 @@
 import React from 'react';
-import { Card, Col, Row, Table, Tabs, List, Tag, Typography, Avatar, Progress } from 'antd';
-import { ClockCircleOutlined, CheckCircleOutlined, AlertOutlined, DollarOutlined, ToolOutlined, SyncOutlined } from '@ant-design/icons';
-import Chart from 'react-apexcharts';
-import type { ApexOptions } from 'apexcharts';
+import { Card, Row, Col, Statistic, Typography, Table, Tag, Empty, Spin, Alert, List, Avatar, Space } from 'antd';
+import { ShoppingOutlined, ExclamationCircleOutlined, PayCircleOutlined, GiftOutlined, MessageOutlined } from '@ant-design/icons'; // TruckOutlined removed
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'; // Legend removed
+import { useQuery } from '@tanstack/react-query';
+import { getDashboardSummary } from '../../services/admin/dashboard/dashboardService';
+import { useAuthStore } from '../../store/useAuthStore';
+import dayjs from 'dayjs';
+import type { ClaimSummary, InquirySummary, PaymentSummary, PointSummary } from '../../types/dashboard';
 
 const { Title, Text } = Typography;
 
-// --- Mock Data ---
-const statsData = {
-    regular: { total: 152, scheduled: 32, processing: 45, completed: 75 },
-    emergency: { total: 12, request: 2, processing: 5, completed: 5 }
-};
-
-const monthlySeries = [
-    { name: '정기 서비스', data: [31, 40, 28, 51, 42, 109, 100] },
-    { name: '긴급 서비스', data: [11, 32, 45, 32, 34, 52, 41] }
-];
-
-const salesSeries = [83]; // 83% collection rate
-
-const workerData = [
-    { key: '1', region: '서울 강남', cleaning: 5, pestControl: 2, maintenance: 3 },
-    { key: '2', region: '서울 서초', cleaning: 4, pestControl: 1, maintenance: 2 },
-    { key: '3', region: '경기 성남', cleaning: 6, pestControl: 3, maintenance: 4 },
-    { key: '4', region: '경기 수원', cleaning: 3, pestControl: 2, maintenance: 2 },
-];
-
-const workerColumns = [
-    { title: '지역', dataIndex: 'region', key: 'region', render: (text: string) => <Text strong>{text}</Text> },
-    { title: '청소', dataIndex: 'cleaning', key: 'cleaning', render: (v: number) => <Tag color="blue">{v}</Tag> },
-    { title: '방역', dataIndex: 'pestControl', key: 'pestControl', render: (v: number) => <Tag color="green">{v}</Tag> },
-    { title: '유지보수', dataIndex: 'maintenance', key: 'maintenance', render: (v: number) => <Tag color="orange">{v}</Tag> },
-];
-
-const generateList = (prefix: string) => Array(5).fill(null).map((_, i) => ({
-    title: `${prefix} 요청사항입니다. (${i + 1})`,
-    date: `2024-01-${20 - i}`,
-    status: i === 0 ? 'NEW' : 'DONE'
-}));
-
-// --- Custom Components ---
-
-const StatusItem = ({ label, value, color, icon }: any) => (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1 }}>
-        <div style={{ marginBottom: 4, color: color, fontSize: 16 }}>{icon}</div>
-        <div style={{ color: '#6b7280', fontSize: 12, marginBottom: 2 }}>{label}</div>
-        <div style={{ color: '#111827', fontSize: 16, fontWeight: 600 }}>{value}</div>
-    </div>
-);
-
-const DetailedStatCard = ({ title, totalValue, data, type }: any) => {
-    const isRegular = type === 'regular';
-    const mainColor = isRegular ? '#6366f1' : '#f43f5e';
-    const mainIcon = isRegular ? <ToolOutlined /> : <AlertOutlined />;
-
-    return (
-        <Card variant="borderless" style={{ borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', height: '100%' }} styles={{ body: { padding: '20px 24px' } }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
-                <div>
-                    <Text type="secondary" style={{ fontSize: 14 }}>{title}</Text>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-                        <Title level={2} style={{ margin: 0, fontWeight: 700 }}>{totalValue}</Title>
-                        <Tag color={isRegular ? 'blue' : 'red'}>Total</Tag>
-                    </div>
-                </div>
-                <div style={{ 
-                    width: 48, height: 48, borderRadius: 12, 
-                    backgroundColor: `${mainColor}20`, color: mainColor,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24
-                }}>
-                    {mainIcon}
-                </div>
-            </div>
-            
-            <div style={{ backgroundColor: '#f9fafb', borderRadius: 12, padding: '16px', display: 'flex', justifyContent: 'space-around' }}>
-                <StatusItem label={isRegular ? "예정" : "신청"} value={data.scheduled || data.request} color="#3b82f6" icon={<ClockCircleOutlined />} />
-                <div style={{ width: 1, backgroundColor: '#e5e7eb' }} />
-                <StatusItem label="진행중" value={data.processing} color="#ef4444" icon={<SyncOutlined spin />} />
-                <div style={{ width: 1, backgroundColor: '#e5e7eb' }} />
-                <StatusItem label="완료" value={data.completed} color="#10b981" icon={<CheckCircleOutlined />} />
-            </div>
-        </Card>
-    );
-};
-
-const SalesCard = () => (
-    <Card variant="borderless" style={{ borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', height: '100%' }} styles={{ body: { padding: '20px 24px' } }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <div>
-                <Text type="secondary" style={{ fontSize: 14 }}>1월 매출 현황</Text>
-                <Title level={2} style={{ margin: 0, fontWeight: 700 }}>1.5억</Title>
-            </div>
-            <div style={{ 
-                width: 48, height: 48, borderRadius: 12, 
-                backgroundColor: '#f59e0b20', color: '#f59e0b',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24
-            }}>
-                <DollarOutlined />
-            </div>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', borderRadius: 12, border: '1px solid #f0f0f0', padding: '12px 16px' }}>
-            <div>
-                <Text type="secondary" style={{ fontSize: 12 }}>수금률</Text>
-                <div style={{ color: '#10b981', fontWeight: 700, fontSize: 18 }}>83.3%</div>
-            </div>
-             <Progress type="circle" percent={83.3} width={40} format={() => ''} strokeColor="#10b981" />
-        </div>
-    </Card>
-);
-
 const DashboardPage: React.FC = () => {
-    // Chart Options
-    const areaChartOptions: ApexOptions = {
-        chart: { type: 'area', toolbar: { show: false }, fontFamily: 'Pretendard, sans-serif' },
-        colors: ['#6366f1', '#f43f5e'],
-        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.7, opacityTo: 0.3, stops: [0, 90, 100] } },
-        dataLabels: { enabled: false },
-        stroke: { curve: 'smooth', width: 3 },
-        xaxis: { categories: ['1일', '5일', '10일', '15일', '20일', '25일', '30일'], axisBorder: { show: false }, axisTicks: { show: false } },
-        yaxis: { show: false },
-        grid: { show: true, borderColor: '#f3f4f6', strokeDashArray: 4 },
-        tooltip: { theme: 'light' },
-        legend: { position: 'top', horizontalAlign: 'right' }
+    const { member } = useAuthStore();
+    const siteCd = member?.siteCd;
+
+    const { data: dashboardData, isLoading, isError } = useQuery({
+        queryKey: ['dashboard', 'summary', siteCd],
+        queryFn: () => getDashboardSummary(siteCd).then(res => res.data),
+    });
+
+    // Mock Data for Visuals (Stats & Chart) - Backend currently provides recent items only
+    const statsData = {
+        monthSales: { value: 152000000, rate: 12.5 },
+        newOrders: { value: 152, rate: 5.2 },
+        claims: { value: 12, rate: -2.1 },
+        activeUsers: { value: 1234, rate: 8.4 }
     };
 
-    const donutChartOptions: ApexOptions = {
-        chart: { type: 'radialBar', fontFamily: 'Pretendard, sans-serif' },
-        plotOptions: {
-            radialBar: {
-                hollow: { size: '65%' },
-                dataLabels: {
-                    name: { show: true, color: '#888', fontSize: '14px', offsetY: -10 },
-                    value: { show: true, color: '#111', fontSize: '30px', fontWeight: 700, offsetY: 10 }
-                }
-            }
-        },
-        labels: ['수금률'],
-        colors: ['#10b981'],
-        stroke: { lineCap: 'round' }
-    };
-
-    // Tab Render
-    const renderList = (type: string) => {
-        const prefixMap: Record<string, string> = {
-            service: '정기 서비스',
-            emergency: '긴급 서비스',
-            cs: 'C/S',
-            inquiry: '1:1 문의',
-            consumable: '소모품'
-        };
-        const data = generateList(prefixMap[type] || '서비스');
-        const colorMap: Record<string, string> = { service: '#6366f1', emergency: '#f43f5e', cs: '#f59e0b', inquiry: '#8b5cf6', consumable: '#10b981' };
-        
-        return (
-            <List
-                itemLayout="horizontal"
-                dataSource={data}
-                renderItem={(item) => (
-                    <List.Item style={{ padding: '12px 0' }}>
-                        <List.Item.Meta
-                            avatar={
-                                <Avatar 
-                                    style={{ backgroundColor: `${colorMap[type]}20`, color: colorMap[type] }} 
-                                    icon={item.status === 'NEW' ? <ClockCircleOutlined /> : <CheckCircleOutlined />} 
-                                />
-                            }
-                            title={<a href="#" style={{ color: '#374151', fontWeight: 500 }}>{item.title}</a>}
-                            description={<Text type="secondary" style={{ fontSize: 12 }}>{item.date}</Text>}
-                        />
-                        {item.status === 'NEW' && <Tag color="error" style={{ borderRadius: 10 }}>NEW</Tag>}
-                    </List.Item>
-                )}
-            />
-        );
-    };
-
-    const tabItems = [
-        { key: '1', label: '서비스 접수', children: 'service' },
-        { key: '2', label: '긴급 접수', children: 'emergency' },
-        { key: '3', label: 'C/S 접수', children: 'cs' },
-        { key: '4', label: '1:1 문의', children: 'inquiry' },
+    const chartData = [
+        { day: '1일', sales: 420, visitors: 150 },
+        { day: '5일', sales: 380, visitors: 200 },
+        { day: '10일', sales: 500, visitors: 250 },
+        { day: '15일', sales: 450, visitors: 220 },
+        { day: '20일', sales: 600, visitors: 300 },
+        { day: '25일', sales: 550, visitors: 280 },
+        { day: '30일', sales: 700, visitors: 350 },
     ];
 
-    return (
-        <div style={{ padding: '24px', backgroundColor: '#f9fafb', minHeight: '100vh' }}>
-            <div style={{ marginBottom: 24 }}>
-                <Title level={3} style={{ margin: 0, fontWeight: 700, color: '#111827' }}>통합 대시보드</Title>
-                <Text type="secondary">금일 서비스 현황 및 주요 지표를 한눈에 확인하세요.</Text>
+    if (isLoading) {
+        return (
+            <div style={{ textAlign: 'center', padding: '50px' }}>
+                <Spin size="large" tip="대시보드 데이터를 불러오는 중입니다..." />
             </div>
-            
-            {/* 1. 상단 통계 카드 (Status Detail 포함) */}
-            <Row gutter={[24, 24]} style={{ marginBottom: 24 }}>
-                <Col xs={24} md={12} lg={8}>
-                    <DetailedStatCard 
-                        title="금일 정기 서비스 현황" 
-                        totalValue={statsData.regular.total} 
-                        data={statsData.regular} 
-                        type="regular" 
-                    />
+        );
+    }
+
+    if (isError) {
+        return (
+            <Alert
+                message="데이터 로딩 실패"
+                description="대시보드 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요."
+                type="error"
+                showIcon
+                style={{ margin: 24 }}
+            />
+        );
+    }
+
+    const data = dashboardData?.data;
+
+    // Helper to format date array or string
+    const formatDate = (date: string | string[]) => {
+        if (Array.isArray(date)) {
+            // [2024, 1, 20, 10, 30, 0] format - Ensure conversion to numbers
+            const d = date.map(Number);
+            return dayjs(new Date(d[0], d[1] - 1, d[2], d[3], d[4], d[5])).format('YYYY-MM-DD HH:mm');
+        }
+        return dayjs(date).format('YYYY-MM-DD HH:mm');
+    };
+
+    return (
+        <div style={{ padding: '0 8px' }}>
+            <div style={{ marginBottom: 24 }}>
+                <Title level={2} style={{ marginBottom: 0 }}>안녕하세요, {member?.name || '관리자'}님</Title>
+                <Text type="secondary">쇼핑몰 운영 현황을 한눈에 확인하세요.</Text>
+            </div>
+
+            {/* Top Stats Row (Visual Only) */}
+            <Row gutter={[16, 16]}>
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false}>
+                        <Statistic
+                            title="이번 달 매출"
+                            value={statsData.monthSales.value}
+                            precision={0}
+                            suffix="원"
+                            valueStyle={{ color: '#3f8600' }}
+                            prefix={<PayCircleOutlined />}
+                        />
+                        <div style={{ marginTop: 8 }}>
+                            <Text type="secondary">전월 대비 {statsData.monthSales.rate}% 증가</Text>
+                        </div>
+                    </Card>
                 </Col>
-                <Col xs={24} md={12} lg={8}>
-                    <DetailedStatCard 
-                        title="금일 긴급 서비스 현황" 
-                        totalValue={statsData.emergency.total} 
-                        data={statsData.emergency} 
-                        type="emergency" 
-                    />
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false}>
+                        <Statistic
+                            title="신규 주문"
+                            value={statsData.newOrders.value}
+                            suffix="건"
+                            valueStyle={{ color: '#1890ff' }}
+                            prefix={<ShoppingOutlined />}
+                        />
+                        <div style={{ marginTop: 8 }}>
+                            <Text type="secondary">전일 대비 {statsData.newOrders.rate}% 증가</Text>
+                        </div>
+                    </Card>
                 </Col>
-                <Col xs={24} md={24} lg={8}>
-                    <SalesCard />
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false}>
+                        <Statistic
+                            title="클레임 접수"
+                            value={statsData.claims.value}
+                            suffix="건"
+                            valueStyle={{ color: '#cf1322' }}
+                            prefix={<ExclamationCircleOutlined />}
+                        />
+                        <div style={{ marginTop: 8 }}>
+                            <Text type="secondary">전일 대비 {Math.abs(statsData.claims.rate)}% 감소</Text>
+                        </div>
+                    </Card>
+                </Col>
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false}>
+                        <Statistic
+                            title="활성 회원"
+                            value={statsData.activeUsers.value}
+                            suffix="명"
+                            valueStyle={{ color: '#722ed1' }}
+                        />
+                        <div style={{ marginTop: 8 }}>
+                            <Text type="secondary">최근 7일 기준</Text>
+                        </div>
+                    </Card>
                 </Col>
             </Row>
 
-            {/* 2. 메인 차트 및 매출 상세 */}
-            <Row gutter={[24, 24]} style={{ marginBottom: 24 }}>
+            {/* Main Content Areas */}
+            <Row gutter={[16, 16]} style={{ marginTop: 24 }}>
+                {/* Left Column: Recent Items Grids */}
                 <Col xs={24} lg={16}>
-                    <Card title="월간 서비스 추이" variant="borderless" style={{ borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', height: '100%' }}>
-                         <Chart options={areaChartOptions} series={monthlySeries} type="area" height={350} />
-                    </Card>
-                </Col>
-                <Col xs={24} lg={8}>
-                    <Card title="매출 상세 및 미수금" variant="borderless" style={{ borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', height: '100%' }}>
-                         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-                             <Chart options={donutChartOptions} series={salesSeries} type="radialBar" height={280} />
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', backgroundColor: '#f9fafb', borderRadius: 8 }}>
-                                <Text>계약 총액</Text>
-                                <Text strong>1.5억</Text>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', backgroundColor: '#ecfdf5', borderRadius: 8 }}>
-                                <Text style={{ color: '#059669' }}>수금액</Text>
-                                <Text strong style={{ color: '#059669' }}>1.25억</Text>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', backgroundColor: '#fff1f2', borderRadius: 8 }}>
-                                <Text style={{ color: '#e11d48' }}>미수금액</Text>
-                                <Text strong style={{ color: '#e11d48' }}>0.25억</Text>
-                            </div>
-                        </div>
-                    </Card>
-                </Col>
-            </Row>
+                    <Row gutter={[16, 16]}>
+                        {/* 1. Recent Orders */}
+                        <Col span={24}>
+                            <Card title="최근 주문 내역" bordered={false} extra={<a href="/admin/order/list">더보기</a>}>
+                                <Table
+                                    dataSource={data?.recentOrders}
+                                    rowKey="orderNo"
+                                    pagination={false}
+                                    size="small"
+                                    locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="최근 주문이 없습니다." /> }}
+                                    columns={[
+                                        { title: '주문번호', dataIndex: 'orderNo', key: 'orderNo' },
+                                        { title: '상품명', dataIndex: 'productName', key: 'productName', render: (text: string) => <Text ellipsis style={{ maxWidth: 200 }}>{text}</Text> },
+                                        { title: '주문자', dataIndex: 'ordererName', key: 'ordererName' },
+                                        { title: '상태', dataIndex: 'orderStatus', key: 'orderStatus', render: (status: string) => <Tag color="blue">{status}</Tag> },
+                                        { title: '일시', dataIndex: 'orderDate', key: 'orderDate', render: (date: any) => <Text type="secondary" style={{ fontSize: 12 }}>{formatDate(date)}</Text> },
+                                    ]}
+                                />
+                            </Card>
+                        </Col>
 
-            {/* 3. 하단 섹션 */}
-            <Row gutter={[24, 24]}>
-                <Col xs={24} lg={10}>
-                    <Card title="지역별 작업자 현황" variant="borderless" style={{ borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', height: '100%', overflow: 'hidden' }}>
-                        <Table 
-                            columns={workerColumns} 
-                            dataSource={workerData} 
-                            pagination={false} 
-                            size="middle"
-                            rowClassName={() => 'editable-row'}
-                        />
-                    </Card>
+                        {/* 2. Recent Claims */}
+                        <Col span={12}>
+                            <Card title="최근 클레임" bordered={false} extra={<a href="/admin/claim/list">더보기</a>}>
+                                <List<ClaimSummary>
+                                    itemLayout="horizontal"
+                                    dataSource={data?.recentClaims}
+                                    locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="접수된 클레임이 없습니다." /> }}
+                                    renderItem={(item) => (
+                                        <List.Item>
+                                            <List.Item.Meta
+                                                avatar={<Avatar icon={<ExclamationCircleOutlined />} style={{ backgroundColor: '#ffccc7', color: '#cf1322' }} />}
+                                                title={<Text>{item.reason}</Text>}
+                                                description={<Space><Tag color="red">{item.status}</Tag><Text type="secondary" style={{ fontSize: 11 }}>{formatDate(item.requestDate)}</Text></Space>}
+                                            />
+                                        </List.Item>
+                                    )}
+                                />
+                            </Card>
+                        </Col>
+
+                        {/* 3. Recent Inquiries */}
+                        <Col span={12}>
+                            <Card title="최근 1:1 문의" bordered={false} extra={<a href="/admin/inquiry/list">더보기</a>}>
+                                <List<InquirySummary>
+                                    itemLayout="horizontal"
+                                    dataSource={data?.recentInquiries}
+                                    locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="최근 문의가 없습니다." /> }}
+                                    renderItem={(item) => (
+                                        <List.Item>
+                                            <List.Item.Meta
+                                                avatar={<Avatar icon={<MessageOutlined />} style={{ backgroundColor: '#e6f7ff', color: '#1890ff' }} />}
+                                                title={<Text ellipsis style={{ maxWidth: 150 }}>{item.title}</Text>}
+                                                description={<Space><Text>{item.writerName}</Text><Text type="secondary" style={{ fontSize: 11 }}>{formatDate(item.regDate)}</Text></Space>}
+                                            />
+                                            <div>{item.answerYn === 'Y' ? <Tag color="green">답변완료</Tag> : <Tag color="orange">대기중</Tag>}</div>
+                                        </List.Item>
+                                    )}
+                                />
+                            </Card>
+                        </Col>
+                    </Row>
+
+                    <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                        {/* 4. Recent Deliveries */}
+                        <Col span={24}>
+                            <Card title="최근 배송 현황" bordered={false} extra={<a href="/admin/delivery/list">더보기</a>}>
+                                <Table
+                                    dataSource={data?.recentDeliveries}
+                                    rowKey="trackingNo"
+                                    pagination={false}
+                                    size="small"
+                                    locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="최근 배송 내역이 없습니다." /> }}
+                                    columns={[
+                                        { title: '운송장', dataIndex: 'trackingNo', key: 'trackingNo' },
+                                        { title: '택배사', dataIndex: 'courier', key: 'courier' },
+                                        { title: '상태', dataIndex: 'status', key: 'status', render: (status: string) => <Tag color="geekblue">{status}</Tag> },
+                                        { title: '배송일', dataIndex: 'deliveryDate', key: 'deliveryDate', render: (date: any) => <Text type="secondary" style={{ fontSize: 12 }}>{formatDate(date)}</Text> },
+                                    ]}
+                                />
+                            </Card>
+                        </Col>
+                    </Row>
                 </Col>
-                <Col xs={24} lg={14}>
-                    <Card title="주요 접수 내역" variant="borderless" style={{ borderRadius: 16, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', height: '100%' }}>
-                        <Tabs 
-                            defaultActiveKey="1" 
-                            items={tabItems.map(item => ({
-                                key: item.key,
-                                label: item.label,
-                                children: renderList(item.children as string)
-                            }))}
-                            tabBarStyle={{ marginBottom: 16 }}
-                        />
-                    </Card>
+
+                {/* Right Column: Chart & Secondary Info */}
+                <Col xs={24} lg={8}>
+                    <Space direction="vertical" style={{ width: '100%' }} size={16}>
+                        {/* Summary Chart */}
+                        <Card title="주간 매출 추이" bordered={false}>
+                            <div style={{ height: 250 }}>
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                        <XAxis dataKey="day" style={{ fontSize: 12 }} />
+                                        <YAxis style={{ fontSize: 12 }} />
+                                        <Tooltip />
+                                        <Bar dataKey="sales" fill="#1890ff" radius={[4, 4, 0, 0]} name="매출(만)" />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </Card>
+
+                        {/* Recent Payments */}
+                        <Card title="최근 결제 내역" bordered={false}>
+                            <List<PaymentSummary>
+                                dataSource={data?.recentPayments}
+                                locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="최근 결제가 없습니다." /> }}
+                                renderItem={(item) => (
+                                    <List.Item>
+                                        <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <Space>
+                                                <Avatar icon={<PayCircleOutlined />} style={{ backgroundColor: '#f6ffed', color: '#52c41a' }} />
+                                                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                    <Text strong>{item.finalPayPrice.toLocaleString()}원</Text>
+                                                    <Text type="secondary" style={{ fontSize: 11 }}>{item.paymentMethod}</Text>
+                                                </div>
+                                            </Space>
+                                            <Text type="secondary" style={{ fontSize: 11 }}>{formatDate(item.paymentDate)}</Text>
+                                        </div>
+                                    </List.Item>
+                                )}
+                            />
+                        </Card>
+
+                        {/* Recent Points */}
+                        <Card title="포인트 적립/사용" bordered={false}>
+                            <List<PointSummary>
+                                dataSource={data?.recentPoints}
+                                locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="포인트 내역이 없습니다." /> }}
+                                renderItem={(item) => (
+                                    <List.Item>
+                                        <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <Space>
+                                                <Avatar icon={<GiftOutlined />} style={{ backgroundColor: '#fff7e6', color: '#fa8c16' }} />
+                                                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                    <Text strong>{item.point.toLocaleString()} P</Text>
+                                                    <Text type="secondary" style={{ fontSize: 11 }}>{item.type}</Text>
+                                                </div>
+                                            </Space>
+                                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                                                <Text style={{ fontSize: 12 }}>{item.memberCode}</Text>
+                                                <Text type="secondary" style={{ fontSize: 10 }}>{formatDate(item.processDate)}</Text>
+                                            </div>
+                                        </div>
+                                    </List.Item>
+                                )}
+                            />
+                        </Card>
+                    </Space>
                 </Col>
             </Row>
         </div>

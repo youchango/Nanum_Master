@@ -3,7 +3,7 @@ import { Input, Space } from 'antd';
 import { SearchOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import MemberSearchModal from './MemberSearchModal';
 // Use the type from service
-import { type MemberDTO } from '../../services/adminService';
+import { type MemberDTO } from '../../services/admin/member/memberService';
 
 interface SearchableMemberSelectProps {
     value?: number;
@@ -16,11 +16,11 @@ interface SearchableMemberSelectProps {
     roleFilter?: string; // To pass to modal
 }
 
-const SearchableMemberSelect: React.FC<SearchableMemberSelectProps> = ({ 
-    value, 
-    onChange, 
-    memberList, 
-    placeholder, 
+const SearchableMemberSelect: React.FC<SearchableMemberSelectProps> = ({
+    value,
+    onChange,
+    memberList,
+    placeholder,
     style,
     allowClear = true,
     disabled = false,
@@ -72,8 +72,8 @@ const SearchableMemberSelect: React.FC<SearchableMemberSelectProps> = ({
                     suffix={
                         <Space size={4}>
                             {allowClear && value && !disabled && (
-                                <CloseCircleOutlined 
-                                    onClick={handleClear} 
+                                <CloseCircleOutlined
+                                    onClick={handleClear}
                                     style={{ color: '#bfbfbf', cursor: 'pointer' }}
                                 />
                             )}
