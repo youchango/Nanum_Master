@@ -3,7 +3,7 @@ import { Modal, Input, Table, Button, Tag, Space, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { SearchOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { memberService, type MemberDTO } from '../../services/admin/member/memberService';
+import { memberService, type MemberDTO } from '@/services/admin/member/memberService';
 
 interface MemberSearchModalProps {
     open: boolean;

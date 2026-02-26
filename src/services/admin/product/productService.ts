@@ -1,5 +1,5 @@
-import apiClient from '../../apiClient';
-import type { PageResponse, ResponseDTO } from '../../../types/common';
+import apiClient from '@/services/apiClient';
+import type { PageResponse, ResponseDTO } from '@/types/common';
 
 // Types
 export interface Product {

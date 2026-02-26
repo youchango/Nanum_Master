@@ -1,5 +1,5 @@
-import apiClient from '../../apiClient';
-import type { SearchDTO } from '../common';
+import apiClient from '@/services/apiClient';
+import type { SearchDTO } from '@/services/admin/common';
 
 // --- Types ---
 export interface PaymentDTO {

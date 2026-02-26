@@ -18,10 +18,10 @@ import {
     UserOutlined,
     SearchOutlined,
 } from '@ant-design/icons';
-import { managerService } from '../../../services/admin/member/managerService';
-import type { Manager, CreateManagerRequest } from '../../../services/admin/member/managerService';
-import { shopService } from '../../../services/admin/shop/shopService';
-import { useAuthStore } from '../../../store/useAuthStore';
+import { managerService } from '@/services/admin/member/managerService';
+import type { Manager, CreateManagerRequest } from '@/services/admin/member/managerService';
+import { shopService } from '@/services/admin/shop/shopService';
+import { useAuthStore } from '@/store/useAuthStore';
 
 const { Title } = Typography;
 const { Option } = Select;

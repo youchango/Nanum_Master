@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Card, Tabs, Typography, message, Select, Space, Spin } from 'antd';
-import { useAuthStore } from '../../../store/useAuthStore';
-import SitePolicyEditor from '../../../components/site/SitePolicyEditor';
-import apiClient from '../../../services/apiClient';
+import { useAuthStore } from '@/store/useAuthStore';
+import SitePolicyEditor from '@/components/site/SitePolicyEditor';
+import apiClient from '@/services/apiClient';
 
 const { Title } = Typography;
 const { Option } = Select;

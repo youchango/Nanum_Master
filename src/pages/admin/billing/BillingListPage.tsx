@@ -3,11 +3,11 @@ import { Card, Button, DatePicker, Tag, message, Select, Input } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { DollarOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { paymentService } from '../../../services/admin/billing/paymentService';
-import type { PaymentDTO } from '../../../services/admin/billing/paymentService';
+import { paymentService } from '@/services/admin/billing/paymentService';
+import type { PaymentDTO } from '@/services/admin/billing/paymentService';
 import dayjs from 'dayjs';
-import CommonTable from '../../../components/common/CommonTable';
-import SearchFilterBar from '../../../components/common/SearchFilterBar';
+import CommonTable from '@/components/common/CommonTable';
+import SearchFilterBar from '@/components/common/SearchFilterBar';
 
 const { MonthPicker } = DatePicker;
 const { Option } = Select;

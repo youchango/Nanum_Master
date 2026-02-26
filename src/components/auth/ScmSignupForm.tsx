@@ -3,7 +3,7 @@ import { Form, Input, Button, Upload, message, Steps, Card, Space, Divider, Typo
 import { UploadOutlined } from '@ant-design/icons';
 import DaumPostcode from 'react-daum-postcode';
 import { Modal } from 'antd';
-import apiClient from '../../services/apiClient';
+import apiClient from '@/services/apiClient';
 import { useNavigate } from 'react-router-dom';
 
 const { Title } = Typography;

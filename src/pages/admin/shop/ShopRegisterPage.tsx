@@ -2,8 +2,8 @@ import React, { useEffect } from 'react';
 import { Form, Input, Button, Select, Card, message, Row, Col } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { shopService } from '../../../services/admin/shop/shopService';
-import type { ShopDTO } from '../../../services/admin/shop/shopService';
+import { shopService } from '@/services/admin/shop/shopService';
+import type { ShopDTO } from '@/services/admin/shop/shopService';
 
 const { Option } = Select;
 

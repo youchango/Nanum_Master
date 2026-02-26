@@ -6,12 +6,12 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 
-import PageHeader from '../../../components/common/PageHeader';
-import CommonTable from '../../../components/common/CommonTable';
-import SearchFilterBar from '../../../components/common/SearchFilterBar';
-import ActionButtons from '../../../components/common/ActionButtons';
-import { getProducts, deleteProduct, updateProductStatus } from '../../../services/admin/product/productService';
-import type { Product, ProductSearchDTO } from '../../../services/admin/product/productService';
+import PageHeader from '@/components/common/PageHeader';
+import CommonTable from '@/components/common/CommonTable';
+import SearchFilterBar from '@/components/common/SearchFilterBar';
+import ActionButtons from '@/components/common/ActionButtons';
+import { getProducts, deleteProduct, updateProductStatus } from '@/services/admin/product/productService';
+import type { Product, ProductSearchDTO } from '@/services/admin/product/productService';
 
 const ProductList: React.FC = () => {
     const navigate = useNavigate();

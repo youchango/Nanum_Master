@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Input, Space } from 'antd';
 import { SearchOutlined, CloseCircleOutlined } from '@ant-design/icons';
-import MemberSearchModal from './MemberSearchModal';
+import MemberSearchModal from '@/components/common/MemberSearchModal';
 // Use the type from service
-import { type MemberDTO } from '../../services/admin/member/memberService';
+import { type MemberDTO } from '@/services/admin/member/memberService';
 
 interface SearchableMemberSelectProps {
     value?: number;

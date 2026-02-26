@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, message, Select, Form, Spin } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { termService } from '../../../services/admin/system/termService';
-import type { TermDTO } from '../../../services/admin/system/termService';
+import { termService } from '@/services/admin/system/termService';
+import type { TermDTO } from '@/services/admin/system/termService';
 
-import TextEditor from '../../../components/common/TextEditor';
+import TextEditor from '@/components/common/TextEditor';
 
 const { Option } = Select;
 

@@ -4,14 +4,14 @@ import { SaveOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import PageHeader from '../../../components/common/PageHeader';
-import OptionManager from '../../../components/common/OptionManager';
-import ImageUploader from '../../../components/common/ImageUploader';
-import TextEditor from '../../../components/common/TextEditor';
+import PageHeader from '@/components/common/PageHeader';
+import OptionManager from '@/components/common/OptionManager';
+import ImageUploader from '@/components/common/ImageUploader';
+import TextEditor from '@/components/common/TextEditor';
 
-import { createProduct, updateProduct, getProduct } from '../../../services/admin/product/productService';
-import { getCategoryTree } from '../../../services/admin/product/categoryService';
-import type { ProductCategory } from '../../../services/admin/product/categoryService';
+import { createProduct, updateProduct, getProduct } from '@/services/admin/product/productService';
+import { getCategoryTree } from '@/services/admin/product/categoryService';
+import type { ProductCategory } from '@/services/admin/product/categoryService';
 
 const { TabPane } = Tabs;
 

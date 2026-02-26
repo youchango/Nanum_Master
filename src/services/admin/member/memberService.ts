@@ -1,4 +1,4 @@
-import apiClient from '../../apiClient';
+import apiClient from '@/services/apiClient';
 
 // 공통 SearchDTO
 export interface MemberSearchDTO {

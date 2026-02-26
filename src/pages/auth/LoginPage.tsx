@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Form, Input, Button, Card, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../../store/useAuthStore';
-import apiClient from '../../services/apiClient';
+import { useAuthStore } from '@/store/useAuthStore';
+import apiClient from '@/services/apiClient';
 
 const { Title, Text } = Typography;
 

@@ -10,8 +10,8 @@ import {
     toggleUseYn,
     type ProductCategory,
 } from '../../../../services/admin/product/categoryService';
-import CategoryTreeView from './components/CategoryTreeView';
-import CategoryFormModal from './components/CategoryFormModal';
+import CategoryTreeView from '@/pages/admin/product/category/components/CategoryTreeView';
+import CategoryFormModal from '@/pages/admin/product/category/components/CategoryFormModal';
 
 const { Title } = Typography;
 

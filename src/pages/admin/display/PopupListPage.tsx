@@ -3,11 +3,11 @@ import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, Input
 import type { ColumnsType } from 'antd/es/table';
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { popupService, type PopupDTO } from '../../../services/admin/display/popupService';
+import { popupService, type PopupDTO } from '@/services/admin/display/popupService';
 import dayjs from 'dayjs';
-import TableActionButtons from '../../../components/common/TableActionButtons';
-import CommonTable from '../../../components/common/CommonTable';
-import SearchFilterBar from '../../../components/common/SearchFilterBar';
+import TableActionButtons from '@/components/common/TableActionButtons';
+import CommonTable from '@/components/common/CommonTable';
+import SearchFilterBar from '@/components/common/SearchFilterBar';
 
 const { Option } = Select;
 const { TextArea } = Input;

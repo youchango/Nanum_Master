@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { Form, Input, InputNumber } from 'antd';
-import type { ProductCategory } from '../../../../../services/admin/product/categoryService';
-import CommonModalForm from '../../../../../components/common/CommonModalForm';
-import StatusSwitch from '../../../../../components/common/StatusSwitch';
+import type { ProductCategory } from '@/services/admin/product/categoryService';
+import CommonModalForm from '@/components/common/CommonModalForm';
+import StatusSwitch from '@/components/common/StatusSwitch';
 
 interface CategoryFormModalProps {
     visible: boolean;

@@ -3,14 +3,14 @@ import { Card, Button, Input, Modal, Form, message, Select, Spin } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FormOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getCodesByType } from '../../../services/admin/system/codeService';
-import { contentService } from '../../../services/admin/support/contentService';
-import type { ContentDTO } from '../../../services/admin/support/contentService';
+import { getCodesByType } from '@/services/admin/system/codeService';
+import { contentService } from '@/services/admin/support/contentService';
+import type { ContentDTO } from '@/services/admin/support/contentService';
 import dayjs from 'dayjs';
-import TextEditor from '../../../components/common/TextEditor';
-import CommonTable from '../../../components/common/CommonTable';
-import TableActionButtons from '../../../components/common/TableActionButtons';
-import SearchFilterBar from '../../../components/common/SearchFilterBar';
+import TextEditor from '@/components/common/TextEditor';
+import CommonTable from '@/components/common/CommonTable';
+import TableActionButtons from '@/components/common/TableActionButtons';
+import SearchFilterBar from '@/components/common/SearchFilterBar';
 
 const { Option } = Select;
 

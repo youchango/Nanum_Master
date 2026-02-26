@@ -3,10 +3,10 @@ import { Card, Row, Col, Statistic, Typography, Table, Tag, Empty, Spin, Alert, 
 import { ShoppingOutlined, ExclamationCircleOutlined, PayCircleOutlined, GiftOutlined, MessageOutlined } from '@ant-design/icons'; // TruckOutlined removed
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'; // Legend removed
 import { useQuery } from '@tanstack/react-query';
-import { getDashboardSummary } from '../../services/admin/dashboard/dashboardService';
-import { useAuthStore } from '../../store/useAuthStore';
+import { getDashboardSummary } from '@/services/admin/dashboard/dashboardService';
+import { useAuthStore } from '@/store/useAuthStore';
 import dayjs from 'dayjs';
-import type { ClaimSummary, InquirySummary, PaymentSummary, PointSummary } from '../../types/dashboard';
+import type { ClaimSummary, InquirySummary, PaymentSummary, PointSummary } from '@/types/dashboard';
 
 const { Title, Text } = Typography;
 

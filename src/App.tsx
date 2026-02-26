@@ -1,27 +1,27 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import LoginPage from './pages/auth/LoginPage';
-import ScmSignupForm from './components/auth/ScmSignupForm';
+import LoginPage from '@/pages/auth/LoginPage';
+import ScmSignupForm from '@/components/auth/ScmSignupForm';
 
-import DashboardPage from './pages/admin/DashboardPage';
-import ShopListPage from './pages/admin/shop/ShopListPage';
-import ShopRegisterPage from './pages/admin/shop/ShopRegisterPage';
-import MemberListPage from './pages/admin/members/MemberListPage';
-import ManagerListPage from './pages/admin/members/ManagerListPage';
-import NoticeListPage from './pages/admin/contents/NoticeListPage';
-import FaqListPage from './pages/admin/contents/FaqListPage';
-import BannerListPage from './pages/admin/display/BannerListPage';
-import PopupListPage from './pages/admin/display/PopupListPage';
-import InquiryListPage from './pages/admin/support/InquiryListPage';
-import CodeListPage from './pages/admin/system/CodeListPage';
-import TermsManagePage from './pages/admin/system/TermsManagePage';
-import SiteSettingsPage from './pages/admin/site/SiteSettingsPage';
-import AccessDeniedPage from './pages/error/AccessDeniedPage';
-import CategoryManagement from './pages/admin/product/category/CategoryManagement';
-import AdminLayout from './layouts/admin/AdminLayout';
-import UserLayout from './layouts/user/UserLayout';
-import { useAuthStore } from './store/useAuthStore';
+import DashboardPage from '@/pages/admin/DashboardPage';
+import ShopListPage from '@/pages/admin/shop/ShopListPage';
+import ShopRegisterPage from '@/pages/admin/shop/ShopRegisterPage';
+import MemberListPage from '@/pages/admin/members/MemberListPage';
+import ManagerListPage from '@/pages/admin/members/ManagerListPage';
+import NoticeListPage from '@/pages/admin/contents/NoticeListPage';
+import FaqListPage from '@/pages/admin/contents/FaqListPage';
+import BannerListPage from '@/pages/admin/display/BannerListPage';
+import PopupListPage from '@/pages/admin/display/PopupListPage';
+import InquiryListPage from '@/pages/admin/support/InquiryListPage';
+import CodeListPage from '@/pages/admin/system/CodeListPage';
+import TermsManagePage from '@/pages/admin/system/TermsManagePage';
+import SiteSettingsPage from '@/pages/admin/site/SiteSettingsPage';
+import AccessDeniedPage from '@/pages/error/AccessDeniedPage';
+import CategoryManagement from '@/pages/admin/product/category/CategoryManagement';
+import AdminLayout from '@/layouts/admin/AdminLayout';
+import UserLayout from '@/layouts/user/UserLayout';
+import { useAuthStore } from '@/store/useAuthStore';
 
 const queryClient = new QueryClient();
 
