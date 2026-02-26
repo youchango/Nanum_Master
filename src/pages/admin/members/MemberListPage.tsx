@@ -20,7 +20,7 @@ const { RangePicker } = DatePicker;
 const MEMBER_ROLE_LABELS: Record<string, string> = {
     ROLE_MASTER: '마스터 관리자',
     ROLE_ADMIN: '총괄 관리자',
-    ROLE_BIZ: '작업 담당자',
+    ROLE_BIZ: '기업 회원',
     ROLE_MANAGER: '현장 관리자',
     ROLE_USER: '일반 회원'
 };
@@ -65,7 +65,7 @@ const MemberListPage: React.FC = () => {
     // Modal States
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isEdit, setIsEdit] = useState(false);
-    const [currentId, setCurrentId] = useState<number | null>(null);
+    const [currentId, setCurrentId] = useState<string | null>(null);
     const [form] = Form.useForm();
 
     // Fetch Managers
@@ -86,9 +86,9 @@ const MemberListPage: React.FC = () => {
 
     useEffect(() => {
         if (isModalOpen && managerList && managerList.length > 0) {
-            const currentIds: number[] = form.getFieldValue('managerIds') || [];
+            const currentIds: string[] = form.getFieldValue('managerIds') || [];
             if (currentIds.length > 0) {
-                const initialManagers = managerList.filter((m: MemberDTO) => currentIds.includes(m.memberId!));
+                const initialManagers = managerList.filter((m: MemberDTO) => m.memberCode && currentIds.includes(m.memberCode));
                 setSelectedManagers(initialManagers);
             } else {
                 setSelectedManagers([]);
@@ -100,19 +100,19 @@ const MemberListPage: React.FC = () => {
 
     const handleAddManager = (manager: MemberDTO) => {
         const currentIds = form.getFieldValue('managerIds') || [];
-        if (!currentIds.includes(manager.memberId)) {
-            const newIds = [...currentIds, manager.memberId];
+        if (manager.memberCode && !currentIds.includes(manager.memberCode)) {
+            const newIds = [...currentIds, manager.memberCode];
             form.setFieldValue('managerIds', newIds);
             setSelectedManagers(prev => [...prev, manager]);
         }
         setIsManagerSearchOpen(false);
     };
 
-    const handleRemoveManager = (id: number) => {
+    const handleRemoveManager = (code: string) => {
         const currentIds = form.getFieldValue('managerIds') || [];
-        const newIds = currentIds.filter((mId: number) => mId !== id);
+        const newIds = currentIds.filter((mId: string) => mId !== code);
         form.setFieldValue('managerIds', newIds);
-        setSelectedManagers(prev => prev.filter(m => m.memberId !== id));
+        setSelectedManagers(prev => prev.filter(m => m.memberCode !== code));
     };
 
     // Query
@@ -184,7 +184,7 @@ const MemberListPage: React.FC = () => {
     });
 
     const deleteMutation = useMutation({
-        mutationFn: (id: number) => memberService.delete(id),
+        mutationFn: (memberCode: string) => memberService.delete(memberCode),
         onSuccess: () => {
             message.success('상태가 변경되었습니다 (탈퇴 처리).');
             queryClient.invalidateQueries({ queryKey: ['memberList'] });
@@ -195,14 +195,14 @@ const MemberListPage: React.FC = () => {
     });
 
     const handleOpenModal = async (record?: MemberDTO) => {
-        if (record) {
+        if (record && record.memberCode) {
             setIsEdit(true);
-            setCurrentId(record.memberId || null);
+            setCurrentId(record.memberCode);
 
             try {
                 // Fetch Detail & Manager Info (if backend doesn't return list in detail)
                 // Assuming updateMember needs managerIds array
-                const response = await memberService.getManagers(record.memberId!);
+                const response = await memberService.getManagers(record.memberCode);
                 const managerIds = (response.data as any)?.data || [];
 
                 // If detail logic needed, call memberService.getDetail(record.memberId) here
@@ -238,7 +238,7 @@ const MemberListPage: React.FC = () => {
     const handleFinish = (values: any) => {
         const payload: MemberDTO = {
             ...values,
-            memberId: currentId || undefined
+            memberCode: currentId || undefined
         };
         mutation.mutate(payload);
     };
@@ -251,8 +251,8 @@ const MemberListPage: React.FC = () => {
         },
         {
             title: '아이디',
-            dataIndex: 'memberLogin',
-            key: 'memberLogin',
+            dataIndex: 'memberId',
+            key: 'memberId',
         },
         {
             title: '이름',
@@ -309,7 +309,7 @@ const MemberListPage: React.FC = () => {
             render: (_, record) => (
                 <TableActionButtons
                     onEdit={() => handleOpenModal(record)}
-                    onDelete={() => deleteMutation.mutate(record.memberId!)}
+                    onDelete={() => record.memberCode && deleteMutation.mutate(record.memberCode)}
                     deleteTitle="회원 삭제(탈퇴)"
                 />
             )
@@ -355,7 +355,7 @@ const MemberListPage: React.FC = () => {
                 </Select>
                 <Select value={inputType} onChange={setInputType} style={{ width: 110 }}>
                     <Option value="ALL">검색조건</Option>
-                    <Option value="memberLogin">아이디</Option>
+                    <Option value="memberId">아이디</Option>
                     <Option value="memberName">이름</Option>
                     <Option value="mobilePhone">연락처</Option>
                 </Select>
@@ -395,7 +395,7 @@ const MemberListPage: React.FC = () => {
                         </Select>
                     </Form.Item>
 
-                    <Form.Item name="memberLogin" label="로그인 ID" rules={[{ required: true }]}>
+                    <Form.Item name="memberId" label="로그인 ID" rules={[{ required: true }]}>
                         <Input disabled={isEdit} />
                     </Form.Item>
 
@@ -458,16 +458,16 @@ const MemberListPage: React.FC = () => {
                                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '4px 0' }}>
                                             {selectedManagers.map(mgr => (
                                                 <Tag
-                                                    key={mgr.memberId}
+                                                    key={mgr.memberCode}
                                                     closable
                                                     onClose={(e) => {
                                                         e.preventDefault();
-                                                        handleRemoveManager(mgr.memberId!);
+                                                        mgr.memberCode && handleRemoveManager(mgr.memberCode);
                                                     }}
                                                     color="blue"
                                                     style={{ fontSize: '13px', padding: '4px 8px' }}
                                                 >
-                                                    {mgr.memberName} ({mgr.memberLogin})
+                                                    {mgr.memberName} ({mgr.memberId})
                                                 </Tag>
                                             ))}
                                             {selectedManagers.length === 0 && <span style={{ color: '#999' }}>지정된 관리자가 없습니다.</span>}

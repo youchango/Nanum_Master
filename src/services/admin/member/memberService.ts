@@ -16,11 +16,11 @@ export interface MemberSearchDTO {
 
 // MemberDTO
 export interface MemberDTO {
-    memberId?: number;
-    memberCode?: string;
-    memberLogin: string;
+    id?: number;          // DB PK
+    memberCode?: string;  // 회원 고유 식별 코드
+    memberId: string;     // 로그인 아이디
     memberName: string;
-    role: string; // ROLE_MASTER, ROLE_ADMIN, ROLE_BIZ, ROLE_MANAGER, ROLE_USER
+    role: string;         // ROLE_USER, ROLE_BIZ, ROLE_VETERAN
     mobilePhone?: string;
     email?: string;
     zipcode?: string;
@@ -48,9 +48,9 @@ export const memberService = {
         return apiClient.get('/admin/members', { params: searchParams });
     },
 
-    // 상세 조회
-    getDetail: (memberId: number) => {
-        return apiClient.get(`/admin/members/${memberId}`);
+    // 상세 조회 (memberCode 사용)
+    getDetail: (memberCode: string) => {
+        return apiClient.get(`/admin/members/${memberCode}`);
     },
 
     // 등록
@@ -58,18 +58,18 @@ export const memberService = {
         return apiClient.post('/admin/members', data);
     },
 
-    // 수정
-    update: (memberId: number, data: MemberDTO) => {
-        return apiClient.put(`/admin/members/${memberId}`, data);
+    // 수정 (memberCode 사용)
+    update: (memberCode: string, data: MemberDTO) => {
+        return apiClient.put(`/admin/members/${memberCode}`, data);
     },
 
-    // 삭제 (탈퇴 처리)
-    delete: (memberId: number) => {
-        return apiClient.delete(`/admin/members/${memberId}`);
+    // 삭제 (탈퇴 처리) (memberCode 사용)
+    delete: (memberCode: string) => {
+        return apiClient.delete(`/admin/members/${memberCode}`);
     },
 
-    // 관리자 매핑 정보 조회
-    getManagers: (memberId: number) => {
-        return apiClient.get<number[]>(`/admin/members/${memberId}/managers`);
+    // 관리자 매핑 정보 조회 (추후 필요한 경우 엔드포인트 유지)
+    getManagers: (memberCode: string) => {
+        return apiClient.get<number[]>(`/admin/members/${memberCode}/managers`);
     }
 };

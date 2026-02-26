@@ -11,7 +11,7 @@ interface MemberSearchModalProps {
     onSelect: (member: MemberDTO) => void;
     roleFilter?: string; // e.g. 'ROLE_BIZ'
     title?: string;
-    disabledIds?: number[]; // IDs to be disabled (already selected)
+    disabledIds?: string[]; // Code array to be disabled (already selected)
     closeOnSelect?: boolean; // Whether to close modal after selection (default: true)
 }
 
@@ -55,7 +55,7 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
     };
 
     const handleRowSelect = (record: MemberDTO) => {
-        if (disabledIds.includes(record.memberId!)) return; // Prevent selection if disabled
+        if (record.memberCode && disabledIds.includes(record.memberCode)) return; // Prevent selection if disabled
         onSelect(record);
         if (closeOnSelect) {
             onCancel();
@@ -73,8 +73,8 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
         },
         {
             title: '아이디',
-            dataIndex: 'memberLogin',
-            key: 'memberLogin',
+            dataIndex: 'memberId',
+            key: 'memberId',
         },
         {
             title: '연락처',
@@ -96,7 +96,7 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
             title: '선택',
             key: 'action',
             render: (_, record) => {
-                const isDisabled = disabledIds.includes(record.memberId!);
+                const isDisabled = !!(record.memberCode && disabledIds.includes(record.memberCode));
                 return (
                     <Button
                         size="small"
@@ -129,10 +129,9 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
                     allowClear
                     disabled={!!roleFilter} // Disable if fixed role is mandated
                 >
-                    <Select.Option value="ROLE_MASTER">총괄 관리자</Select.Option>
-                    <Select.Option value="ROLE_BIZ">업무 담당자</Select.Option>
-                    <Select.Option value="ROLE_MANAGER">현장 관리자</Select.Option>
+                    <Select.Option value="ROLE_BIZ">기업 회원</Select.Option>
                     <Select.Option value="ROLE_USER">일반 회원</Select.Option>
+                    <Select.Option value="ROLE_VETERAN">보훈 회원</Select.Option>
                 </Select>
                 <Input
                     placeholder="이름/ID 검색"
@@ -149,7 +148,7 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
             <Table
                 columns={columns}
                 dataSource={memberData?.memberList || []}
-                rowKey="memberId"
+                rowKey="memberCode"
                 loading={isLoading}
                 pagination={{
                     current: currentPage,
@@ -161,8 +160,8 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
                 size="small"
                 onRow={(record) => ({
                     // Disable double click if already selected
-                    onDoubleClick: () => !disabledIds.includes(record.memberId!) && handleRowSelect(record),
-                    style: { cursor: disabledIds.includes(record.memberId!) ? 'not-allowed' : 'pointer' }
+                    onDoubleClick: () => record.memberCode && !disabledIds.includes(record.memberCode) && handleRowSelect(record),
+                    style: { cursor: record.memberCode && disabledIds.includes(record.memberCode) ? 'not-allowed' : 'pointer' }
                 })}
             />
         </Modal>
