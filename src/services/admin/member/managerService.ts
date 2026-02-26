@@ -2,7 +2,7 @@ import apiClient from '../../apiClient';
 
 export interface Manager {
     seq: number;
-    id: string;
+    id: string; // 로그인 아이디
     name: string;
     email: string;
     type: 'MASTER' | 'SCM' | 'ADMIN';
@@ -10,6 +10,7 @@ export interface Manager {
     lastLoginDate: string;
     siteCd?: string;
     applyYn: 'Y' | 'N';
+    managerCode?: string; // 식별 코드
 }
 
 export interface CreateManagerRequest {
@@ -24,9 +25,9 @@ export interface CreateManagerRequest {
 }
 
 export const managerService = {
-    getManagers: async (applyYn?: string) => {
-        const params = applyYn ? { applyYn } : {};
-        const response = await apiClient.get<Manager[]>('/admin/managers', { params });
+    getManagers: async (params?: any) => {
+        const response = await apiClient.get('/admin/managers', { params });
+        // ApiResponse<Map<String, Object>> 형태이므로 포장 풀기
         return response.data;
     },
 
@@ -34,7 +35,15 @@ export const managerService = {
         await apiClient.post('/admin/managers', data);
     },
 
-    approveManager: async (id: number) => {
-        await apiClient.post(`/admin/managers/${id}/approve`);
+    approveManager: async (managerCode: string) => {
+        await apiClient.post(`/admin/managers/${managerCode}/approve`);
+    },
+
+    updateManager: async (managerCode: string, data: CreateManagerRequest) => {
+        await apiClient.put(`/admin/managers/${managerCode}`, data);
+    },
+
+    deleteManager: async (managerCode: string) => {
+        await apiClient.delete(`/admin/managers/${managerCode}`);
     },
 };

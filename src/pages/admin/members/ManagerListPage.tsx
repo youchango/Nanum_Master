@@ -28,25 +28,44 @@ const { Option } = Select;
 
 const ManagerListPage: React.FC = () => {
     const [managers, setManagers] = useState<Manager[]>([]);
+    const [totalCount, setTotalCount] = useState<number>(0);
     const [shops, setShops] = useState<any[]>([]); // Using any for simplicity as ShopDTO structure might vary
     const [loading, setLoading] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [currentEditCode, setCurrentEditCode] = useState<string | null>(null);
     const [form] = Form.useForm();
     const { member } = useAuthStore();
 
+    // Table Pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+
     // Filter state
     const [applyYnFilter, setApplyYnFilter] = useState<string>('');
+    const [useYnFilter, setUseYnFilter] = useState<string>('');
+    const [mbTypeFilter, setMbTypeFilter] = useState<string>('');
 
     useEffect(() => {
-        fetchManagers();
+        fetchManagers(currentPage);
         fetchShops();
-    }, [applyYnFilter]);
+    }, [applyYnFilter, useYnFilter, mbTypeFilter, currentPage]);
 
-    const fetchManagers = async () => {
+    const fetchManagers = async (pageValue = currentPage) => {
         setLoading(true);
         try {
-            const data = await managerService.getManagers(applyYnFilter);
-            setManagers(data);
+            const params: any = {
+                page: pageValue,
+                recordSize: 10
+            };
+            if (applyYnFilter) params.applyYn = applyYnFilter;
+            if (useYnFilter) params.useYn = useYnFilter;
+            if (mbTypeFilter) params.managerType = mbTypeFilter;
+
+            const res = await managerService.getManagers(params);
+            const list = res.data?.managerList || [];
+            const tCount = res.data?.totalCount || 0;
+            setManagers(list);
+            setTotalCount(tCount);
         } catch (error) {
             console.error('Failed to fetch managers', error);
             message.error('관리자 목록을 불러오는데 실패했습니다.');
@@ -65,24 +84,74 @@ const ManagerListPage: React.FC = () => {
         }
     };
 
-    const handleCreate = async (values: CreateManagerRequest) => {
+    const handleCreateOrUpdate = async (values: CreateManagerRequest) => {
         try {
-            await managerService.createManager(values);
-            message.success('관리자가 생성되었습니다. (승인 대기 상태)');
+            if (isEditMode && currentEditCode !== null) {
+                // 수정
+                await managerService.updateManager(currentEditCode, values);
+                message.success('관리자 정보가 수정되었습니다.');
+            } else {
+                // 신규
+                await managerService.createManager(values);
+                message.success('관리자가 생성되었습니다. (승인 대기 상태)');
+            }
             setIsModalVisible(false);
             form.resetFields();
-            fetchManagers();
+            fetchManagers(currentPage);
         } catch (error: any) {
-            console.error("Create Manager Error", error);
-            message.error(error.response?.data?.message || '관리자 생성에 실패했습니다.');
+            console.error("Save Manager Error", error);
+            message.error(error.response?.data?.message || '저장에 실패했습니다.');
         }
     };
 
-    const handleApprove = async (seq: number) => {
+    const openCreateModal = () => {
+        setIsEditMode(false);
+        setCurrentEditCode(null);
+        form.resetFields();
+        // default value 설정용
+        form.setFieldsValue({ type: 'ADMIN' });
+        setIsModalVisible(true);
+    };
+
+    const openEditModal = (record: Manager) => {
+        setIsEditMode(true);
+        setCurrentEditCode(record.managerCode!);
+        form.setFieldsValue({
+            id: record.id,
+            name: record.name,
+            email: record.email,
+            type: record.type,
+            siteCd: record.siteCd,
+            // description 등은 목록에 없으면 별도로 fetch 필요 (현 스펙엔 목록 API가 description 줌/안줌 여부 따라 다름)
+        });
+        setIsModalVisible(true);
+    };
+
+    const handleDelete = (managerCode: string) => {
+        Modal.confirm({
+            title: '관리자 삭제',
+            content: '정말로 이 관리자를 삭제(비활성화)하시겠습니까?',
+            okText: '삭제',
+            okType: 'danger',
+            cancelText: '취소',
+            onOk: async () => {
+                try {
+                    await managerService.deleteManager(managerCode);
+                    message.success('삭제 처리되었습니다.');
+                    fetchManagers(currentPage);
+                } catch (error) {
+                    console.error('Delete error', error);
+                    message.error('삭제 처리에 실패했습니다.');
+                }
+            }
+        });
+    };
+
+    const handleApprove = async (managerCode: string) => {
         try {
-            await managerService.approveManager(seq);
+            await managerService.approveManager(managerCode);
             message.success('관리자가 승인되었습니다.');
-            fetchManagers();
+            fetchManagers(currentPage);
         } catch (error) {
             console.error('Approve Error', error);
             message.error('승인 처리에 실패했습니다.');
@@ -91,8 +160,14 @@ const ManagerListPage: React.FC = () => {
 
     const columns = [
         {
-            title: '코드',
-            dataIndex: 'id', // Using ID as code for display or actual code if available
+            title: '관리자 코드',
+            dataIndex: 'managerCode', // 추가됨
+            key: 'managerCode',
+            render: (text: string) => text || '-',
+        },
+        {
+            title: '아이디',
+            dataIndex: 'id',
             key: 'id',
         },
         {
@@ -132,6 +207,14 @@ const ManagerListPage: React.FC = () => {
             )
         },
         {
+            title: '사용상태',
+            dataIndex: 'useYn',
+            key: 'useYn',
+            render: (useYn: string) => (
+                useYn === 'N' ? <Tag color="error">삭제됨</Tag> : <Tag color="processing">정상</Tag>
+            )
+        },
+        {
             title: '최근 로그인',
             dataIndex: 'lastLoginDate',
             key: 'lastLoginDate',
@@ -140,20 +223,38 @@ const ManagerListPage: React.FC = () => {
         {
             title: '관리',
             key: 'action',
-            render: (_: any, record: Manager) => (
-                <Space size="middle">
-                    {member?.role === 'ROLE_MASTER' && record.applyYn === 'N' && (
+            render: (_: any, record: Manager) => {
+                if (member?.role !== 'ROLE_MASTER') {
+                    return <span style={{ color: '#999' }}>권한없음</span>;
+                }
+                return (
+                    <Space size="middle">
                         <Button
-                            type="primary"
                             size="small"
-                            icon={<CheckOutlined />}
-                            onClick={() => handleApprove(record.seq)}
+                            onClick={() => openEditModal(record)}
                         >
-                            승인
+                            수정
                         </Button>
-                    )}
-                </Space>
-            ),
+                        <Button
+                            danger
+                            size="small"
+                            onClick={() => record.managerCode && handleDelete(record.managerCode)}
+                        >
+                            삭제
+                        </Button>
+                        {record.applyYn === 'N' && (
+                            <Button
+                                type="primary"
+                                size="small"
+                                icon={<CheckOutlined />}
+                                onClick={() => record.managerCode && handleApprove(record.managerCode)}
+                            >
+                                승인
+                            </Button>
+                        )}
+                    </Space>
+                );
+            },
         },
     ];
 
@@ -162,7 +263,7 @@ const ManagerListPage: React.FC = () => {
             <Space direction="vertical" size="large" style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Title level={2} style={{ margin: 0 }}>관리자 관리</Title>
-                    <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalVisible(true)}>
+                    <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
                         관리자 등록
                     </Button>
                 </div>
@@ -171,14 +272,33 @@ const ManagerListPage: React.FC = () => {
                     <Space style={{ marginBottom: 16 }}>
                         <Select
                             defaultValue=""
+                            style={{ width: 140 }}
+                            onChange={(value) => setMbTypeFilter(value)}
+                        >
+                            <Option value="">구분 전체</Option>
+                            <Option value="MASTER">시스템 관리자</Option>
+                            <Option value="ADMIN">쇼핑몰 관리자</Option>
+                            <Option value="SCM">SCM 관리자</Option>
+                        </Select>
+                        <Select
+                            defaultValue=""
                             style={{ width: 120 }}
                             onChange={(value) => setApplyYnFilter(value)}
                         >
-                            <Option value="">전체 상태</Option>
+                            <Option value="">승인 전체</Option>
                             <Option value="Y">승인 완료</Option>
                             <Option value="N">승인 대기</Option>
                         </Select>
-                        <Button icon={<SearchOutlined />} onClick={() => fetchManagers()}>조회</Button>
+                        <Select
+                            defaultValue=""
+                            style={{ width: 120 }}
+                            onChange={(value) => setUseYnFilter(value)}
+                        >
+                            <Option value="">사용 전체</Option>
+                            <Option value="Y">정상</Option>
+                            <Option value="N">삭제됨</Option>
+                        </Select>
+                        <Button icon={<SearchOutlined />} onClick={() => { setCurrentPage(1); fetchManagers(1); }}>조회</Button>
                     </Space>
 
                     <Table
@@ -186,38 +306,46 @@ const ManagerListPage: React.FC = () => {
                         dataSource={managers}
                         rowKey="seq"
                         loading={loading}
-                        pagination={{ pageSize: 10 }}
+                        pagination={{
+                            current: currentPage,
+                            pageSize: 10,
+                            total: totalCount,
+                            onChange: (page) => setCurrentPage(page)
+                        }}
                     />
                 </Card>
             </Space>
 
             <Modal
-                title="관리자 등록"
+                title={isEditMode ? "관리자 정보 수정" : "관리자 등록"}
                 open={isModalVisible}
                 onCancel={() => setIsModalVisible(false)}
                 footer={null}
                 width={600}
+                destroyOnClose
             >
                 <Form
                     form={form}
                     layout="vertical"
-                    onFinish={handleCreate}
+                    onFinish={handleCreateOrUpdate}
                 >
                     <Form.Item
                         name="id"
                         label="아이디"
                         rules={[{ required: true, message: '아이디를 입력해주세요.' }]}
                     >
-                        <Input prefix={<UserOutlined />} placeholder="아이디" />
+                        <Input prefix={<UserOutlined />} placeholder="아이디" disabled={isEditMode} />
                     </Form.Item>
 
-                    <Form.Item
-                        name="password"
-                        label="비밀번호"
-                        rules={[{ required: true, message: '비밀번호를 입력해주세요.' }]}
-                    >
-                        <Input.Password placeholder="비밀번호" />
-                    </Form.Item>
+                    {!isEditMode && (
+                        <Form.Item
+                            name="password"
+                            label="비밀번호"
+                            rules={[{ required: true, message: '비밀번호를 입력해주세요.' }]}
+                        >
+                            <Input.Password placeholder="비밀번호" />
+                        </Form.Item>
+                    )}
 
                     <Form.Item
                         name="name"

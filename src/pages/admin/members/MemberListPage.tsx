@@ -35,6 +35,7 @@ const MemberListPage: React.FC = () => {
     const [inputType, setInputType] = useState<string>('ALL');
     const [inputKeyword, setInputKeyword] = useState<string>('');
     const [inputStatus, setInputStatus] = useState<string>('ALL');
+    const [inputApplyYn, setInputApplyYn] = useState<string>('ALL');
 
     // 2. Query States
     const [queryParams, setQueryParams] = useState({
@@ -42,7 +43,8 @@ const MemberListPage: React.FC = () => {
         role: searchParams.get('role') || 'ROLE_USER',
         type: 'ALL',
         keyword: '',
-        status: 'ALL'
+        status: 'ALL',
+        applyYn: 'ALL'
     });
 
     const [pageSize, setPageSize] = useState<number>(20);
@@ -126,7 +128,8 @@ const MemberListPage: React.FC = () => {
             searchType: queryParams.type === 'ALL' ? undefined : queryParams.type,
             keyword: queryParams.keyword,
             searchRole: queryParams.role === 'ALL' ? undefined : queryParams.role,
-            searchStatus: queryParams.status === 'ALL' ? undefined : queryParams.status
+            searchStatus: queryParams.status === 'ALL' ? undefined : queryParams.status,
+            applyYn: queryParams.applyYn === 'ALL' ? undefined : queryParams.applyYn
         }),
         select: (res: any) => res.data.data,
         staleTime: 5000 // optimize
@@ -146,7 +149,8 @@ const MemberListPage: React.FC = () => {
             role: inputRole,
             type: inputType,
             keyword: inputKeyword,
-            status: inputStatus
+            status: inputStatus,
+            applyYn: inputApplyYn
         });
     };
 
@@ -155,6 +159,7 @@ const MemberListPage: React.FC = () => {
         setInputType('ALL');
         setInputKeyword('');
         setInputStatus('ALL');
+        setInputApplyYn('ALL');
 
         const roleParam = searchParams.get('role');
         const defaultRole = roleParam || 'ROLE_USER';
@@ -165,7 +170,8 @@ const MemberListPage: React.FC = () => {
             role: defaultRole,
             type: 'ALL',
             keyword: '',
-            status: 'ALL'
+            status: 'ALL',
+            applyYn: 'ALL'
         });
         setCurrentPage(1);
     };
@@ -352,6 +358,11 @@ const MemberListPage: React.FC = () => {
                     <Option value="ALL">상태 전체</Option>
                     <Option value="ACTIVE">정상</Option>
                     <Option value="WITHDRAW">탈퇴</Option>
+                </Select>
+                <Select value={inputApplyYn} onChange={setInputApplyYn} style={{ width: 100 }}>
+                    <Option value="ALL">승인 전체</Option>
+                    <Option value="Y">승인</Option>
+                    <Option value="N">미승인</Option>
                 </Select>
                 <Select value={inputType} onChange={setInputType} style={{ width: 110 }}>
                     <Option value="ALL">검색조건</Option>
