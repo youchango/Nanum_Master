@@ -9,9 +9,9 @@ import OptionManager from '../../../components/common/OptionManager';
 import ImageUploader from '../../../components/common/ImageUploader';
 import TextEditor from '../../../components/common/TextEditor';
 
-import { createProduct, updateProduct, getProduct } from '../../../services/product/productService';
-import { getCategoryTree } from '../../../services/product/categoryService';
-import type { ProductCategory } from '../../../services/product/categoryService';
+import { createProduct, updateProduct, getProduct } from '../../../services/admin/product/productService';
+import { getCategoryTree } from '../../../services/admin/product/categoryService';
+import type { ProductCategory } from '../../../services/admin/product/categoryService';
 
 const { TabPane } = Tabs;
 

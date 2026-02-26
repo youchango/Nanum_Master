@@ -32,9 +32,9 @@ const SearchableMemberSelect: React.FC<SearchableMemberSelectProps> = ({
     // Sync display name when value or memberList changes
     useEffect(() => {
         if (value) {
-            const member = memberList?.find(m => m.memberId === value);
+            const member = memberList?.find(m => m.id === value);
             if (member) {
-                setDisplayName(`${member.memberName} (${member.memberLogin})`);
+                setDisplayName(`${member.memberName} (${member.memberId})`);
             } else {
                 // If not found in list (maybe list not loaded yet or pagination), just show ID or keep previous?
                 // For now, if no list, we might show ID if we really have to, but let's assume list covers it for SchedulePage.
@@ -49,8 +49,8 @@ const SearchableMemberSelect: React.FC<SearchableMemberSelectProps> = ({
     }, [value, memberList]);
 
     const handleSelect = (member: MemberDTO) => {
-        onChange?.(member.memberId!); // memberId is optional in DTO but usually present
-        setDisplayName(`${member.memberName} (${member.memberLogin})`);
+        onChange?.(member.id!); // memberId is optional in DTO but usually present
+        setDisplayName(`${member.memberName} (${member.memberId})`);
         setIsModalOpen(false);
     };
 

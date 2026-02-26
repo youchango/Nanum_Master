@@ -19,7 +19,8 @@ import TermsManagePage from './pages/admin/system/TermsManagePage';
 import SiteSettingsPage from './pages/admin/site/SiteSettingsPage';
 import AccessDeniedPage from './pages/error/AccessDeniedPage';
 import CategoryManagement from './pages/admin/product/category/CategoryManagement';
-import MainLayout from './layouts/MainLayout';
+import AdminLayout from './layouts/admin/AdminLayout';
+import UserLayout from './layouts/user/UserLayout';
 import { useAuthStore } from './store/useAuthStore';
 
 const queryClient = new QueryClient();
@@ -52,58 +53,61 @@ function App() {
       >
         <BrowserRouter>
           <Routes>
+            {/* Unprotected Routes (Common) */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup/scm" element={<ScmSignupForm />} />
             <Route path="/403" element={<AccessDeniedPage />} />
 
-            {/* Protected Routes (Authenticated) */}
-            <Route element={<ProtectedRoute />}>
-              {/* Admin Role Only Routes */}
-              <Route element={<ProtectedRoute allowedRoles={['ROLE_MASTER', 'ROLE_ADMIN']} />}>
-                <Route path="/admin" element={<MainLayout />}>
-                  <Route path="dashboard" element={<DashboardPage />} />
+            {/* Front(User) Routes (미로그인도 접근 가능한 메인/쇼핑몰) - 향후 확장 라우트 기반 */}
+            <Route path="/" element={<UserLayout />}>
+              <Route index element={<div style={{ textAlign: 'center', marginTop: 50 }}><h2>나눔 쇼핑몰에 오신걸 환영합니다.</h2></div>} />
+              {/* ex: <Route path="products" element={<UserProductList />} /> */}
+            </Route>
 
-                  {/* Shop Routes */}
-                  <Route path="shops" element={<ShopListPage />} />
-                  <Route path="shops/new" element={<ShopRegisterPage />} />
-                  <Route path="shops/:id" element={<ShopRegisterPage />} />
+            {/* Protected Routes (Authenticated Admin Only) */}
+            <Route element={<ProtectedRoute allowedRoles={['ROLE_MASTER', 'ROLE_ADMIN', 'ROLE_SCM']} />}>
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route path="dashboard" element={<DashboardPage />} />
 
-                  {/* Member Routes */}
-                  <Route path="members/users" element={<MemberListPage />} />
-                  <Route path="members/biz" element={<MemberListPage />} />
-                  <Route path="members/managers" element={<ManagerListPage />} />
+                {/* Shop Routes */}
+                <Route path="shops" element={<ShopListPage />} />
+                <Route path="shops/new" element={<ShopRegisterPage />} />
+                <Route path="shops/:id" element={<ShopRegisterPage />} />
 
-                  {/* Product Routes */}
-                  <Route path="products/categories" element={<CategoryManagement />} />
-                  <Route path="products" element={<div>상품 목록 (준비중)</div>} />
+                {/* Member Routes -> 단일 라우트로 병합 */}
+                <Route path="members/list" element={<MemberListPage />} />
+                <Route path="members/managers" element={<ManagerListPage />} />
 
-                  {/* Order & Delivery Routes - Placeholder */}
-                  <Route path="orders" element={<div>주문 관리 (준비중)</div>} />
-                  <Route path="delivery" element={<div>배송 관리 (준비중)</div>} />
+                {/* Product Routes */}
+                <Route path="products/categories" element={<CategoryManagement />} />
+                <Route path="products" element={<div>상품 목록 (준비중)</div>} />
 
-                  {/* Marketing Routes */}
-                  <Route path="display/banners" element={<BannerListPage />} />
-                  <Route path="display/popups" element={<PopupListPage />} />
+                {/* Order & Delivery Routes - Placeholder */}
+                <Route path="orders" element={<div>주문 관리 (준비중)</div>} />
+                <Route path="delivery" element={<div>배송 관리 (준비중)</div>} />
 
-                  {/* Customer Service Routes */}
-                  <Route path="inquiries" element={<InquiryListPage />} />
-                  <Route path="contents/notices" element={<NoticeListPage />} />
-                  <Route path="contents/faqs" element={<FaqListPage />} />
+                {/* Marketing Routes */}
+                <Route path="display/banners" element={<BannerListPage />} />
+                <Route path="display/popups" element={<PopupListPage />} />
 
-                  {/* System Routes */}
-                  <Route path="codes" element={<CodeListPage />} />
-                  <Route path="system/terms" element={<TermsManagePage />} />
-                  <Route path="site/settings" element={<SiteSettingsPage />} />
+                {/* Customer Service Routes */}
+                <Route path="inquiries" element={<InquiryListPage />} />
+                <Route path="contents/notices" element={<NoticeListPage />} />
+                <Route path="contents/faqs" element={<FaqListPage />} />
 
-                  {/* Default redirect */}
-                  <Route index element={<Navigate to="dashboard" replace />} />
-                </Route>
+                {/* System Routes */}
+                <Route path="codes" element={<CodeListPage />} />
+                <Route path="system/terms" element={<TermsManagePage />} />
+                <Route path="site/settings" element={<SiteSettingsPage />} />
+
+                {/* Default redirect for Admin */}
+                <Route index element={<Navigate to="dashboard" replace />} />
               </Route>
             </Route>
           </Routes>
         </BrowserRouter>
       </ConfigProvider>
-    </QueryClientProvider>
+    </QueryClientProvider >
   );
 }
 

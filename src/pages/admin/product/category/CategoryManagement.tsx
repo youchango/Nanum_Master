@@ -9,7 +9,7 @@ import {
     deleteCategory,
     toggleUseYn,
     type ProductCategory,
-} from '../../../../services/product/categoryService';
+} from '../../../../services/admin/product/categoryService';
 import CategoryTreeView from './components/CategoryTreeView';
 import CategoryFormModal from './components/CategoryFormModal';
 

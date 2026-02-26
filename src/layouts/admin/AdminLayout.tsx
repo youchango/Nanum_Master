@@ -14,12 +14,12 @@ import {
   SettingOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { useAuthStore } from '../store/useAuthStore';
+import { useAuthStore } from '../../store/useAuthStore';
 // Logo removed - using text branding instead
 
 const { Sider, Content } = Layout;
 
-const MainLayout: React.FC = () => {
+const AdminLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const {
     token: { colorBgContainer, borderRadiusLG },
@@ -60,8 +60,7 @@ const MainLayout: React.FC = () => {
       icon: <TeamOutlined />,
       requiredRoles: ['ROLE_MASTER'],
       children: [
-        { key: '/admin/members/users', label: '일반 회원', onClick: () => navigate('/admin/members/users') },
-        { key: '/admin/members/biz', label: '기업 회원', onClick: () => navigate('/admin/members/biz') },
+        { key: '/admin/members/list', label: '회원 목록', onClick: () => navigate('/admin/members/list') },
         { key: '/admin/members/managers', label: '관리자 관리', onClick: () => navigate('/admin/members/managers') },
       ],
     },
@@ -265,4 +264,4 @@ const MainLayout: React.FC = () => {
   );
 };
 
-export default MainLayout;
+export default AdminLayout;

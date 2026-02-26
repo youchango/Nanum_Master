@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Tree, Space, Typography } from 'antd';
 import { DownOutlined } from '@ant-design/icons';
 import type { DataNode } from 'antd/es/tree';
-import type { ProductCategory } from '../../../../../services/product/categoryService';
+import type { ProductCategory } from '../../../../../services/admin/product/categoryService';
 import StatusSwitch from '../../../../../components/common/StatusSwitch';
 import ActionButtons from '../../../../../components/common/ActionButtons';
 
