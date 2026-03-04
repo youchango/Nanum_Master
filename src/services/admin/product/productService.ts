@@ -2,28 +2,46 @@ import apiClient from '@/services/apiClient';
 import type { PageResponse, ResponseDTO } from '@/types/common';
 
 // Types
+export interface ProductSitePrice {
+    optionId: number | null;
+    optionName: string;
+    standardPrice: number;
+    aPrice: number;
+    bPrice: number;
+    cPrice: number;
+    aExtraPrice: number;
+    bExtraPrice: number;
+    cExtraPrice: number;
+}
+
 export interface Product {
     id: number;
-    categoryId: number;
+    categoryId: number | null;
     categoryName: string;
     name: string;
-    price: number;
-    salePrice: number;
+    standardPrice: number; // 기준가
     status: 'SALE' | 'STOP' | 'SOLD_OUT';
     thumbnailUrl: string;
     viewCount: number;
     createdAt: string;
     updatedAt: string;
     deleteYn: string;
+    sitePrices: ProductSitePrice[];
 }
 
-export interface ProductDetail extends Omit<Product, 'categoryId' | 'categoryName'> {
+export interface ProductDetail extends Omit<Product, 'categoryName'> {
     options: ProductOption[];
     images: ProductImage[];
 }
 
 export interface ProductOption {
-    name: string;
+    optionId?: number; // 비동기 수정을 위해 id 추가
+    title1?: string;
+    name1?: string;
+    title2?: string;
+    name2?: string;
+    title3?: string;
+    name3?: string;
     extraPrice: number;
     stockQuantity: number;
 }
@@ -35,7 +53,9 @@ export interface ProductImage {
 }
 
 export interface ProductSearchDTO {
+    siteCd?: string;
     categoryId?: number;
+    categoryIds?: number[];
     searchType?: string;
     searchKeyword?: string;
     status?: string;
@@ -71,7 +91,28 @@ export const updateProductStatus = async (id: number, status: string) => {
     return response.data.data;
 };
 
-export const deleteProduct = async (id: number) => {
-    const response = await apiClient.delete<ResponseDTO<void>>(`/admin/products/${id}`);
+export const deleteProduct = async (id: number, siteCd: string) => {
+    const response = await apiClient.delete<ResponseDTO<void>>(`/admin/products/${id}`, { params: { siteCd } });
+    return response.data.data;
+};
+
+export const deleteMasterProduct = async (id: number) => {
+    const response = await apiClient.delete<ResponseDTO<void>>(`/admin/products/${id}/master`);
+    return response.data.data;
+};
+
+// --- Product Option Async Management ---
+export const createProductOption = async (productId: number, optionData: ProductOption) => {
+    const response = await apiClient.post<ResponseDTO<void>>(`/admin/products/${productId}/options`, optionData);
+    return response.data.data;
+};
+
+export const updateProductOption = async (productId: number, optionId: number, optionData: ProductOption) => {
+    const response = await apiClient.put<ResponseDTO<void>>(`/admin/products/${productId}/options/${optionId}`, optionData);
+    return response.data.data;
+};
+
+export const deleteProductOption = async (productId: number, optionId: number) => {
+    const response = await apiClient.delete<ResponseDTO<void>>(`/admin/products/${productId}/options/${optionId}`);
     return response.data.data;
 };

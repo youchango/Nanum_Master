@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Card, Tag, Image, message, Button, Select, Input } from 'antd';
+import { Card, Tag, Image, message, Button, Select, Input, TreeSelect } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, DownOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
@@ -10,25 +10,43 @@ import PageHeader from '@/components/common/PageHeader';
 import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 import ActionButtons from '@/components/common/ActionButtons';
+import SiteTab from '@/components/common/SiteTab';
 import { getProducts, deleteProduct, updateProductStatus } from '@/services/admin/product/productService';
+import { getCategoryTree } from '@/services/admin/product/categoryService';
+import { useAuthStore } from '@/store/useAuthStore';
 import type { Product, ProductSearchDTO } from '@/services/admin/product/productService';
+import type { ProductCategory } from '@/services/admin/product/categoryService';
 
 const ProductList: React.FC = () => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const [searchParams, setSearchParams] = useState<ProductSearchDTO>({ page: 1, size: 10 });
+    const { member } = useAuthStore();
+    const [searchParams, setSearchParams] = useState<ProductSearchDTO>({
+        page: 1,
+        size: 10,
+        // ADMIN은 로그인 시 자신의 siteCd만 조회. MASTER/SCM은 초기화 없음('')
+        siteCd: member?.role === 'ROLE_ADMIN' ? member.siteCd : ''
+    });
 
     const { data, isLoading } = useQuery({
         queryKey: ['products', searchParams],
         queryFn: () => getProducts(searchParams),
     });
 
+    const { data: categories } = useQuery({
+        queryKey: ['categories'],
+        queryFn: getCategoryTree,
+    });
+
     const deleteMutation = useMutation({
-        mutationFn: deleteProduct,
+        mutationFn: (id: number) => deleteProduct(id, searchParams.siteCd!),
         onSuccess: () => {
-            message.success('상품이 삭제되었습니다.');
+            message.success('선택된 사이트에서 상품이 제외되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['products'] });
         },
+        onError: (error: any) => {
+            message.error(`삭제 실패: ${error.message || '오류가 발생했습니다.'}`);
+        }
     });
 
     const statusMutation = useMutation({
@@ -47,6 +65,10 @@ const ProductList: React.FC = () => {
     };
 
     const handleDelete = (id: number) => {
+        if (!searchParams.siteCd) {
+            message.warning('목록에서 제외하려면 상단 탭에서 특정 사이트를 먼저 선택해주세요. (전체 사이트 영구 삭제는 상품 수정 화면에서 가능합니다)');
+            return;
+        }
         deleteMutation.mutate(id);
     };
 
@@ -77,11 +99,12 @@ const ProductList: React.FC = () => {
             ),
         },
         {
-            title: '판매가',
-            dataIndex: 'salePrice',
-            key: 'salePrice',
+            title: '소비자가',
+            dataIndex: 'standardPrice',
+            key: 'standardPrice',
             width: 120,
-            render: (price: number) => `${price.toLocaleString()}원`,
+            align: 'right',
+            render: (price: number) => price != null ? `${price.toLocaleString()}원` : '-',
         },
         {
             title: '상태',
@@ -123,11 +146,19 @@ const ProductList: React.FC = () => {
                 <ActionButtons
                     onEdit={() => navigate(`/admin/products/${record.id}`)}
                     onDelete={() => handleDelete(record.id)}
-                    deleteMessage="정말 상품을 삭제하시겠습니까? (복구 불가)"
+                    deleteMessage="해당 사이트의 목록에서 이 상품을 제외하시겠습니까?"
                 />
             ),
         },
     ];
+
+    const renderCategoryTree = (nodes: ProductCategory[]): any[] => {
+        return nodes.map(node => ({
+            value: node.categoryId,
+            title: node.categoryName,
+            children: node.children ? renderCategoryTree(node.children) : undefined,
+        }));
+    };
 
     return (
         <div style={{ padding: '24px' }}>
@@ -140,12 +171,27 @@ const ProductList: React.FC = () => {
                 }
             />
 
+            <SiteTab
+                value={searchParams.siteCd}
+                onChange={(siteCd) => handleSearch({ siteCd })}
+            />
+
             <SearchFilterBar
                 onSearch={() => handleSearch(searchParams)}
                 onReset={() => setSearchParams({ page: 1, size: 10 })}
                 pageSize={searchParams.size}
                 onPageSizeChange={(size) => setSearchParams({ ...searchParams, size, page: 1 })}
             >
+                <TreeSelect
+                    treeData={categories ? renderCategoryTree(categories) : []}
+                    placeholder="카테고리 전체"
+                    treeDefaultExpandAll
+                    treeCheckable={true}
+                    style={{ width: 250 }}
+                    onChange={(value) => setSearchParams({ ...searchParams, categoryIds: value })}
+                    allowClear
+                    maxTagCount="responsive"
+                />
                 <Select
                     defaultValue="NAME"
                     style={{ width: 120 }}
@@ -183,6 +229,47 @@ const ProductList: React.FC = () => {
                     totalCount={data?.totalElements || 0}
                     onPageChange={(page: number) => setSearchParams({ ...searchParams, page })}
                     rowKey="id"
+                    expandable={{
+                        expandedRowRender: (record: Product) => {
+                            if (!record.sitePrices || record.sitePrices.length === 0) return null;
+                            return (
+                                <div style={{ padding: '10px 24px', backgroundColor: '#fafafa', borderRadius: '4px' }}>
+                                    <table style={{ width: '100%', maxWidth: '800px', textAlign: 'center', borderCollapse: 'collapse' }}>
+                                        <thead>
+                                            <tr style={{ borderBottom: '1px solid #e8e8e8' }}>
+                                                <th style={{ padding: '8px' }}>옵션명</th>
+                                                <th style={{ padding: '8px' }}>판매기준가</th>
+                                                <th style={{ padding: '8px', color: '#1890ff' }}>일반회원가 (A)</th>
+                                                <th style={{ padding: '8px', color: '#52c41a' }}>기업회원가 (B)</th>
+                                                <th style={{ padding: '8px', color: '#faad14' }}>보훈회원가 (C)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {record.sitePrices.map((sp, idx) => (
+                                                <tr key={idx} style={{ borderBottom: '1px solid #f0f0f0' }}>
+                                                    <td style={{ padding: '8px' }}>{sp.optionName || '기본 (옵션 없음)'}</td>
+                                                    <td style={{ padding: '8px' }}>{sp.standardPrice?.toLocaleString() || 0}원</td>
+                                                    <td style={{ padding: '8px' }}>{sp.aPrice?.toLocaleString() || 0}원 {sp.aExtraPrice ? `(+ ${sp.aExtraPrice.toLocaleString()})` : ''}</td>
+                                                    <td style={{ padding: '8px' }}>{sp.bPrice?.toLocaleString() || 0}원 {sp.bExtraPrice ? `(+ ${sp.bExtraPrice.toLocaleString()})` : ''}</td>
+                                                    <td style={{ padding: '8px' }}>{sp.cPrice?.toLocaleString() || 0}원 {sp.cExtraPrice ? `(+ ${sp.cExtraPrice.toLocaleString()})` : ''}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            );
+                        },
+                        expandIcon: ({ expanded, onExpand, record }: any) =>
+                            record.sitePrices && record.sitePrices.length > 0 ? (
+                                <a
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#888' }}
+                                    onClick={e => onExpand(record, e)}
+                                >
+                                    자세히 보기 <DownOutlined style={{ transform: expanded ? 'rotate(180deg)' : 'none', transition: '0.3s' }} />
+                                </a>
+                            ) : null,
+                        expandColumnTitle: '가격 상세',
+                    }}
                 />
             </Card>
         </div>

@@ -14,6 +14,7 @@ interface CommonTableProps<T> {
     onRow?: (record: T) => React.HTMLAttributes<HTMLElement>;
     scroll?: { x?: number | string | true; y?: number | string };
     rowSelection?: any;
+    expandable?: any;
 }
 
 const CommonTable = <T extends object>({
@@ -27,7 +28,8 @@ const CommonTable = <T extends object>({
     onPageChange,
     onRow,
     scroll = { x: 'max-content' }, // Default to horizontal scroll for responsiveness
-    rowSelection
+    rowSelection,
+    expandable
 }: CommonTableProps<T>) => {
     // 모든 컬럼에 ellipsis 자동 적용 (이미 설정된 경우 유지)
     const enhancedColumns = columns.map(col => ({
@@ -54,6 +56,7 @@ const CommonTable = <T extends object>({
                 showTotal: (total) => `Total ${total} items`
             }}
             onRow={onRow}
+            expandable={expandable}
             bordered
             size="middle"
             scroll={scroll}

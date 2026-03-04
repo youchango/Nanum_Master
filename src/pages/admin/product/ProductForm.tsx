@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { Form, Input, InputNumber, Button, Select, Card, Tabs, message, Space, TreeSelect } from 'antd';
-import { SaveOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { Form, Input, InputNumber, Button, Select, Card, Tabs, message, Space, TreeSelect, Popconfirm } from 'antd';
+import { SaveOutlined, ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -9,7 +9,7 @@ import OptionManager from '@/components/common/OptionManager';
 import ImageUploader from '@/components/common/ImageUploader';
 import TextEditor from '@/components/common/TextEditor';
 
-import { createProduct, updateProduct, getProduct } from '@/services/admin/product/productService';
+import { deleteMasterProduct, createProduct, updateProduct, getProduct } from '@/services/admin/product/productService';
 import { getCategoryTree } from '@/services/admin/product/categoryService';
 import type { ProductCategory } from '@/services/admin/product/categoryService';
 
@@ -57,6 +57,7 @@ const ProductForm: React.FC = () => {
 
             form.setFieldsValue({
                 ...productData,
+                categoryIds: productData.categoryId, // 백엔드 응답(List<Long>)을 폼 필드와 매핑
                 thumbnail: thumbnail,
                 images: images,
             });
@@ -78,6 +79,22 @@ const ProductForm: React.FC = () => {
         },
     });
 
+    const deleteMutation = useMutation({
+        mutationFn: () => deleteMasterProduct(Number(id)),
+        onSuccess: () => {
+            message.success('상품 원본이 영구 삭제되었습니다.');
+            queryClient.invalidateQueries({ queryKey: ['products'] });
+            navigate('/admin/products');
+        },
+        onError: (error: any) => {
+            message.error(`삭제 실패: ${error.message || '오류가 발생했습니다.'}`);
+        },
+    });
+
+    const handleDelete = () => {
+        deleteMutation.mutate();
+    };
+
     const onFinish = (values: any) => {
         // Transform Data for API
         const payload = {
@@ -88,6 +105,7 @@ const ProductForm: React.FC = () => {
                 type: index === 0 ? 'MAIN' : 'DETAIL', // Logic needed: or use manual type selection
                 displayOrder: index
             })) || [],
+            optionYn: values.optionYn || 'N',
             // Options are already in correct format from OptionManager
         };
         mutation.mutate(payload);
@@ -107,6 +125,20 @@ const ProductForm: React.FC = () => {
                 title={isEdit ? "상품 수정" : "상품 등록"}
                 extra={
                     <Space>
+                        {isEdit && (
+                            <Popconfirm
+                                title="상품 마스터 영구 삭제"
+                                description="이 상품을 삭제하면 모든 관리 사이트에서 완전히 삭제됩니다. 진행하시겠습니까?"
+                                onConfirm={handleDelete}
+                                okText="삭제"
+                                cancelText="취소"
+                                okButtonProps={{ danger: true, loading: deleteMutation.isPending }}
+                            >
+                                <Button danger icon={<DeleteOutlined />}>
+                                    상품 원본 완전 삭제
+                                </Button>
+                            </Popconfirm>
+                        )}
                         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/admin/products')}>
                             목록으로
                         </Button>
@@ -121,20 +153,21 @@ const ProductForm: React.FC = () => {
                 form={form}
                 layout="vertical"
                 onFinish={onFinish}
-                initialValues={{ status: 'SALE', price: 0, salePrice: 0 }}
+                initialValues={{ status: 'SALE', standardPrice: 0, mapPrice: 0, supplyPrice: 0, optionYn: 'N' }}
             >
                 <Tabs defaultActiveKey="1" type="card">
                     <TabPane tab="기본 정보" key="1">
                         <Card>
                             <Form.Item
-                                name="categoryId"
+                                name="categoryIds"
                                 label="카테고리"
                                 rules={[{ required: true, message: '카테고리를 선택하세요' }]}
                             >
                                 <TreeSelect
                                     treeData={categories ? renderCategoryTree(categories) : []}
-                                    placeholder="카테고리 선택"
+                                    placeholder="카테고리 다중 선택"
                                     treeDefaultExpandAll
+                                    treeCheckable={true}
                                 />
                             </Form.Item>
 
@@ -148,25 +181,36 @@ const ProductForm: React.FC = () => {
 
                             <Space>
                                 <Form.Item
-                                    name="price"
-                                    label="정상가"
+                                    name="standardPrice"
+                                    label="소비자가 (기준가)"
                                     rules={[{ required: true }]}
                                 >
                                     <InputNumber
                                         formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                                         parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 200 }}
+                                        style={{ width: 150 }}
                                     />
                                 </Form.Item>
                                 <Form.Item
-                                    name="salePrice"
-                                    label="판매가"
+                                    name="supplyPrice"
+                                    label="공급가"
                                     rules={[{ required: true }]}
                                 >
                                     <InputNumber
                                         formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                                         parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 200 }}
+                                        style={{ width: 150 }}
+                                    />
+                                </Form.Item>
+                                <Form.Item
+                                    name="mapPrice"
+                                    label="최저판매가"
+                                    rules={[{ required: true }]}
+                                >
+                                    <InputNumber
+                                        formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                        parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
+                                        style={{ width: 150 }}
                                     />
                                 </Form.Item>
                             </Space>
@@ -195,9 +239,26 @@ const ProductForm: React.FC = () => {
                     </TabPane>
 
                     <TabPane tab="옵션 / 재고" key="2">
-                        <Card title="옵션 목록">
-                            <OptionManager />
+                        <Card title="옵션 설정">
+                            <Form.Item name="optionYn" label="옵션 사용 여부">
+                                <Select style={{ width: 120 }}>
+                                    <Select.Option value="Y">사용</Select.Option>
+                                    <Select.Option value="N">사용 안함</Select.Option>
+                                </Select>
+                            </Form.Item>
                         </Card>
+                        <Form.Item
+                            noStyle
+                            shouldUpdate={(prevValues, currentValues) => prevValues.optionYn !== currentValues.optionYn}
+                        >
+                            {({ getFieldValue }) =>
+                                getFieldValue('optionYn') === 'Y' ? (
+                                    <Card title="옵션 목록" style={{ marginTop: 16 }}>
+                                        <OptionManager />
+                                    </Card>
+                                ) : null
+                            }
+                        </Form.Item>
                     </TabPane>
 
                     <TabPane tab="상세 설명" key="3">
