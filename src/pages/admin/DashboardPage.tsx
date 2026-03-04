@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Row, Col, Statistic, Typography, Table, Tag, Empty, Spin, Alert, List, Avatar, Space } from 'antd';
+import { Card, Row, Col, Statistic, Typography, Table, Tag, Empty, Spin, List, Avatar, Space } from 'antd';
 import { ShoppingOutlined, ExclamationCircleOutlined, PayCircleOutlined, GiftOutlined, MessageOutlined } from '@ant-design/icons'; // TruckOutlined removed
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'; // Legend removed
 import { useQuery } from '@tanstack/react-query';
@@ -14,46 +14,34 @@ const DashboardPage: React.FC = () => {
     const { member } = useAuthStore();
     const siteCd = member?.siteCd;
 
-    const { data: dashboardData, isLoading, isError } = useQuery({
+    const { data: dashboardData, isLoading } = useQuery({
         queryKey: ['dashboard', 'summary', siteCd],
         queryFn: () => getDashboardSummary(siteCd).then(res => res.data),
     });
 
     // Mock Data for Visuals (Stats & Chart) - Backend currently provides recent items only
     const statsData = {
-        monthSales: { value: 152000000, rate: 12.5 },
-        newOrders: { value: 152, rate: 5.2 },
-        claims: { value: 12, rate: -2.1 },
-        activeUsers: { value: 1234, rate: 8.4 }
+        monthSales: { value: 0, rate: 0.0 },
+        newOrders: { value: 0, rate: 0.0 },
+        claims: { value: 0, rate: 0.0 },
+        activeUsers: { value: 0, rate: 0.0 }
     };
 
     const chartData = [
-        { day: '1일', sales: 420, visitors: 150 },
-        { day: '5일', sales: 380, visitors: 200 },
-        { day: '10일', sales: 500, visitors: 250 },
-        { day: '15일', sales: 450, visitors: 220 },
-        { day: '20일', sales: 600, visitors: 300 },
-        { day: '25일', sales: 550, visitors: 280 },
-        { day: '30일', sales: 700, visitors: 350 },
+        { day: '1일', sales: 0, visitors: 0 },
+        { day: '5일', sales: 0, visitors: 0 },
+        { day: '10일', sales: 0, visitors: 0 },
+        { day: '15일', sales: 0, visitors: 0 },
+        { day: '20일', sales: 0, visitors: 0 },
+        { day: '25일', sales: 0, visitors: 0 },
+        { day: '30일', sales: 0, visitors: 0 },
     ];
 
     if (isLoading) {
         return (
             <div style={{ textAlign: 'center', padding: '50px' }}>
-                <Spin size="large" tip="대시보드 데이터를 불러오는 중입니다..." />
+                <Spin size="large" description="대시보드 데이터를 불러오는 중입니다..." />
             </div>
-        );
-    }
-
-    if (isError) {
-        return (
-            <Alert
-                message="데이터 로딩 실패"
-                description="대시보드 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요."
-                type="error"
-                showIcon
-                style={{ margin: 24 }}
-            />
         );
     }
 

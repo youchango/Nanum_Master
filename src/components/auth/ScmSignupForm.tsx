@@ -236,7 +236,11 @@ const ScmSignupForm: React.FC = () => {
                     initialValues={{ scmType: 'CORP' }}
                 >
                     <div style={{ minHeight: 400 }}>
-                        {steps[currentStep].content}
+                        {steps.map((step, index) => (
+                            <div key={step.title} style={{ display: currentStep === index ? 'block' : 'none' }}>
+                                {step.content}
+                            </div>
+                        ))}
                     </div>
 
                     <div style={{ marginTop: 24, textAlign: 'right' }}>

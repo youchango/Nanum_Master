@@ -19,8 +19,10 @@
 - `/admin/members/managers`: 관리자 목록 (`ManagerListPage.tsx`)
 
 ### 3.4. Admin: Product (상품 관리)
+- `/admin/products`: 상품 목록 (`ProductList.tsx`)
+- `/admin/products/new`: 상품 등록 (`ProductForm.tsx`)
+- `/admin/products/:id`: 상품 상세/수정 (`ProductForm.tsx`)
 - `/admin/products/categories`: 카테고리 관리 (`CategoryManagement.tsx`)
-- `/admin/products`: 상품 목록 (준비중)
 
 ### 3.5. Admin: Order & Delivery (주문/배송)
 - `/admin/orders`: 주문 관리 (준비중)

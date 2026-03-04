@@ -45,24 +45,24 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
     style
 }) => {
     return (
-        <Card 
-            type="inner" 
-            style={{ marginBottom: 16, ...style }} 
-            bodyStyle={{ padding: '12px 24px' }}
+        <Card
+            type="inner"
+            style={{ marginBottom: 16, ...style }}
+            styles={{ body: { padding: '12px 24px' } }}
         >
-            <div style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
+            <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
                 alignItems: 'center',
                 gap: '16px',
             }}>
                 {/* 왼쪽: 검색 필터들 + 버튼들 */}
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', flex: 1, alignItems: 'center' }}>
                     {children}
-                    
+
                     {showSearchButton && onSearch && (
-                        <Button 
-                            type="primary" 
+                        <Button
+                            type="primary"
                             icon={<SearchOutlined />}
                             onClick={onSearch}
                         >
@@ -70,7 +70,7 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                         </Button>
                     )}
                     {showResetButton && onReset && (
-                        <Button 
+                        <Button
                             icon={<ReloadOutlined />}
                             onClick={onReset}
                         >
@@ -78,11 +78,11 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                         </Button>
                     )}
                 </div>
-                
+
                 {/* 오른쪽: n개씩 보기만 */}
                 {showPageSize && pageSize && onPageSizeChange && (
-                    <Select 
-                        value={pageSize} 
+                    <Select
+                        value={pageSize}
                         onChange={onPageSizeChange}
                         style={{ width: 110, flexShrink: 0 }}
                     >

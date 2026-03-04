@@ -71,8 +71,9 @@ const AdminLayout: React.FC = () => {
       icon: <AppstoreOutlined />,
       requiredRoles: ['ROLE_MASTER'],
       children: [
-        { key: '/admin/products/categories', label: '카테고리 관리', onClick: () => navigate('/admin/products/categories') },
         { key: '/admin/products', label: '상품 목록', onClick: () => navigate('/admin/products') },
+        { key: '/admin/products/new', label: '상품 등록', onClick: () => navigate('/admin/products/new') },
+        { key: '/admin/products/categories', label: '카테고리 관리', onClick: () => navigate('/admin/products/categories') },
       ],
     },
     // Order & Delivery

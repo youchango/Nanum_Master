@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, message, Empty, Typography, Row, Col } from 'antd';
+import { Card, Button, App, Empty, Typography, Row, Col } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -16,6 +16,7 @@ import CategoryFormModal from '@/pages/admin/product/category/components/Categor
 const { Title } = Typography;
 
 const CategoryManagement: React.FC = () => {
+    const { message } = App.useApp();
     const queryClient = useQueryClient();
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [currentCategory, setCurrentCategory] = useState<Partial<ProductCategory> | undefined>(undefined);

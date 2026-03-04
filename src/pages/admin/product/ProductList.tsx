@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Tag, Image, message, Button, Select, Input, TreeSelect } from 'antd';
+import { Card, Tag, Image, App, Button, Select, Input, TreeSelect } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined, DownOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -18,6 +18,7 @@ import type { Product, ProductSearchDTO } from '@/services/admin/product/product
 import type { ProductCategory } from '@/services/admin/product/categoryService';
 
 const ProductList: React.FC = () => {
+    const { message } = App.useApp();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { member } = useAuthStore();
