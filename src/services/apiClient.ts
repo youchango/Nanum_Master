@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance } from 'axios';
 import { message } from 'antd';
+import { useAuthStore } from '@/store/useAuthStore';
 
 // 환경 변수에서 기본 URL 가져오기 (없으면 로컬호스트)
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
@@ -36,8 +37,13 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // 401 Unauthorized 처리 (토큰 만료 등)
-    if (error.response && error.response.status === 401 && !originalRequest._retry) {
+    // Refresh Token 갱신 요청 자체가 실패한 경우, 즉시 에러 반환 (무한루프/Deadlock 방지)
+    if (originalRequest.url === '/admin/auth/refresh') {
+      return Promise.reject(error);
+    }
+
+    // 401 Unauthorized 또는 403 Forbidden 처리 (토큰 만료 등)
+    if (error.response && (error.response.status === 401 || error.response.status === 403) && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise(function (resolve, reject) {
           failedQueue.push({ resolve, reject });
@@ -57,7 +63,7 @@ apiClient.interceptors.response.use(
       try {
         // Refresh Token으로 토큰 갱신 시도
         // Master app needs withCredentials: true (added separately)
-        const { data } = await apiClient.post('/api/v1/admin/auth/refresh');
+        const { data } = await apiClient.post('/admin/auth/refresh');
 
         // New tokens are in cookies (Set-Cookie) and body
         const newAccessToken = data.accessToken;
@@ -69,12 +75,11 @@ apiClient.interceptors.response.use(
       } catch (err) {
         processQueue(err, null);
 
-        console.log('Refresh Failed - Logout Triggered');
-        //  localStorage.removeItem('accessToken'); // Removed
-        //  localStorage.removeItem('refreshToken'); // Removed
-        localStorage.removeItem('memberInfo');
-        sessionStorage.removeItem('auth-storage');
+        console.error('Refresh Failed - Logout Triggered', err);
+        useAuthStore.getState().logout(); // 상태 초기화 및 스토리지 비우기 즉시 실행
+
         if (window.location.pathname !== '/login') {
+          message.error('세션이 만료거나 인증 권한이 없습니다. 다시 로그인 해주세요.');
           window.location.href = '/login';
         }
         return Promise.reject(err);

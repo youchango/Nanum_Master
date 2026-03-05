@@ -14,8 +14,7 @@
 - `/admin/shops/:id`: 상점 상세/수정 (`ShopRegisterPage.tsx`)
 
 ### 3.3. Admin: Member (회원 관리)
-- `/admin/members/users`: 일반 회원 목록 (`MemberListPage.tsx`)
-- `/admin/members/biz`: 기업 회원 목록 (`MemberListPage.tsx`)
+- `/admin/members/list`: 전체 회원 목록 (`MemberListPage.tsx`)
 - `/admin/members/managers`: 관리자 목록 (`ManagerListPage.tsx`)
 
 ### 3.4. Admin: Product (상품 관리)

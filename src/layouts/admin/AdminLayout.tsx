@@ -51,7 +51,10 @@ const AdminLayout: React.FC = () => {
       label: '상점 관리',
       icon: <AppstoreOutlined />, // Reusing icon or pick another
       requiredRoles: ['ROLE_MASTER'],
-      onClick: () => navigate('/admin/shops'),
+      children: [
+        { key: '/admin/shops', label: '상점 목록', onClick: () => navigate('/admin/shops') },
+        { key: '/admin/shops/new', label: '상점 등록', onClick: () => navigate('/admin/shops/new') },
+      ],
     },
     // Member Management
     {
@@ -115,10 +118,11 @@ const AdminLayout: React.FC = () => {
       key: 'config',
       label: '시스템 설정',
       icon: <SettingOutlined />,
-      requiredRoles: ['ROLE_MASTER'],
+      requiredRoles: ['ROLE_MASTER', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/codes', label: '코드 관리', onClick: () => navigate('/admin/codes') },
-        { key: '/admin/system/terms', label: '약관 관리', onClick: () => navigate('/admin/system/terms') },
+        { key: '/admin/system/terms', label: '공통 약관 관리', onClick: () => navigate('/admin/system/terms') },
+        { key: '/admin/site/settings', label: '사이트 정책 설정', onClick: () => navigate('/admin/site/settings') },
       ],
     },
   ];

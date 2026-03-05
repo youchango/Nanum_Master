@@ -1,31 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Card, Tabs, Typography, message, Select, Space, Spin } from 'antd';
+import { Button, Card, Tabs, Typography, message, Space, Spin } from 'antd';
 import { useAuthStore } from '@/store/useAuthStore';
 import SitePolicyEditor from '@/components/site/SitePolicyEditor';
-import apiClient from '@/services/apiClient';
+import SiteTab from '@/components/common/SiteTab';
+import { siteService } from '@/services/admin/site/siteService';
+import type { SitePolicyDTO } from '@/services/admin/site/siteService';
 
 const { Title } = Typography;
-const { Option } = Select;
-
-interface ShopInfo {
-    shopKey: number;
-    siteCd: string;
-    shopName: string;
-}
-
-interface SitePolicy {
-    siteCd: string;
-    termsOfUse: string;
-    privacyPolicy: string;
-    legalNotice: string;
-    footerInfo: string;
-}
 
 const SiteSettingsPage: React.FC = () => {
-    const { member, isMaster, isScm } = useAuthStore();
-    const [sites, setSites] = useState<ShopInfo[]>([]);
+    const { member, isScm } = useAuthStore();
     const [selectedSiteCd, setSelectedSiteCd] = useState<string>('');
-    const [policy, setPolicy] = useState<SitePolicy>({
+    const [policy, setPolicy] = useState<SitePolicyDTO>({
         siteCd: '',
         termsOfUse: '',
         privacyPolicy: '',
@@ -34,40 +20,20 @@ const SiteSettingsPage: React.FC = () => {
     });
     const [loading, setLoading] = useState(false);
 
-    // Fetch Sites (MASTER only) or Set default site (ADMIN)
-    useEffect(() => {
-        const fetchSites = async () => {
-            try {
-                if (isMaster()) {
-                    const response = await apiClient.get('/api/v1/admin/sites/');
-                    setSites(response.data);
-                    if (response.data.length > 0) {
-                        setSelectedSiteCd(response.data[0].siteCd);
-                    }
-                } else {
-                    fetchPolicy();
-                }
-            } catch (error) {
-                console.error("Failed to fetch sites", error);
-                message.error("사이트 목록을 불러오지 못했습니다.");
-            }
-        };
-
-        if (member) fetchSites();
-    }, [member]); // Depend on member to ensure auth is ready
-
-    // Fetch Policy when selectedSiteCd changes
+    // `selectedSiteCd`가 변경될 때마다 정책 정보 갱신
     useEffect(() => {
         if (selectedSiteCd) {
             fetchPolicy(selectedSiteCd);
+        } else {
+            // ROLE_ADMIN이거나 초기 상태일 때, 내 소속 사이트의 정책 1번 호출.
+            fetchPolicy();
         }
     }, [selectedSiteCd]);
 
     const fetchPolicy = async (siteCd?: string) => {
         setLoading(true);
         try {
-            const url = siteCd ? `/api/v1/admin/sites/policy/${siteCd}` : '/api/v1/admin/sites/policy';
-            const response = await apiClient.get(url);
+            const response = siteCd ? await siteService.getPolicyBySiteCd(siteCd) : await siteService.getMyPolicy();
             setPolicy(response.data);
             if (!selectedSiteCd && response.data.siteCd) {
                 setSelectedSiteCd(response.data.siteCd);
@@ -84,8 +50,7 @@ const SiteSettingsPage: React.FC = () => {
         if (!permissionCheck()) return;
 
         try {
-            const url = `/api/v1/admin/sites/policy/${selectedSiteCd}`;
-            await apiClient.put(url, policy);
+            await siteService.updatePolicy(selectedSiteCd, policy);
             message.success('저장되었습니다.');
         } catch (error) {
             console.error("Save failed", error);
@@ -118,21 +83,12 @@ const SiteSettingsPage: React.FC = () => {
                     <Button type="primary" onClick={handleSave} size="large">저장</Button>
                 </div>
 
-                {/* Site Selector for MASTER */}
-                {isMaster() && (
-                    <Card title="사이트 선택" size="small">
-                        <Select
-                            value={selectedSiteCd}
-                            style={{ width: 300 }}
-                            onChange={setSelectedSiteCd}
-                            placeholder="사이트를 선택하세요"
-                        >
-                            {sites.map(site => (
-                                <Option key={site.siteCd} value={site.siteCd}>{site.shopName}</Option>
-                            ))}
-                        </Select>
-                    </Card>
-                )}
+                {/* SiteTab 연동 (MASTER/SCM 역할일 때 탭이 표시되며 ADMIN은 내부에서 렌더링 X) */}
+                <SiteTab
+                    value={selectedSiteCd}
+                    onChange={setSelectedSiteCd}
+                    hideAllOption={true}
+                />
 
                 <Card>
                     {loading ? (

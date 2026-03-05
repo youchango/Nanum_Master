@@ -29,11 +29,10 @@ export interface MemberInfo {
 
 interface AuthState {
   isAuthenticated: boolean;
-  accessToken: string | null;
   member: MemberInfo | null;
 
   // Actions
-  login: (token: string, backendMember: any) => void;
+  login: (backendMember: any) => void;
   logout: () => void;
 
   // Helpers
@@ -46,21 +45,20 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       isAuthenticated: false,
-      accessToken: null,
       member: null,
 
-      login: (token, backendMember) => {
+      login: (backendMember) => {
         // Map Backend DTO to Frontend State
         const role = `ROLE_${backendMember.type}`; // e.g., ROLE_MASTER
         const member: MemberInfo = {
           ...backendMember,
           role: role
         };
-        set({ isAuthenticated: true, accessToken: token, member });
+        set({ isAuthenticated: true, member });
       },
 
       logout: () => {
-        set({ isAuthenticated: false, accessToken: null, member: null });
+        set({ isAuthenticated: false, member: null });
         sessionStorage.removeItem('auth-storage');
       },
 

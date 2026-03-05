@@ -35,6 +35,7 @@ const ManagerListPage: React.FC = () => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [currentEditCode, setCurrentEditCode] = useState<string | null>(null);
     const [form] = Form.useForm();
+    const [messageApi, contextHolder] = message.useMessage();
     const { member } = useAuthStore();
 
     // Table Pagination state
@@ -68,7 +69,7 @@ const ManagerListPage: React.FC = () => {
             setTotalCount(tCount);
         } catch (error) {
             console.error('Failed to fetch managers', error);
-            message.error('관리자 목록을 불러오는데 실패했습니다.');
+            messageApi.error('관리자 목록을 불러오는데 실패했습니다.');
         } finally {
             setLoading(false);
         }
@@ -89,18 +90,18 @@ const ManagerListPage: React.FC = () => {
             if (isEditMode && currentEditCode !== null) {
                 // 수정
                 await managerService.updateManager(currentEditCode, values);
-                message.success('관리자 정보가 수정되었습니다.');
+                messageApi.success('관리자 정보가 수정되었습니다.');
             } else {
                 // 신규
                 await managerService.createManager(values);
-                message.success('관리자가 생성되었습니다. (승인 대기 상태)');
+                messageApi.success('관리자가 생성되었습니다. (승인 대기 상태)');
             }
             setIsModalVisible(false);
             form.resetFields();
             fetchManagers(currentPage);
         } catch (error: any) {
             console.error("Save Manager Error", error);
-            message.error(error.response?.data?.message || '저장에 실패했습니다.');
+            messageApi.error(error.response?.data?.message || '저장에 실패했습니다.');
         }
     };
 
@@ -137,11 +138,11 @@ const ManagerListPage: React.FC = () => {
             onOk: async () => {
                 try {
                     await managerService.deleteManager(managerCode);
-                    message.success('삭제 처리되었습니다.');
+                    messageApi.success('삭제 처리되었습니다.');
                     fetchManagers(currentPage);
                 } catch (error) {
                     console.error('Delete error', error);
-                    message.error('삭제 처리에 실패했습니다.');
+                    messageApi.error('삭제 처리에 실패했습니다.');
                 }
             }
         });
@@ -150,11 +151,11 @@ const ManagerListPage: React.FC = () => {
     const handleApprove = async (managerCode: string) => {
         try {
             await managerService.approveManager(managerCode);
-            message.success('관리자가 승인되었습니다.');
+            messageApi.success('관리자가 승인되었습니다.');
             fetchManagers(currentPage);
         } catch (error) {
             console.error('Approve Error', error);
-            message.error('승인 처리에 실패했습니다.');
+            messageApi.error('승인 처리에 실패했습니다.');
         }
     };
 
@@ -260,6 +261,7 @@ const ManagerListPage: React.FC = () => {
 
     return (
         <div style={{ padding: 24 }}>
+            {contextHolder}
             <Space direction="vertical" size="large" style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Title level={2} style={{ margin: 0 }}>관리자 관리</Title>

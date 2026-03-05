@@ -7,9 +7,10 @@ import type { ShopDTO } from '@/services/admin/shop/shopService';
 interface SiteTabProps {
     value?: string;
     onChange: (siteCd: string) => void;
+    hideAllOption?: boolean;
 }
 
-const SiteTab: React.FC<SiteTabProps> = ({ value, onChange }) => {
+const SiteTab: React.FC<SiteTabProps> = ({ value, onChange, hideAllOption = false }) => {
     const { member } = useAuthStore();
     const [shops, setShops] = useState<ShopDTO[]>([]);
 
@@ -46,7 +47,7 @@ const SiteTab: React.FC<SiteTabProps> = ({ value, onChange }) => {
                 buttonStyle="solid"
             >
                 {/* 전체를 보는 옵션은 요구사항에 따라 존재하지 않을 수 있으나 기본값으로 필요 시 추가 가능 */}
-                <Radio.Button value="">전체보기(All)</Radio.Button>
+                {!hideAllOption && <Radio.Button value="">전체보기(All)</Radio.Button>}
                 {shops.map((shop) => (
                     <Radio.Button key={shop.siteCd} value={shop.siteCd}>
                         {shop.shopName}

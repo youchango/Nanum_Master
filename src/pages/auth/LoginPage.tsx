@@ -21,14 +21,14 @@ const LoginPage: React.FC = () => {
         id: values.loginId,
         password: values.password
       });
-      const { accessToken, manager } = response.data; // ManagerDTO.LoginResponse structure
+      const { manager } = response.data; // ManagerDTO.LoginResponse structure
 
       // Mock Login (Removed)
       // await new Promise(resolve => setTimeout(resolve, 1000));
       // ...
 
-      // Store manager info instead of memberInfo
-      login(accessToken, manager);
+      // Store manager info
+      login(manager);
       message.success('로그인 성공');
 
       // Redirect based on manager type

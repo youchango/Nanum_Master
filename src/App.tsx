@@ -22,7 +22,6 @@ import SiteSettingsPage from '@/pages/admin/site/SiteSettingsPage';
 import AccessDeniedPage from '@/pages/error/AccessDeniedPage';
 import CategoryManagement from '@/pages/admin/product/category/CategoryManagement';
 import AdminLayout from '@/layouts/admin/AdminLayout';
-import UserLayout from '@/layouts/user/UserLayout';
 import { useAuthStore } from '@/store/useAuthStore';
 
 const queryClient = new QueryClient();
