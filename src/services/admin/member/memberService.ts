@@ -30,6 +30,7 @@ export interface MemberDTO {
     businessNumber?: string;
     password?: string;
     withdrawYn?: string; // Y: 탈퇴, N: 정상
+    applyYn?: string;    // Y: 승인, N: 미승인
     createdAt?: string;
     memo?: string;
     managerIds?: number[]; // 관리자 ID 목록 (B2B, Manager 등)
@@ -84,6 +85,13 @@ export const memberService = {
     // 삭제 (탈퇴 처리) (memberCode 사용)
     delete: (memberCode: string) => {
         return apiClient.delete(`/admin/members/${memberCode}`);
+    },
+
+    // 승인 상태 업데이트
+    updateApplyYn: (memberCode: string, applyYn: string) => {
+        return apiClient.patch(`/admin/members/${memberCode}/apply-yn`, null, {
+            params: { applyYn }
+        });
     },
 
     // 관리자 매핑 정보 조회 (추후 필요한 경우 엔드포인트 유지)

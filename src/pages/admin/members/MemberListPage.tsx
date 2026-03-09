@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Button, Input, Tag, Modal, Form, message, Select, DatePicker, Image } from 'antd';
+import { Card, Button, Input, Tag, Modal, Form, App, Select, DatePicker, Image, Switch } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { UserAddOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +26,7 @@ const MEMBER_ROLE_LABELS: Record<string, string> = {
 };
 
 const MemberListPage: React.FC = () => {
+    const { message } = App.useApp();
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
 
@@ -200,6 +201,18 @@ const MemberListPage: React.FC = () => {
         }
     });
 
+    const applyYnMutation = useMutation({
+        mutationFn: ({ memberCode, applyYn }: { memberCode: string; applyYn: string }) =>
+            memberService.updateApplyYn(memberCode, applyYn),
+        onSuccess: () => {
+            message.success('승인 상태가 변경되었습니다.');
+            queryClient.invalidateQueries({ queryKey: ['memberList'] });
+        },
+        onError: (err: any) => {
+            message.error(err.response?.data?.message || '상태 변경 중 오류가 발생했습니다.');
+        }
+    });
+
     const handleOpenModal = async (record?: MemberDTO) => {
         if (record && record.memberCode) {
             setIsEdit(true);
@@ -302,6 +315,26 @@ const MemberListPage: React.FC = () => {
             render: (val) => val ? dayjs(val).format('YYYY-MM-DD') : '-'
         },
         {
+            title: '승인',
+            dataIndex: 'applyYn',
+            key: 'applyYn',
+            render: (applyYn, record) => (
+                <Switch
+                    checked={applyYn === 'Y'}
+                    onChange={(checked) => {
+                        const newApplyYn = checked ? 'Y' : 'N';
+                        if (record.memberCode) {
+                            applyYnMutation.mutate({
+                                memberCode: record.memberCode,
+                                applyYn: newApplyYn
+                            });
+                        }
+                    }}
+                    loading={applyYnMutation.isPending && currentId === record.memberCode}
+                />
+            )
+        },
+        {
             title: '관리자 메모',
             dataIndex: 'memo',
             key: 'memo',
@@ -396,6 +429,7 @@ const MemberListPage: React.FC = () => {
                 onCancel={() => setIsModalOpen(false)}
                 footer={null}
                 width={600}
+                forceRender
             >
                 <Form form={form} layout="vertical" onFinish={handleFinish}>
                     <Form.Item name="role" label="권한" rules={[{ required: true }]}>
@@ -425,7 +459,6 @@ const MemberListPage: React.FC = () => {
                     </Form.Item>
 
                     <Form.Item name="email" label="이메일" rules={[
-                        { required: true, message: '이메일을 입력해주세요' },
                         { type: 'email', message: '올바른 이메일 형식이 아닙니다' }
                     ]}>
                         <Input />
@@ -441,12 +474,8 @@ const MemberListPage: React.FC = () => {
                                 <Form.Item
                                     name="businessNumber"
                                     label="사업자 등록번호"
-                                    rules={[{
-                                        required: true,
-                                        message: '사업자 등록번호를 입력해주세요'
-                                    }]}
                                 >
-                                    <Input placeholder="000-00-00000 (필수)" />
+                                    <Input placeholder="000-00-00000" />
                                 </Form.Item>
                             ) : null;
                         }}
@@ -524,6 +553,10 @@ const MemberListPage: React.FC = () => {
 
                     <Form.Item name="memo" label="관리자 메모">
                         <Input.TextArea rows={4} placeholder="관리자 전용 메모입니다." />
+                    </Form.Item>
+
+                    <Form.Item name="applyYn" label="승인 여부" valuePropName="checked" getValueProps={(val) => ({ checked: val === 'Y' })} getValueFromEvent={(checked) => (checked ? 'Y' : 'N')}>
+                        <Switch checkedChildren="승인" unCheckedChildren="미승인" />
                     </Form.Item>
 
                     <Button type="primary" htmlType="submit" block loading={mutation.isPending}>
