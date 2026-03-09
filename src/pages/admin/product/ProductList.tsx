@@ -295,11 +295,12 @@ const ProductList: React.FC = () => {
 
                             // Edit 초기화 함수
                             const startEditing = () => {
+                                const siteBasePrice = prices[0];
                                 const initialData = {
-                                    viewYn: prices[0]?.viewYn || 'N',
-                                    aPrice: prices[0]?.aPrice || 0,
-                                    bPrice: prices[0]?.bPrice || 0,
-                                    cPrice: prices[0]?.cPrice || 0,
+                                    viewYn: siteBasePrice?.viewYn || 'N',
+                                    aPrice: siteBasePrice?.aPrice || 0,
+                                    bPrice: siteBasePrice?.bPrice || 0,
+                                    cPrice: siteBasePrice?.cPrice || 0,
                                     options: {} as Record<number, any>
                                 };
                                 prices.forEach(p => {
@@ -411,50 +412,80 @@ const ProductList: React.FC = () => {
                                                                 <td style={{ padding: '12px 8px' }}>{sp.standardPrice?.toLocaleString() || 0}원</td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
-                                                                        <Space direction="vertical" size="small">
-                                                                            <span style={{ fontSize: '11px' }}>옵션 추가금</span>
-                                                                            <InputNumber size="small" value={editData[siteCd]?.options[sp.optionId!]?.aExtraPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], aExtraPrice: val || 0 } } } }))} />
+                                                                        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                                                                            <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>
+                                                                                최종: {((editData[siteCd]?.aPrice || 0) + (editData[siteCd]?.options[sp.optionId!]?.aExtraPrice || 0)).toLocaleString()}원
+                                                                            </span>
+                                                                            <InputNumber
+                                                                                size="small"
+                                                                                style={{ width: '100%' }}
+                                                                                // prefix="옵션추가금:"
+                                                                                value={editData[siteCd]?.options[sp.optionId!]?.aExtraPrice}
+                                                                                onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], aExtraPrice: val || 0 } } } }))}
+                                                                            />
                                                                         </Space>
                                                                     ) : (
-                                                                        <>
-                                                                            <span style={{ fontWeight: 'bold' }}>{((sp.aPrice || 0) + (sp.aExtraPrice || 0)).toLocaleString()}원</span>
-                                                                            <br />
-                                                                            <span style={{ fontSize: '11px', color: '#888' }}>
-                                                                                (기본 {sp.aPrice?.toLocaleString() || 0}원 {sp.aExtraPrice ? `+ 옵션 ${sp.aExtraPrice.toLocaleString()}원` : ''})
+                                                                        <div style={{ textAlign: 'right', paddingRight: '10px' }}>
+                                                                            <span style={{ fontWeight: 'bold', fontSize: '14px', color: '#1890ff' }}>
+                                                                                {((sp.aPrice || 0) + (sp.aExtraPrice || 0)).toLocaleString()}원
                                                                             </span>
-                                                                        </>
+                                                                            <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
+                                                                                기본 {sp.aPrice?.toLocaleString() || 0}
+                                                                                {sp.aExtraPrice ? ` + 옵션 ${sp.aExtraPrice.toLocaleString()}` : ''}
+                                                                            </div>
+                                                                        </div>
                                                                     )}
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
-                                                                        <Space direction="vertical" size="small">
-                                                                            <span style={{ fontSize: '11px' }}>옵션 추가금</span>
-                                                                            <InputNumber size="small" value={editData[siteCd]?.options[sp.optionId!]?.bExtraPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], bExtraPrice: val || 0 } } } }))} />
+                                                                        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                                                                            <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: 'bold' }}>
+                                                                                최종: {((editData[siteCd]?.bPrice || 0) + (editData[siteCd]?.options[sp.optionId!]?.bExtraPrice || 0)).toLocaleString()}원
+                                                                            </span>
+                                                                            <InputNumber
+                                                                                size="small"
+                                                                                style={{ width: '100%' }}
+                                                                                // prefix="옵션추가금:"
+                                                                                value={editData[siteCd]?.options[sp.optionId!]?.bExtraPrice}
+                                                                                onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], bExtraPrice: val || 0 } } } }))}
+                                                                            />
                                                                         </Space>
                                                                     ) : (
-                                                                        <>
-                                                                            <span style={{ fontWeight: 'bold' }}>{((sp.bPrice || 0) + (sp.bExtraPrice || 0)).toLocaleString()}원</span>
-                                                                            <br />
-                                                                            <span style={{ fontSize: '11px', color: '#888' }}>
-                                                                                (기본 {sp.bPrice?.toLocaleString() || 0}원 {sp.bExtraPrice ? `+ 옵션 ${sp.bExtraPrice.toLocaleString()}원` : ''})
+                                                                        <div style={{ textAlign: 'right', paddingRight: '10px' }}>
+                                                                            <span style={{ fontWeight: 'bold', fontSize: '14px', color: '#52c41a' }}>
+                                                                                {((sp.bPrice || 0) + (sp.bExtraPrice || 0)).toLocaleString()}원
                                                                             </span>
-                                                                        </>
+                                                                            <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
+                                                                                기본 {sp.bPrice?.toLocaleString() || 0}
+                                                                                {sp.bExtraPrice ? ` + 옵션 ${sp.bExtraPrice.toLocaleString()}` : ''}
+                                                                            </div>
+                                                                        </div>
                                                                     )}
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
-                                                                        <Space direction="vertical" size="small">
-                                                                            <span style={{ fontSize: '11px' }}>옵션 추가금</span>
-                                                                            <InputNumber size="small" value={editData[siteCd]?.options[sp.optionId!]?.cExtraPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], cExtraPrice: val || 0 } } } }))} />
+                                                                        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                                                                            <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 'bold' }}>
+                                                                                최종: {((editData[siteCd]?.cPrice || 0) + (editData[siteCd]?.options[sp.optionId!]?.cExtraPrice || 0)).toLocaleString()}원
+                                                                            </span>
+                                                                            <InputNumber
+                                                                                size="small"
+                                                                                style={{ width: '100%' }}
+                                                                                // prefix="옵션추가금:"
+                                                                                value={editData[siteCd]?.options[sp.optionId!]?.cExtraPrice}
+                                                                                onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], cExtraPrice: val || 0 } } } }))}
+                                                                            />
                                                                         </Space>
                                                                     ) : (
-                                                                        <>
-                                                                            <span style={{ fontWeight: 'bold' }}>{((sp.cPrice || 0) + (sp.cExtraPrice || 0)).toLocaleString()}원</span>
-                                                                            <br />
-                                                                            <span style={{ fontSize: '11px', color: '#888' }}>
-                                                                                (기본 {sp.cPrice?.toLocaleString() || 0}원 {sp.cExtraPrice ? `+ 옵션 ${sp.cExtraPrice.toLocaleString()}원` : ''})
+                                                                        <div style={{ textAlign: 'right', paddingRight: '10px' }}>
+                                                                            <span style={{ fontWeight: 'bold', fontSize: '14px', color: '#faad14' }}>
+                                                                                {((sp.cPrice || 0) + (sp.cExtraPrice || 0)).toLocaleString()}원
                                                                             </span>
-                                                                        </>
+                                                                            <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
+                                                                                기본 {sp.cPrice?.toLocaleString() || 0}
+                                                                                {sp.cExtraPrice ? ` + 옵션 ${sp.cExtraPrice.toLocaleString()}` : ''}
+                                                                            </div>
+                                                                        </div>
                                                                     )}
                                                                 </td>
                                                             </tr>
