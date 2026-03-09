@@ -11,7 +11,7 @@
 - [ ] **Product (상품 관리)**
     - [x] CategoryManagement (`/products/categories`) - **Refactored**
     - [ ] ProductList (`/products`)
-    - [ ] ProductForm (`/products/new`)
+    - [x] ProductForm (`/products/new`)
 - [ ] **Order (주문 관리)**
     - [ ] OrderList (`/orders`)
     - [ ] OrderDetail (`/orders/:id`)

@@ -38,23 +38,28 @@ const ProductForm: React.FC = () => {
 
     useEffect(() => {
         if (productData) {
+            // 백엔드의 images 리스트(MAIN, DETAIL)를 형태에 맞게 분리
+            const mainImage = productData.images?.find((img: any) => img.type === 'MAIN');
+            const detailImages = productData.images?.filter((img: any) => img.type === 'DETAIL') || [];
+
+            const thumbnail = mainImage ? [{
+                uid: mainImage.imageUrl,
+                name: 'thumbnail',
+                status: 'done',
+                url: mainImage.imageUrl,
+                type: mainImage.type,
+                displayOrder: mainImage.displayOrder
+            }] : [];
+
             // Transform images for Uploader
-            const images = productData.images?.map((img: any) => ({
-                uid: img.imageUrl, // just unique
+            const images = detailImages.map((img: any) => ({
+                uid: img.imageUrl,
                 name: 'image',
                 status: 'done',
                 url: img.imageUrl,
                 type: img.type,
                 displayOrder: img.displayOrder
-            })) || [];
-
-            // Transform thumbnail
-            const thumbnail = productData.thumbnailUrl ? [{
-                uid: 'thumb',
-                name: 'thumbnail',
-                status: 'done',
-                url: productData.thumbnailUrl
-            }] : [];
+            }));
 
             form.setFieldsValue({
                 ...productData,
@@ -98,17 +103,32 @@ const ProductForm: React.FC = () => {
 
     const onFinish = (values: any) => {
         // Transform Data for API
+        const thumbnailPayload = values.thumbnail?.[0] ? {
+            imageUrl: values.thumbnail[0].url || values.thumbnail[0].response?.url,
+            type: 'MAIN',
+            displayOrder: 0
+        } : null;
+
+        const detailImagesPayload = values.images?.map((img: any, index: number) => ({
+            imageUrl: img.url || img.response?.url,
+            type: 'DETAIL',
+            displayOrder: index + 1
+        })) || [];
+
+        // 두 이미지 배열을 하나로 합침
+        const apiImages = [];
+        if (thumbnailPayload) apiImages.push(thumbnailPayload);
+        apiImages.push(...detailImagesPayload);
+
         const payload = {
             ...values,
-            thumbnailUrl: values.thumbnail?.[0]?.url || '',
-            images: values.images?.map((img: any, index: number) => ({
-                imageUrl: img.url || img.response?.url, // Adapt based on actual upload response
-                type: index === 0 ? 'MAIN' : 'DETAIL', // Logic needed: or use manual type selection
-                displayOrder: index
-            })) || [],
+            images: apiImages,
             optionYn: values.optionYn || 'N',
             // Options are already in correct format from OptionManager
         };
+        // 불필요한 필드 제거
+        delete payload.thumbnail;
+        delete payload.thumbnailUrl;
         mutation.mutate(payload);
     };
 
@@ -231,10 +251,17 @@ const ProductForm: React.FC = () => {
                             <Form.Item
                                 name="thumbnail"
                                 label="대표 이미지 (썸네일)"
-                                valuePropName="fileList"
                                 getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
                             >
                                 <ImageUploader maxCount={1} />
+                            </Form.Item>
+
+                            <Form.Item
+                                name="images"
+                                label="상세 이미지"
+                                getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
+                            >
+                                <ImageUploader maxCount={10} />
                             </Form.Item>
                         </Card>
                     </TabPane>
@@ -262,19 +289,10 @@ const ProductForm: React.FC = () => {
                         </Form.Item>
                     </TabPane>
 
-                    <TabPane tab="상세 설명" key="3">
+                    <TabPane tab="상세 설명" key="3" forceRender>
                         <Card>
-                            <Form.Item name="description">
+                            <Form.Item name="description" initialValue="">
                                 <TextEditor />
-                            </Form.Item>
-                        </Card>
-                        <Card title="상세 이미지" style={{ marginTop: 16 }}>
-                            <Form.Item
-                                name="images"
-                                valuePropName="fileList"
-                                getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
-                            >
-                                <ImageUploader maxCount={10} />
                             </Form.Item>
                         </Card>
                     </TabPane>

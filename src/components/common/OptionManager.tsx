@@ -97,8 +97,8 @@ const OptionManager: React.FC = () => {
                         {
                             title: '옵션분류1',
                             key: 'title1',
-                            render: (_: any, field: any) => (
-                                <Form.Item {...field} name={[field.name, 'title1']} noStyle>
+                            render: (_: any, { key, name, ...restField }: any) => (
+                                <Form.Item key={`title1-${key}`} {...restField} name={[name, 'title1']} noStyle>
                                     <Input placeholder="분류1" style={{ width: 80 }} />
                                 </Form.Item>
                             ),
@@ -106,8 +106,8 @@ const OptionManager: React.FC = () => {
                         {
                             title: '옵션값1',
                             key: 'name1',
-                            render: (_: any, field: any) => (
-                                <Form.Item {...field} name={[field.name, 'name1']} noStyle>
+                            render: (_: any, { key, name, ...restField }: any) => (
+                                <Form.Item key={`name1-${key}`} {...restField} name={[name, 'name1']} noStyle>
                                     <Input placeholder="값1" style={{ width: 100 }} />
                                 </Form.Item>
                             ),
@@ -115,8 +115,8 @@ const OptionManager: React.FC = () => {
                         {
                             title: '옵션분류2',
                             key: 'title2',
-                            render: (_: any, field: any) => (
-                                <Form.Item {...field} name={[field.name, 'title2']} noStyle>
+                            render: (_: any, { key, name, ...restField }: any) => (
+                                <Form.Item key={`title2-${key}`} {...restField} name={[name, 'title2']} noStyle>
                                     <Input placeholder="분류2" style={{ width: 80 }} />
                                 </Form.Item>
                             ),
@@ -124,8 +124,8 @@ const OptionManager: React.FC = () => {
                         {
                             title: '옵션값2',
                             key: 'name2',
-                            render: (_: any, field: any) => (
-                                <Form.Item {...field} name={[field.name, 'name2']} noStyle>
+                            render: (_: any, { key, name, ...restField }: any) => (
+                                <Form.Item key={`name2-${key}`} {...restField} name={[name, 'name2']} noStyle>
                                     <Input placeholder="값2" style={{ width: 100 }} />
                                 </Form.Item>
                             ),
@@ -133,8 +133,8 @@ const OptionManager: React.FC = () => {
                         {
                             title: '옵션분류3',
                             key: 'title3',
-                            render: (_: any, field: any) => (
-                                <Form.Item {...field} name={[field.name, 'title3']} noStyle>
+                            render: (_: any, { key, name, ...restField }: any) => (
+                                <Form.Item key={`title3-${key}`} {...restField} name={[name, 'title3']} noStyle>
                                     <Input placeholder="분류3" style={{ width: 80 }} />
                                 </Form.Item>
                             ),
@@ -142,8 +142,8 @@ const OptionManager: React.FC = () => {
                         {
                             title: '옵션값3',
                             key: 'name3',
-                            render: (_: any, field: any) => (
-                                <Form.Item {...field} name={[field.name, 'name3']} noStyle>
+                            render: (_: any, { key, name, ...restField }: any) => (
+                                <Form.Item key={`name3-${key}`} {...restField} name={[name, 'name3']} noStyle>
                                     <Input placeholder="값3" style={{ width: 100 }} />
                                 </Form.Item>
                             ),
@@ -151,8 +151,8 @@ const OptionManager: React.FC = () => {
                         {
                             title: '추가 금액',
                             key: 'extraPrice',
-                            render: (_: any, field: any) => (
-                                <Form.Item {...field} name={[field.name, 'extraPrice']} initialValue={0} noStyle>
+                            render: (_: any, { key, name, ...restField }: any) => (
+                                <Form.Item key={`price-${key}`} {...restField} name={[name, 'extraPrice']} initialValue={0} noStyle>
                                     <InputNumber style={{ width: '100%' }} />
                                 </Form.Item>
                             ),
@@ -160,8 +160,8 @@ const OptionManager: React.FC = () => {
                         {
                             title: '재고',
                             key: 'stockQuantity',
-                            render: (_: any, field: any) => (
-                                <Form.Item {...field} name={[field.name, 'stockQuantity']} initialValue={0} noStyle>
+                            render: (_: any, { key, name, ...restField }: any) => (
+                                <Form.Item key={`stock-${key}`} {...restField} name={[name, 'stockQuantity']} initialValue={0} noStyle>
                                     <InputNumber style={{ width: 60 }} disabled={true} />
                                 </Form.Item>
                             ),
@@ -169,14 +169,14 @@ const OptionManager: React.FC = () => {
                         {
                             title: '관리',
                             key: 'action',
-                            render: (_: any, field: any) => {
+                            render: (_: any, { key, name, ...restField }: any) => {
                                 return (
                                     <Space>
                                         {/* 백엔드로 넘길 옵션 고유 ID 유지 (기존 옵션인 경우) */}
-                                        <Form.Item {...field} name={[field.name, 'optionId']} noStyle>
+                                        <Form.Item key={`optid-${key}`} {...restField} name={[name, 'optionId']} noStyle>
                                             <Input type="hidden" />
                                         </Form.Item>
-                                        <Button size="small" danger icon={<MinusCircleOutlined />} onClick={() => remove(field.name)} />
+                                        <Button size="small" danger icon={<MinusCircleOutlined />} onClick={() => remove(name)} />
                                     </Space>
                                 );
                             },
