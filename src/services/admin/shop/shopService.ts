@@ -46,5 +46,9 @@ export const shopService = {
 
     update: (shopKey: number, data: ShopDTO) => {
         return apiClient.put(`/admin/shops/${shopKey}`, data);
+    },
+
+    delete: (shopKey: number) => {
+        return apiClient.delete(`/admin/shops/${shopKey}`);
     }
 };

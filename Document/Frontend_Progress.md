@@ -20,7 +20,9 @@
     - [ ] BizMemberList (`/members/biz`)
 - [x] **System**
     - [x] CodeList (`/codes`)
-- [ ] **Site Management (사이트 관리)**
+- [x] **Site Management (상점/사이트 관리)**
+    - [x] ShopList (`/shops`) - **[New Task]** 목록 조회 개발 완료
+    - [x] ShopRegister (`/shops/new`, `/shops/:id`) - **[New Task]** 등록/수정/삭제 폼 개발 및 누락 필드 병합 완료
     - [x] SiteSettings (`/site/settings`) - **[Done]** TextEditor Integration & Moved
     - [x] CodeList (`/codes`)
     - [x] **Frontend Refresh** - Project Structure Cleanup & Dashboard Refactor

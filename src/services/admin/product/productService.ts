@@ -1,10 +1,14 @@
 import apiClient from '@/services/apiClient';
-import type { PageResponse, ResponseDTO } from '@/types/common';
+import type { ResponseDTO } from '@/types/common';
 
 // Types
 export interface ProductSitePrice {
+    siteCd?: string;
+    viewYn: string;
     optionId: number | null;
-    optionName: string;
+    optionName1?: string;
+    optionName2?: string;
+    optionName3?: string;
     standardPrice: number;
     aPrice: number;
     bPrice: number;
@@ -12,6 +16,21 @@ export interface ProductSitePrice {
     aExtraPrice: number;
     bExtraPrice: number;
     cExtraPrice: number;
+}
+
+export interface OptionPriceUpdate {
+    optionId: number;
+    aExtraPrice: number;
+    bExtraPrice: number;
+    cExtraPrice: number;
+}
+
+export interface ProductSitePriceUpdateDTO {
+    viewYn: string;
+    aPrice: number;
+    bPrice: number;
+    cPrice: number;
+    dtoList: OptionPriceUpdate[];
 }
 
 export interface Product {
@@ -27,6 +46,11 @@ export interface Product {
     updatedAt: string;
     deleteYn: string;
     sitePrices: ProductSitePrice[];
+}
+
+export interface ProductListResponse {
+    productList: Product[];
+    totalCount: number;
 }
 
 export interface ProductDetail extends Omit<Product, 'categoryName'> {
@@ -63,11 +87,16 @@ export interface ProductSearchDTO {
     endDate?: string;
     page?: number;
     size?: number;
+    recordSize?: number;
 }
 
 // API
 export const getProducts = async (params: ProductSearchDTO) => {
-    const response = await apiClient.get<ResponseDTO<PageResponse<Product>>>('/admin/products', { params });
+    const backendParams = {
+        ...params,
+        recordSize: params.size || 10
+    };
+    const response = await apiClient.get<ResponseDTO<ProductListResponse>>('/admin/products', { params: backendParams });
     return response.data.data;
 };
 
@@ -115,4 +144,10 @@ export const updateProductOption = async (productId: number, optionId: number, o
 export const deleteProductOption = async (productId: number, optionId: number) => {
     const response = await apiClient.delete<ResponseDTO<void>>(`/admin/products/${productId}/options/${optionId}`);
     return response.data.data;
+};
+
+// --- Product Site Price Management ---
+export const updateProductSitePrice = async (productId: number, siteCd: string, data: ProductSitePriceUpdateDTO) => {
+    const response = await apiClient.put<ResponseDTO<void>>(`/admin/products/${productId}/sites/${siteCd}/price`, data);
+    return response.data; // Includes message
 };
