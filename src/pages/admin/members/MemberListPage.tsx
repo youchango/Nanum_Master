@@ -11,18 +11,15 @@ import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 import PhoneNumberInput from '@/components/common/PhoneNumberInput';
 import AddressSearchModal from '@/components/common/AddressSearchModal';
-import MemberSearchModal from '@/components/common/MemberSearchModal';
 import { Space } from 'antd';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 const MEMBER_ROLE_LABELS: Record<string, string> = {
-    ROLE_MASTER: '마스터 관리자',
-    ROLE_ADMIN: '총괄 관리자',
     ROLE_BIZ: '기업 회원',
-    ROLE_MANAGER: '현장 관리자',
-    ROLE_USER: '일반 회원'
+    ROLE_USER: '일반 회원',
+    ROLE_VETERAN: '보훈 회원'
 };
 
 const MemberListPage: React.FC = () => {
@@ -71,52 +68,7 @@ const MemberListPage: React.FC = () => {
     const [currentId, setCurrentId] = useState<string | null>(null);
     const [form] = Form.useForm();
 
-    // Fetch Managers
-    const { data: managerList } = useQuery({
-        queryKey: ['managerList'],
-        queryFn: () => memberService.getList({
-            page: 1,
-            size: 9999,
-            searchRole: 'ROLE_MANAGER'
-        }),
-        select: (res: any) => res.data.data.memberList,
-        enabled: isModalOpen
-    });
 
-    // Manager Assignment
-    const [isManagerSearchOpen, setIsManagerSearchOpen] = useState(false);
-    const [selectedManagers, setSelectedManagers] = useState<MemberDTO[]>([]);
-
-    useEffect(() => {
-        if (isModalOpen && managerList && managerList.length > 0) {
-            const currentIds: string[] = form.getFieldValue('managerIds') || [];
-            if (currentIds.length > 0) {
-                const initialManagers = managerList.filter((m: MemberDTO) => m.memberCode && currentIds.includes(m.memberCode));
-                setSelectedManagers(initialManagers);
-            } else {
-                setSelectedManagers([]);
-            }
-        } else if (!isModalOpen) {
-            setSelectedManagers([]);
-        }
-    }, [isModalOpen, managerList]);
-
-    const handleAddManager = (manager: MemberDTO) => {
-        const currentIds = form.getFieldValue('managerIds') || [];
-        if (manager.memberCode && !currentIds.includes(manager.memberCode)) {
-            const newIds = [...currentIds, manager.memberCode];
-            form.setFieldValue('managerIds', newIds);
-            setSelectedManagers(prev => [...prev, manager]);
-        }
-        setIsManagerSearchOpen(false);
-    };
-
-    const handleRemoveManager = (code: string) => {
-        const currentIds = form.getFieldValue('managerIds') || [];
-        const newIds = currentIds.filter((mId: string) => mId !== code);
-        form.setFieldValue('managerIds', newIds);
-        setSelectedManagers(prev => prev.filter(m => m.memberCode !== code));
-    };
 
     // Query
     const { data: memberData, isLoading } = useQuery({
@@ -219,20 +171,13 @@ const MemberListPage: React.FC = () => {
             setCurrentId(record.memberCode);
 
             try {
-                // Fetch Detail & Manager Info (if backend doesn't return list in detail)
-                // Assuming updateMember needs managerIds array
-                const response = await memberService.getManagers(record.memberCode);
-                const managerIds = (response.data as any)?.data || [];
-
-                // If detail logic needed, call memberService.getDetail(record.memberId) here
-                // But using record from list is often enough if fields match
-                form.setFieldsValue({
-                    ...record,
-                    managerIds: managerIds
-                });
+                // Fetch Detail (Now returns MemberBiz info together)
+                const response = await memberService.getDetail(record.memberCode);
+                const detailData = (response.data as any)?.data;
+                form.setFieldsValue(detailData);
             } catch (error) {
                 console.error('Failed to fetch details:', error);
-                form.setFieldsValue({ ...record, managerIds: [] });
+                form.setFieldsValue(record);
             }
         } else {
             setIsEdit(false);
@@ -240,7 +185,6 @@ const MemberListPage: React.FC = () => {
             form.resetFields();
             const defaultRole = (inputRole && inputRole !== 'ALL') ? inputRole : 'ROLE_BIZ';
             form.setFieldValue('role', defaultRole);
-            form.setFieldValue('managerIds', []);
         }
         setIsModalOpen(true);
     };
@@ -255,8 +199,14 @@ const MemberListPage: React.FC = () => {
     };
 
     const handleFinish = (values: any) => {
+        // role에 따른 mbType(memberType) 설정
+        let memberType = 'U';
+        if (values.role === 'ROLE_BIZ') memberType = 'B';
+        else if (values.role === 'ROLE_VETERAN') memberType = 'V';
+
         const payload: MemberDTO = {
             ...values,
+            memberType,
             memberCode: currentId || undefined
         };
         mutation.mutate(payload);
@@ -292,7 +242,7 @@ const MemberListPage: React.FC = () => {
                     ROLE_MASTER: 'red',
                     ROLE_ADMIN: 'blue',
                     ROLE_BIZ: 'purple',
-                    ROLE_MANAGER: 'geekblue',
+                    ROLE_VETERAN: 'cyan',
                     ROLE_USER: 'green'
                 };
                 return <Tag color={colorMap[role] || 'default'}>{MEMBER_ROLE_LABELS[role] || role}</Tag>;
@@ -450,8 +400,40 @@ const MemberListPage: React.FC = () => {
                         </Form.Item>
                     )}
 
-                    <Form.Item name="memberName" label="이름" rules={[{ required: true }]}>
+                    <Form.Item name="memberName" label="성명" rules={[{ required: true }]}>
                         <Input />
+                    </Form.Item>
+
+                    <Form.Item
+                        noStyle
+                        shouldUpdate={(prevValues, currentValues) => prevValues.role !== currentValues.role}
+                    >
+                        {({ getFieldValue }) => {
+                            const role = getFieldValue('role');
+                            if (role !== 'ROLE_BIZ') return null;
+
+                            return (
+                                <Card size="small" title="기업 정보" style={{ marginBottom: 16, backgroundColor: '#fafafa' }}>
+                                    <Form.Item name="businessNumber" label="사업자 등록번호" rules={[{ required: true }]}>
+                                        <Input placeholder="000-00-00000" />
+                                    </Form.Item>
+                                    <Form.Item name="companyName" label="상호명(법인명)" rules={[{ required: true }]}>
+                                        <Input placeholder="나눔주식회사" />
+                                    </Form.Item>
+                                    <Form.Item name="ceoName" label="대표자명" rules={[{ required: true }]}>
+                                        <Input placeholder="홍길동" />
+                                    </Form.Item>
+                                    <div style={{ display: 'flex', gap: 8 }}>
+                                        <Form.Item name="businessType" label="업태" style={{ flex: 1 }}>
+                                            <Input placeholder="도소매" />
+                                        </Form.Item>
+                                        <Form.Item name="businessItem" label="종목" style={{ flex: 1 }}>
+                                            <Input placeholder="전자상거래" />
+                                        </Form.Item>
+                                    </div>
+                                </Card>
+                            );
+                        }}
                     </Form.Item>
 
                     <Form.Item name="mobilePhone" label="휴대폰 번호" rules={[{ required: true }]}>
@@ -464,62 +446,7 @@ const MemberListPage: React.FC = () => {
                         <Input />
                     </Form.Item>
 
-                    <Form.Item
-                        noStyle
-                        shouldUpdate={(prevValues, currentValues) => prevValues.role !== currentValues.role}
-                    >
-                        {({ getFieldValue }) => {
-                            const role = getFieldValue('role');
-                            return role === 'ROLE_USER' ? (
-                                <Form.Item
-                                    name="businessNumber"
-                                    label="사업자 등록번호"
-                                >
-                                    <Input placeholder="000-00-00000" />
-                                </Form.Item>
-                            ) : null;
-                        }}
-                    </Form.Item>
 
-                    {/* Manager Assignment Dropdown (Only for Biz/Manager) */}
-                    <Form.Item
-                        noStyle
-                        shouldUpdate={(prevValues, currentValues) => prevValues.role !== currentValues.role}
-                    >
-                        {({ getFieldValue }) => {
-                            const role = getFieldValue('role');
-                            return (role === 'ROLE_BIZ' || role === 'ROLE_MANAGER') ? (
-                                <Form.Item label="담당 현장 관리자 (Manager)">
-                                    <Form.Item name="managerIds" noStyle hidden>
-                                        <Select mode="multiple" />
-                                    </Form.Item>
-
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '4px 0' }}>
-                                            {selectedManagers.map(mgr => (
-                                                <Tag
-                                                    key={mgr.memberCode}
-                                                    closable
-                                                    onClose={(e) => {
-                                                        e.preventDefault();
-                                                        mgr.memberCode && handleRemoveManager(mgr.memberCode);
-                                                    }}
-                                                    color="blue"
-                                                    style={{ fontSize: '13px', padding: '4px 8px' }}
-                                                >
-                                                    {mgr.memberName} ({mgr.memberId})
-                                                </Tag>
-                                            ))}
-                                            {selectedManagers.length === 0 && <span style={{ color: '#999' }}>지정된 관리자가 없습니다.</span>}
-                                        </div>
-                                        <Button type="dashed" onClick={() => setIsManagerSearchOpen(true)} icon={<UserAddOutlined />} block>
-                                            관리자 추가
-                                        </Button>
-                                    </div>
-                                </Form.Item>
-                            ) : null;
-                        }}
-                    </Form.Item>
 
                     {/* Business License Image Display */}
                     {isEdit && form.getFieldValue('businessLicenseImage') && (
@@ -565,15 +492,6 @@ const MemberListPage: React.FC = () => {
                 </Form>
             </Modal>
 
-            <MemberSearchModal
-                open={isManagerSearchOpen}
-                onCancel={() => setIsManagerSearchOpen(false)}
-                onSelect={(member) => handleAddManager(member)}
-                roleFilter="ROLE_MANAGER"
-                title="현장 관리자 검색"
-                disabledIds={form.getFieldValue('managerIds') || []}
-                closeOnSelect={false}
-            />
 
             <AddressSearchModal
                 open={isAddressSearchOpen}

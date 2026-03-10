@@ -9,28 +9,30 @@ export interface ProductSitePrice {
     optionName1?: string;
     optionName2?: string;
     optionName3?: string;
-    standardPrice: number;
+    salePrice: number;
     aPrice: number;
     bPrice: number;
     cPrice: number;
-    aExtraPrice: number;
-    bExtraPrice: number;
-    cExtraPrice: number;
 }
 
 export interface OptionPriceUpdate {
     optionId: number;
-    aExtraPrice: number;
-    bExtraPrice: number;
-    cExtraPrice: number;
 }
 
 export interface ProductSitePriceUpdateDTO {
     viewYn: string;
+    salePrice: number;
     aPrice: number;
     bPrice: number;
     cPrice: number;
     dtoList: OptionPriceUpdate[];
+}
+
+export interface ProductSiteBulkCreateDTO {
+    siteCds: string[];
+    aPrice: number;
+    bPrice: number;
+    cPrice: number;
 }
 
 export interface Product {
@@ -38,7 +40,11 @@ export interface Product {
     categoryId: number | null;
     categoryName: string;
     name: string;
-    standardPrice: number; // 기준가
+    supplyPrice: number; // 공급가
+    mapPrice: number | null; // MAP 가
+    retailPrice: number; // 소비자가
+    suggestedPrice: number; // 권장판매가
+    applyYn: string; // 적용여부
     status: 'SALE' | 'STOP' | 'SOLD_OUT';
     thumbnailUrl: string;
     viewCount: number;
@@ -85,6 +91,7 @@ export interface ProductSearchDTO {
     status?: string;
     startDate?: string;
     endDate?: string;
+    applyYn?: string; // 추가된 검색 조건
     page?: number;
     size?: number;
     recordSize?: number;
@@ -150,4 +157,9 @@ export const deleteProductOption = async (productId: number, optionId: number) =
 export const updateProductSitePrice = async (productId: number, siteCd: string, data: ProductSitePriceUpdateDTO) => {
     const response = await apiClient.put<ResponseDTO<void>>(`/admin/products/${productId}/sites/${siteCd}/price`, data);
     return response.data; // Includes message
+};
+
+export const createBulkProductSites = async (productId: number, data: ProductSiteBulkCreateDTO) => {
+    const response = await apiClient.post<ResponseDTO<void>>(`/admin/products/${productId}/sites/bulk`, data);
+    return response.data;
 };

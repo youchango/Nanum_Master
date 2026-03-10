@@ -11,6 +11,7 @@ import MemberListPage from '@/pages/admin/members/MemberListPage';
 import ManagerListPage from '@/pages/admin/members/ManagerListPage';
 import ProductForm from '@/pages/admin/product/ProductForm';
 import ProductList from '@/pages/admin/product/ProductList';
+import ProductSiteList from '@/pages/admin/product/ProductSiteList';
 import NoticeListPage from '@/pages/admin/contents/NoticeListPage';
 import FaqListPage from '@/pages/admin/contents/FaqListPage';
 import BannerListPage from '@/pages/admin/display/BannerListPage';
@@ -82,6 +83,7 @@ function App() {
 
                   {/* Product Routes */}
                   <Route path="products" element={<ProductList />} />
+                  <Route path="product-sites" element={<ProductSiteList />} />
                   <Route path="products/new" element={<ProductForm />} />
                   <Route path="products/:id" element={<ProductForm />} />
                   <Route path="products/categories" element={<CategoryManagement />} />

@@ -33,7 +33,6 @@ export interface MemberDTO {
     applyYn?: string;    // Y: 승인, N: 미승인
     createdAt?: string;
     memo?: string;
-    managerIds?: number[]; // 관리자 ID 목록 (B2B, Manager 등)
     businessLicenseImage?: string;
 }
 
@@ -94,8 +93,5 @@ export const memberService = {
         });
     },
 
-    // 관리자 매핑 정보 조회 (추후 필요한 경우 엔드포인트 유지)
-    getManagers: (memberCode: string) => {
-        return apiClient.get<number[]>(`/admin/members/${memberCode}/managers`);
-    }
+
 };
