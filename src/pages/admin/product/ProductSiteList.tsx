@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
 import { Card, Tag, Image, App, Button, Select, Input, TreeSelect, Modal, Tabs, Switch, InputNumber, Space, Spin, Checkbox } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 
 import PageHeader from '@/components/common/PageHeader';
 import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 import { getProducts, updateProductSitePrice, createBulkProductSites, deleteProduct } from '@/services/admin/product/productService';
 import { getCategoryTree } from '@/services/admin/product/categoryService';
-import { getShops } from '@/services/admin/shop/shopService';
-import { useAuthStore } from '@/store/useAuthStore';
+import { shopService } from '@/services/admin/shop/shopService';
 import type { Product, ProductSearchDTO, ProductSitePrice } from '@/services/admin/product/productService';
 import type { ProductCategory } from '@/services/admin/product/categoryService';
 
@@ -24,9 +21,7 @@ interface Shop {
 
 const ProductSiteList: React.FC = () => {
     const { message } = App.useApp();
-    const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { member } = useAuthStore();
 
     const [searchParams, setSearchParams] = useState<ProductSearchDTO>({
         page: 1,
@@ -38,7 +33,7 @@ const ProductSiteList: React.FC = () => {
     const [isBulkModalVisible, setIsBulkModalVisible] = useState(false);
     const [selectedProductForBulk, setSelectedProductForBulk] = useState<Product | null>(null);
     const [selectedSiteCds, setSelectedSiteCds] = useState<string[]>([]);
-    const [bulkPrices, setBulkPrices] = useState({ aPrice: 0, bPrice: 0, cPrice: 0 });
+    const [bulkPrices, setBulkPrices] = useState<Record<string, { aPrice: number; bPrice: number; cPrice: number }>>({});
 
     // --- 개별 가격 상세 수정 Modal 상태 (ProductList 기존 모달 재사용) ---
     const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
@@ -59,10 +54,10 @@ const ProductSiteList: React.FC = () => {
     });
 
     const { data: shopsData } = useQuery({
-        queryKey: ['shops', { page: 1, size: 100 }], // Fetch all for checkbox list
-        queryFn: () => getShops({ page: 1, size: 100 }),
+        queryKey: ['shops'],
+        queryFn: () => shopService.getList(),
     });
-    const shops: Shop[] = shopsData?.shopList || [];
+    const shops: Shop[] = shopsData?.data || [];
 
     // Mutations
     const bulkCreateMutation = useMutation({
@@ -107,11 +102,7 @@ const ProductSiteList: React.FC = () => {
     const handleOpenBulkModal = (product: Product) => {
         setSelectedProductForBulk(product);
         setSelectedSiteCds([]);
-        setBulkPrices({
-            aPrice: product.suggestedPrice || 0,
-            bPrice: product.suggestedPrice || 0,
-            cPrice: product.suggestedPrice || 0
-        });
+        setBulkPrices({}); // 초기화 시 빈 객체
         setIsBulkModalVisible(true);
     };
 
@@ -123,10 +114,12 @@ const ProductSiteList: React.FC = () => {
         bulkCreateMutation.mutate({
             productId: selectedProductForBulk.id,
             data: {
-                siteCds: selectedSiteCds,
-                aPrice: bulkPrices.aPrice,
-                bPrice: bulkPrices.bPrice,
-                cPrice: bulkPrices.cPrice
+                sitePrices: selectedSiteCds.map(siteCd => ({
+                    siteCd,
+                    aPrice: bulkPrices[siteCd]?.aPrice || 0,
+                    bPrice: bulkPrices[siteCd]?.bPrice || 0,
+                    cPrice: bulkPrices[siteCd]?.cPrice || 0,
+                }))
             }
         });
     };
@@ -233,7 +226,7 @@ const ProductSiteList: React.FC = () => {
 
     return (
         <div style={{ padding: '24px' }}>
-            <PageHeader title="가격 정보 관리" />
+            <PageHeader title="상품 가격 관리" />
 
             <SearchFilterBar
                 onSearch={() => handleSearch(searchParams)}
@@ -306,7 +299,23 @@ const ProductSiteList: React.FC = () => {
                     <div style={{ maxHeight: 200, overflowY: 'auto', border: '1px solid #f0f0f0', padding: 12, borderRadius: 4 }}>
                         <Checkbox.Group
                             style={{ width: '100%' }}
-                            onChange={(checkedValues) => setSelectedSiteCds(checkedValues as string[])}
+                            onChange={(checkedValues) => {
+                                const newCds = checkedValues as string[];
+                                setSelectedSiteCds(newCds);
+                                setBulkPrices(prev => {
+                                    const next = { ...prev };
+                                    newCds.forEach(cd => {
+                                        if (!next[cd]) {
+                                            next[cd] = {
+                                                aPrice: selectedProductForBulk?.suggestedPrice || 0,
+                                                bPrice: selectedProductForBulk?.suggestedPrice || 0,
+                                                cPrice: selectedProductForBulk?.suggestedPrice || 0,
+                                            };
+                                        }
+                                    });
+                                    return next;
+                                });
+                            }}
                             value={selectedSiteCds}
                         >
                             <Space direction="vertical" style={{ width: '100%' }}>
@@ -328,22 +337,43 @@ const ProductSiteList: React.FC = () => {
                     </div>
                 </div>
 
-                <div style={{ padding: '16px', backgroundColor: '#fafafa', borderRadius: 4 }}>
-                    <h4 style={{ marginBottom: 16 }}>2. 회원 등급별 가격 정보 (초기값: 상품 권장판매가)</h4>
-                    <Space direction="vertical" size="small" style={{ width: '100%' }}>
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <div style={{ width: 120, fontWeight: 'bold' }}>기업회원 (A):</div>
-                            <InputNumber style={{ width: 200 }} value={bulkPrices.aPrice} onChange={v => setBulkPrices(p => ({ ...p, aPrice: v || 0 }))} /> 원
+                <div style={{ padding: '16px', backgroundColor: '#fafafa', borderRadius: 4, marginTop: 16 }}>
+                    <h4 style={{ marginBottom: 16 }}>2. 사이트별 가격 정보 (초기값: 상품 권장판매가)</h4>
+                    {selectedSiteCds.length === 0 ? (
+                        <div style={{ color: '#888', textAlign: 'center', padding: '10px 0' }}>사이트를 먼저 선택해주세요.</div>
+                    ) : (
+                        <div style={{ overflowX: 'auto' }}>
+                            <table style={{ width: '100%', minWidth: '500px', textAlign: 'center', borderCollapse: 'collapse', fontSize: '13px' }}>
+                                <thead>
+                                    <tr style={{ borderBottom: '1px solid #e8e8e8' }}>
+                                        <th style={{ padding: '8px' }}>사이트</th>
+                                        <th style={{ padding: '8px', color: '#1890ff' }}>기업회원(A)</th>
+                                        <th style={{ padding: '8px', color: '#52c41a' }}>일반회원(B)</th>
+                                        <th style={{ padding: '8px', color: '#faad14' }}>보훈회원(C)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {selectedSiteCds.map(siteCd => {
+                                        const shop = shops.find(s => s.siteCd === siteCd);
+                                        return (
+                                            <tr key={siteCd} style={{ borderBottom: '1px solid #f0f0f0' }}>
+                                                <td style={{ padding: '8px', fontWeight: 'bold' }}>{shop?.shopName || siteCd}</td>
+                                                <td style={{ padding: '8px' }}>
+                                                    <InputNumber size="small" style={{ width: '100%' }} value={bulkPrices[siteCd]?.aPrice} onChange={(val) => setBulkPrices(p => ({ ...p, [siteCd]: { ...p[siteCd], aPrice: val || 0 } }))} />
+                                                </td>
+                                                <td style={{ padding: '8px' }}>
+                                                    <InputNumber size="small" style={{ width: '100%' }} value={bulkPrices[siteCd]?.bPrice} onChange={(val) => setBulkPrices(p => ({ ...p, [siteCd]: { ...p[siteCd], bPrice: val || 0 } }))} />
+                                                </td>
+                                                <td style={{ padding: '8px' }}>
+                                                    <InputNumber size="small" style={{ width: '100%' }} value={bulkPrices[siteCd]?.cPrice} onChange={(val) => setBulkPrices(p => ({ ...p, [siteCd]: { ...p[siteCd], cPrice: val || 0 } }))} />
+                                                </td>
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+                            </table>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <div style={{ width: 120, fontWeight: 'bold' }}>일반회원 (B):</div>
-                            <InputNumber style={{ width: 200 }} value={bulkPrices.bPrice} onChange={v => setBulkPrices(p => ({ ...p, bPrice: v || 0 }))} /> 원
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <div style={{ width: 120, fontWeight: 'bold' }}>보훈회원 (C):</div>
-                            <InputNumber style={{ width: 200 }} value={bulkPrices.cPrice} onChange={v => setBulkPrices(p => ({ ...p, cPrice: v || 0 }))} /> 원
-                        </div>
-                    </Space>
+                    )}
                 </div>
             </Modal>
 
@@ -369,6 +399,8 @@ const ProductSiteList: React.FC = () => {
                         ).map(([siteCd, prices]) => {
                             const isEditing = editMode[siteCd] || false;
                             const priceData = prices[0];
+                            const shop = shops.find(s => s.siteCd === siteCd);
+                            const tabLabel = shop ? shop.shopName : siteCd;
 
                             const startEditing = () => {
                                 const siteBasePrice = prices[0];
@@ -383,9 +415,7 @@ const ProductSiteList: React.FC = () => {
                                 prices.forEach(p => {
                                     if (p.optionId) {
                                         initialData.options[p.optionId] = {
-                                            aExtraPrice: p.aExtraPrice || 0,
-                                            bExtraPrice: p.bExtraPrice || 0,
-                                            cExtraPrice: p.cExtraPrice || 0
+                                            extraPrice: p.extraPrice || 0
                                         };
                                     }
                                 });
@@ -400,9 +430,7 @@ const ProductSiteList: React.FC = () => {
 
                                 const dtoList = Object.entries(currentEditData.options).map(([optionId, vals]: [string, any]) => ({
                                     optionId: Number(optionId),
-                                    aExtraPrice: vals.aExtraPrice,
-                                    bExtraPrice: vals.bExtraPrice,
-                                    cExtraPrice: vals.cExtraPrice
+                                    extraPrice: vals.extraPrice
                                 }));
 
                                 const updateData = {
@@ -424,7 +452,7 @@ const ProductSiteList: React.FC = () => {
 
                             return {
                                 label: React.createElement("div", null, [
-                                    React.createElement("span", { key: "label" }, siteCd),
+                                    React.createElement("span", { key: "label" }, tabLabel),
                                     React.createElement(Button, {
                                         key: "del",
                                         type: "text",
@@ -435,7 +463,7 @@ const ProductSiteList: React.FC = () => {
                                             e.stopPropagation();
                                             Modal.confirm({
                                                 title: '삭제 경고',
-                                                content: `정말로 이 사이트(${siteCd})의 가격 설정을 삭제하시겠습니까?`,
+                                                content: `정말로 이 사이트(${tabLabel})의 가격 설정을 삭제하시겠습니까?`,
                                                 onOk: () => deleteSiteMutation.mutate({ id: selectedProductId!, siteCd })
                                             });
                                         }
@@ -499,24 +527,24 @@ const ProductSiteList: React.FC = () => {
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
                                                                         <Space direction="vertical" size="small" style={{ width: '100%' }}>
-                                                                            <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.aPrice || 0) + (editData[siteCd]?.options[sp.optionId!]?.aExtraPrice || 0)).toLocaleString()}원</span>
-                                                                            <InputNumber size="small" style={{ width: '100%' }} value={editData[siteCd]?.options[sp.optionId!]?.aExtraPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], aExtraPrice: val || 0 } } } }))} />
+                                                                            <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.aPrice || 0) + (sp.extraPrice || 0)).toLocaleString()}원</span>
+                                                                            <div style={{ fontSize: '11px', color: '#888' }}>(추가: +{sp.extraPrice.toLocaleString()}원)</div>
                                                                         </Space>
                                                                     ) : <span>{sp.aPrice?.toLocaleString() || '-'}원</span>}
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
                                                                         <Space direction="vertical" size="small" style={{ width: '100%' }}>
-                                                                            <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.bPrice || 0) + (editData[siteCd]?.options[sp.optionId!]?.bExtraPrice || 0)).toLocaleString()}원</span>
-                                                                            <InputNumber size="small" style={{ width: '100%' }} value={editData[siteCd]?.options[sp.optionId!]?.bExtraPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], bExtraPrice: val || 0 } } } }))} />
+                                                                            <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.bPrice || 0) + (sp.extraPrice || 0)).toLocaleString()}원</span>
+                                                                            <div style={{ fontSize: '11px', color: '#888' }}>(추가: +{sp.extraPrice.toLocaleString()}원)</div>
                                                                         </Space>
                                                                     ) : <span>{sp.bPrice?.toLocaleString() || '-'}원</span>}
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
                                                                         <Space direction="vertical" size="small" style={{ width: '100%' }}>
-                                                                            <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.cPrice || 0) + (editData[siteCd]?.options[sp.optionId!]?.cExtraPrice || 0)).toLocaleString()}원</span>
-                                                                            <InputNumber size="small" style={{ width: '100%' }} value={editData[siteCd]?.options[sp.optionId!]?.cExtraPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], options: { ...p[siteCd].options, [sp.optionId!]: { ...p[siteCd].options[sp.optionId!], cExtraPrice: val || 0 } } } }))} />
+                                                                            <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.cPrice || 0) + (sp.extraPrice || 0)).toLocaleString()}원</span>
+                                                                            <div style={{ fontSize: '11px', color: '#888' }}>(추가: +{sp.extraPrice.toLocaleString()}원)</div>
                                                                         </Space>
                                                                     ) : <span>{sp.cPrice?.toLocaleString() || '-'}원</span>}
                                                                 </td>
@@ -533,7 +561,7 @@ const ProductSiteList: React.FC = () => {
                     />
                 ) : (
                     <div style={{ padding: '24px', textAlign: 'center', color: '#888' }}>
-                        가격 상세 정보가 없습니다. (메인 목록 화면 우측의 [가격 설정]을 눌러 사이트를 등록해주세요.)
+                        상품이 사이트별로 설정되지 않았습니다.
                     </div>
                 )}
             </Modal>

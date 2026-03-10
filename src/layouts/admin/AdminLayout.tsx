@@ -75,7 +75,7 @@ const AdminLayout: React.FC = () => {
       requiredRoles: ['ROLE_MASTER'],
       children: [
         { key: '/admin/products', label: '상품 목록', onClick: () => navigate('/admin/products') },
-        { key: '/admin/product-sites', label: '가격 정보 관리', requiredRoles: ['ROLE_MASTER'], onClick: () => navigate('/admin/product-sites') },
+        { key: '/admin/product-sites', label: '상품 가격 관리', requiredRoles: ['ROLE_MASTER'], onClick: () => navigate('/admin/product-sites') },
         { key: '/admin/products/new', label: '상품 등록', onClick: () => navigate('/admin/products/new') },
         { key: '/admin/products/categories', label: '카테고리 관리', onClick: () => navigate('/admin/products/categories') },
       ],

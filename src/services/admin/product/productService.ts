@@ -13,6 +13,8 @@ export interface ProductSitePrice {
     aPrice: number;
     bPrice: number;
     cPrice: number;
+    extraPrice: number;
+    stockQuantity: number;
 }
 
 export interface OptionPriceUpdate {
@@ -28,11 +30,15 @@ export interface ProductSitePriceUpdateDTO {
     dtoList: OptionPriceUpdate[];
 }
 
-export interface ProductSiteBulkCreateDTO {
-    siteCds: string[];
+export interface SitePriceReq {
+    siteCd: string;
     aPrice: number;
     bPrice: number;
     cPrice: number;
+}
+
+export interface ProductSiteBulkCreateDTO {
+    sitePrices: SitePriceReq[];
 }
 
 export interface Product {
