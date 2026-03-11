@@ -19,7 +19,7 @@ const ShopRegisterPage: React.FC = () => {
         queryKey: ['shop', id],
         queryFn: async () => {
             const res = await shopService.getDetail(Number(id));
-            return res.data.data; // ApiResponse 의 data 객체 추출
+            return res.data?.data?.data || res.data?.data || res.data; // Handle ApiResponse wrapper from ResponseEntity
         },
         enabled: isEditMode
     });

@@ -20,7 +20,7 @@ const SiteTab: React.FC<SiteTabProps> = ({ value, onChange, hideAllOption = fals
                 // SCM이나 MASTER인 경우 전체 상점 목록을 불러옴
                 if (member?.role === 'ROLE_MASTER' || member?.role === 'ROLE_SCM') {
                     const response = await shopService.getList();
-                    const shopList = response.data.data || response.data; // Depending on actual response structure
+                    const shopList = response.data?.data?.data || response.data?.data || response.data; // Depending on actual response structure
                     if (Array.isArray(shopList)) {
                         setShops(shopList);
                     }

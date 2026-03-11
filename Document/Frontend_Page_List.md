@@ -19,6 +19,7 @@
 
 ### 3.4. Admin: Product (상품 관리)
 - `/admin/products`: 상품 목록 (`ProductList.tsx`)
+- `/admin/product-sites`: 상품 가격 관리 (`ProductSiteList.tsx`)
 - `/admin/products/new`: 상품 등록 (`ProductForm.tsx`)
 - `/admin/products/:id`: 상품 상세/수정 (`ProductForm.tsx`)
 - `/admin/products/categories`: 카테고리 관리 (`CategoryManagement.tsx`)

@@ -17,7 +17,7 @@ const ShopListPage: React.FC = () => {
         queryKey: ['shops'],
         queryFn: async () => {
             const res = await shopService.getList();
-            return res.data.data; // ApiResponse의 data 필드(List<ShopDTO.Response>)
+            return res.data?.data?.data || res.data?.data || res.data; // Hande ApiResponse wrapper
         },
     });
 

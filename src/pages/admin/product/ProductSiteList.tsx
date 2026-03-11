@@ -57,7 +57,8 @@ const ProductSiteList: React.FC = () => {
         queryKey: ['shops'],
         queryFn: () => shopService.getList(),
     });
-    const shops: Shop[] = shopsData?.data || [];
+    // apiClient.get returns AxiosResponse, so the array is usually in shopsData?.data?.data (due to ApiResponse wrapper)
+    const shops: Shop[] = Array.isArray(shopsData) ? shopsData : (shopsData?.data?.data || shopsData?.data || []);
 
     // Mutations
     const bulkCreateMutation = useMutation({
@@ -319,7 +320,7 @@ const ProductSiteList: React.FC = () => {
                             value={selectedSiteCds}
                         >
                             <Space direction="vertical" style={{ width: '100%' }}>
-                                {shops.map(shop => {
+                                {shops?.map(shop => {
                                     // 현재 상품에 이미 등록된 사이트인지 여부 파악
                                     const isAlreadyRegistered = selectedProductForBulk?.sitePrices?.some(p => p.siteCd === shop.siteCd);
 
@@ -384,7 +385,7 @@ const ProductSiteList: React.FC = () => {
                 onCancel={() => setIsDetailModalVisible(false)}
                 footer={null}
                 width={1000}
-                destroyOnClose
+                destroyOnHidden
             >
                 {selectedProductPrices && selectedProductPrices.length > 0 ? (
                     <Tabs

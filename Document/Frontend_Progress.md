@@ -10,7 +10,8 @@
 - [x] **Dashboard** (`/dashboard`) - **Refactored** (API Integration Completed)
 - [ ] **Product (상품 관리)**
     - [x] CategoryManagement (`/products/categories`) - **Refactored**
-    - [ ] ProductList (`/products`)
+    - [x] ProductList (`/products`) - **Refactored** (사이트별 가격 관리 분리)
+    - [x] ProductSiteList (`/product-sites`) - **[New Task]** 상품 단가(A/B/C) 다중 상점 일괄설정 및 개별 조회/수정/삭제
     - [x] ProductForm (`/products/new`)
 - [ ] **Order (주문 관리)**
     - [ ] OrderList (`/orders`)

@@ -174,7 +174,7 @@ const ProductForm: React.FC = () => {
                 form={form}
                 layout="vertical"
                 onFinish={onFinish}
-                initialValues={{ status: 'SALE', standardPrice: 0, mapPrice: 0, supplyPrice: 0, optionYn: 'N' }}
+                initialValues={{ status: 'SALE', mapPrice: 0, supplyPrice: 0, optionYn: 'N' }}
             >
                 <Tabs defaultActiveKey="1" type="card">
                     <TabPane tab="기본 정보" key="1">
@@ -192,46 +192,50 @@ const ProductForm: React.FC = () => {
                                 />
                             </Form.Item>
 
-                            <Form.Item
-                                name="name"
-                                label="상품명"
-                                rules={[{ required: true, message: '상품명을 입력하세요' }]}
-                            >
-                                <Input />
-                            </Form.Item>
+                            <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                <Form.Item
+                                    name="name"
+                                    label="상품명"
+                                    rules={[{ required: true, message: '상품명을 입력하세요' }]}
+                                    style={{ flex: 1, minWidth: 300 }}
+                                >
+                                    <Input />
+                                </Form.Item>
+                                <Form.Item
+                                    name="brandName"
+                                    label="브랜드명"
+                                >
+                                    <Input placeholder="브랜드명 입력" />
+                                </Form.Item>
+                            </Space>
 
-                            <Space>
-                                <Form.Item
-                                    name="standardPrice"
-                                    label="소비자가 (기준가)"
-                                    rules={[{ required: true }]}
-                                >
+                            <Space direction="horizontal" wrap>
+                                <Form.Item name="supplyPrice" label="공급가" rules={[{ required: true }]}>
                                     <InputNumber
                                         formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                                         parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 150 }}
+                                        style={{ width: 140 }}
                                     />
                                 </Form.Item>
-                                <Form.Item
-                                    name="supplyPrice"
-                                    label="공급가"
-                                    rules={[{ required: true }]}
-                                >
+                                <Form.Item name="mapPrice" label="최저판매가(지도가)" rules={[{ required: true }]}>
                                     <InputNumber
                                         formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                                         parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 150 }}
+                                        style={{ width: 140 }}
                                     />
                                 </Form.Item>
-                                <Form.Item
-                                    name="mapPrice"
-                                    label="최저판매가"
-                                    rules={[{ required: true }]}
-                                >
+                                <Form.Item name="retailPrice" label="소비자가" rules={[{ required: true }]}>
                                     <InputNumber
                                         formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                                         parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 150 }}
+                                        style={{ width: 140 }}
+                                    />
+                                </Form.Item>
+                                <Form.Item name="suggestedPrice" label="권장판매가" rules={[{ required: true }]}>
+                                    <InputNumber
+                                        formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                        parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
+                                        style={{ width: 140 }}
                                     />
                                 </Form.Item>
                             </Space>

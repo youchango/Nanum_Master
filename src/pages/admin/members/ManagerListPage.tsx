@@ -78,7 +78,12 @@ const ManagerListPage: React.FC = () => {
     const fetchShops = async () => {
         try {
             const response = await shopService.getList();
-            setShops(response.data);
+            const shopList = response.data?.data?.data || response.data?.data || response.data;
+            if (Array.isArray(shopList)) {
+                setShops(shopList);
+            } else {
+                setShops([]);
+            }
         } catch (error) {
             console.error('Failed to fetch shops', error);
             // Optional: message.error if needed, but maybe not critical for initial load if filtering isn't used immediately
