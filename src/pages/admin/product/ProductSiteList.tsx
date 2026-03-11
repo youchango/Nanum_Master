@@ -407,7 +407,6 @@ const ProductSiteList: React.FC = () => {
                                 const siteBasePrice = prices[0];
                                 const initialData = {
                                     viewYn: siteBasePrice?.viewYn || 'N',
-                                    salePrice: siteBasePrice?.salePrice || 0,
                                     aPrice: siteBasePrice?.aPrice || 0,
                                     bPrice: siteBasePrice?.bPrice || 0,
                                     cPrice: siteBasePrice?.cPrice || 0,
@@ -436,7 +435,6 @@ const ProductSiteList: React.FC = () => {
 
                                 const updateData = {
                                     viewYn: currentEditData.viewYn,
-                                    salePrice: currentEditData.salePrice,
                                     aPrice: currentEditData.aPrice,
                                     bPrice: currentEditData.bPrice,
                                     cPrice: currentEditData.cPrice,
@@ -501,15 +499,6 @@ const ProductSiteList: React.FC = () => {
                                                 <thead>
                                                     <tr style={{ borderBottom: '1px solid #e8e8e8', backgroundColor: '#fafafa' }}>
                                                         <th style={{ padding: '12px 8px' }}>옵션명</th>
-                                                        <th style={{ padding: '12px 8px' }}>판매기준가</th>
-                                                        <th style={{ padding: '12px 8px', color: '#1890ff' }}>
-                                                            판매가
-                                                            {isEditing && (
-                                                                <div style={{ marginTop: '4px' }}>
-                                                                    <InputNumber size="small" value={editData[siteCd]?.salePrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], salePrice: val || 0 } }))} placeholder="기본가" />
-                                                                </div>
-                                                            )}
-                                                        </th>
                                                         <th style={{ padding: '12px 8px', color: '#1890ff' }}>기업회원가(A)<br />{isEditing && <InputNumber size="small" value={editData[siteCd]?.aPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], aPrice: val || 0 } }))} />}</th>
                                                         <th style={{ padding: '12px 8px', color: '#52c41a' }}>일반회원가(B)<br />{isEditing && <InputNumber size="small" value={editData[siteCd]?.bPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], bPrice: val || 0 } }))} />}</th>
                                                         <th style={{ padding: '12px 8px', color: '#faad14' }}>보훈회원가(C)<br />{isEditing && <InputNumber size="small" value={editData[siteCd]?.cPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], cPrice: val || 0 } }))} />}</th>
@@ -520,10 +509,8 @@ const ProductSiteList: React.FC = () => {
                                                         const optName = [sp.optionName1, sp.optionName2, sp.optionName3].filter(Boolean).join(' / ');
                                                         return (
                                                             <tr key={idx} style={{ borderBottom: '1px solid #f0f0f0', backgroundColor: '#fff' }}>
-                                                                <td style={{ padding: '12px 8px' }}>{optName || '기본 (옵션 없음)'}</td>
-                                                                <td style={{ padding: '12px 8px' }}>{sp.salePrice?.toLocaleString() || 0}원</td>
                                                                 <td style={{ padding: '12px 8px' }}>
-                                                                    {isEditing ? <InputNumber value={editData[siteCd]?.salePrice} onChange={(val) => setEditData(prev => ({ ...prev, [siteCd]: { ...prev[siteCd], salePrice: val || 0 } }))} style={{ width: '100%' }} /> : priceData?.salePrice?.toLocaleString() || '-'}
+                                                                    {optName || '기본 (옵션 없음)'} <span style={{ color: '#888', fontSize: '11px', whiteSpace: 'nowrap' }}>(재고: {sp.stockQuantity || 0})</span>
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (

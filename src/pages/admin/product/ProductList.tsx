@@ -128,28 +128,30 @@ const ProductList: React.FC = () => {
             ),
         },
         {
-            title: '공급가',
-            dataIndex: 'supplyPrice',
-            key: 'supplyPrice',
+            title: '재고 상태',
+            key: 'stockStatus',
             width: 120,
-            align: 'right',
-            render: (value: number) => value ? value.toLocaleString() : '-',
-        },
-        {
-            title: '소비자가',
-            dataIndex: 'retailPrice',
-            key: 'retailPrice',
-            width: 120,
-            align: 'right',
-            render: (value: number) => value ? value.toLocaleString() : '-',
-        },
-        {
-            title: '권장판매가',
-            dataIndex: 'suggestedPrice',
-            key: 'suggestedPrice',
-            width: 120,
-            align: 'right',
-            render: (value: number) => value ? value.toLocaleString() : '-',
+            align: 'center',
+            render: (_: any, record: Product) => {
+                const safety = record.safetyStock || 0;
+                let isLow = false;
+
+                if (record.optionYn === 'N') {
+                    // 단일 상품
+                    const qty = record.stockQuantity || 0;
+                    isLow = qty < safety;
+                } else {
+                    // 옵션 상품 (옵션 중 하나라도 기준치 미만이면 재고 부족)
+                    if (record.options && record.options.length > 0) {
+                        isLow = record.options.some(opt => (opt.stockQuantity || 0) < safety);
+                    }
+                }
+
+                if (isLow) {
+                    return <Tag color="error">재고 부족</Tag>;
+                }
+                return <Tag color="success">정상</Tag>;
+            }
         },
         {
             title: '등록일',

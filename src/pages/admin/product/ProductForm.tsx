@@ -13,8 +13,6 @@ import { deleteMasterProduct, createProduct, updateProduct, getProduct } from '@
 import { getCategoryTree } from '@/services/admin/product/categoryService';
 import type { ProductCategory } from '@/services/admin/product/categoryService';
 
-const { TabPane } = Tabs;
-
 const ProductForm: React.FC = () => {
     const { message } = App.useApp();
     const navigate = useNavigate();
@@ -176,131 +174,148 @@ const ProductForm: React.FC = () => {
                 onFinish={onFinish}
                 initialValues={{ status: 'SALE', mapPrice: 0, supplyPrice: 0, optionYn: 'N' }}
             >
-                <Tabs defaultActiveKey="1" type="card">
-                    <TabPane tab="기본 정보" key="1">
-                        <Card>
-                            <Form.Item
-                                name="categoryIds"
-                                label="카테고리"
-                                rules={[{ required: true, message: '카테고리를 선택하세요' }]}
-                            >
-                                <TreeSelect
-                                    treeData={categories ? renderCategoryTree(categories) : []}
-                                    placeholder="카테고리 다중 선택"
-                                    treeDefaultExpandAll
-                                    treeCheckable={true}
-                                />
-                            </Form.Item>
+                <Tabs
+                    defaultActiveKey="1"
+                    type="card"
+                    items={[
+                        {
+                            key: '1',
+                            label: '기본 정보',
+                            children: (
+                                <Card>
+                                    <Form.Item
+                                        name="categoryIds"
+                                        label="카테고리"
+                                        rules={[{ required: true, message: '카테고리를 선택하세요' }]}
+                                    >
+                                        <TreeSelect
+                                            treeData={categories ? renderCategoryTree(categories) : []}
+                                            placeholder="카테고리 다중 선택"
+                                            treeDefaultExpandAll
+                                            treeCheckable={true}
+                                        />
+                                    </Form.Item>
 
-                            <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
-                                <Form.Item
-                                    name="name"
-                                    label="상품명"
-                                    rules={[{ required: true, message: '상품명을 입력하세요' }]}
-                                    style={{ flex: 1, minWidth: 300 }}
-                                >
-                                    <Input />
-                                </Form.Item>
-                                <Form.Item
-                                    name="brandName"
-                                    label="브랜드명"
-                                >
-                                    <Input placeholder="브랜드명 입력" />
-                                </Form.Item>
-                            </Space>
+                                    <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                        <Form.Item
+                                            name="name"
+                                            label="상품명"
+                                            rules={[{ required: true, message: '상품명을 입력하세요' }]}
+                                            style={{ flex: 1, minWidth: 300 }}
+                                        >
+                                            <Input />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="brandName"
+                                            label="브랜드명"
+                                        >
+                                            <Input placeholder="브랜드명 입력" />
+                                        </Form.Item>
+                                    </Space>
 
-                            <Space direction="horizontal" wrap>
-                                <Form.Item name="supplyPrice" label="공급가" rules={[{ required: true }]}>
-                                    <InputNumber
-                                        formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                        parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 140 }}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="mapPrice" label="최저판매가(지도가)" rules={[{ required: true }]}>
-                                    <InputNumber
-                                        formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                        parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 140 }}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="retailPrice" label="소비자가" rules={[{ required: true }]}>
-                                    <InputNumber
-                                        formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                        parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 140 }}
-                                    />
-                                </Form.Item>
-                                <Form.Item name="suggestedPrice" label="권장판매가" rules={[{ required: true }]}>
-                                    <InputNumber
-                                        formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                        parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
-                                        style={{ width: 140 }}
-                                    />
-                                </Form.Item>
-                            </Space>
+                                    <Space wrap>
+                                        <Form.Item name="supplyPrice" label="공급가" rules={[{ required: true }]}>
+                                            <InputNumber
+                                                formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                                parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
+                                                style={{ width: 140 }}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item name="mapPrice" label="최저판매가(지도가)" rules={[{ required: true }]}>
+                                            <InputNumber
+                                                formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                                parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
+                                                style={{ width: 140 }}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item name="retailPrice" label="소비자가" rules={[{ required: true }]}>
+                                            <InputNumber
+                                                formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                                parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
+                                                style={{ width: 140 }}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item name="suggestedPrice" label="권장판매가" rules={[{ required: true }]}>
+                                            <InputNumber
+                                                formatter={value => `₩ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                                parser={value => value!.replace(/\₩\s?|(,*)/g, '')}
+                                                style={{ width: 140 }}
+                                            />
+                                        </Form.Item>
+                                    </Space>
 
-                            <Form.Item
-                                name="status"
-                                label="판매 상태"
-                                rules={[{ required: true }]}
-                            >
-                                <Select>
-                                    <Select.Option value="SALE">판매중</Select.Option>
-                                    <Select.Option value="STOP">판매중지</Select.Option>
-                                    <Select.Option value="SOLD_OUT">품절</Select.Option>
-                                </Select>
-                            </Form.Item>
+                                    <Form.Item
+                                        name="status"
+                                        label="판매 상태"
+                                        rules={[{ required: true }]}
+                                    >
+                                        <Select>
+                                            <Select.Option value="SALE">판매중</Select.Option>
+                                            <Select.Option value="STOP">판매중지</Select.Option>
+                                            <Select.Option value="SOLD_OUT">품절</Select.Option>
+                                        </Select>
+                                    </Form.Item>
 
-                            <Form.Item
-                                name="thumbnail"
-                                label="대표 이미지 (썸네일)"
-                                getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
-                            >
-                                <ImageUploader maxCount={1} />
-                            </Form.Item>
+                                    <Form.Item
+                                        name="thumbnail"
+                                        label="대표 이미지 (썸네일)"
+                                        getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
+                                    >
+                                        <ImageUploader maxCount={1} />
+                                    </Form.Item>
 
-                            <Form.Item
-                                name="images"
-                                label="상세 이미지"
-                                getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
-                            >
-                                <ImageUploader maxCount={10} />
-                            </Form.Item>
-                        </Card>
-                    </TabPane>
-
-                    <TabPane tab="옵션 / 재고" key="2">
-                        <Card title="옵션 설정">
-                            <Form.Item name="optionYn" label="옵션 사용 여부">
-                                <Select style={{ width: 120 }}>
-                                    <Select.Option value="Y">사용</Select.Option>
-                                    <Select.Option value="N">사용 안함</Select.Option>
-                                </Select>
-                            </Form.Item>
-                        </Card>
-                        <Form.Item
-                            noStyle
-                            shouldUpdate={(prevValues, currentValues) => prevValues.optionYn !== currentValues.optionYn}
-                        >
-                            {({ getFieldValue }) =>
-                                getFieldValue('optionYn') === 'Y' ? (
-                                    <Card title="옵션 목록" style={{ marginTop: 16 }}>
-                                        <OptionManager />
+                                    <Form.Item
+                                        name="images"
+                                        label="상세 이미지"
+                                        getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
+                                    >
+                                        <ImageUploader maxCount={10} />
+                                    </Form.Item>
+                                </Card>
+                            )
+                        },
+                        {
+                            key: '2',
+                            label: '옵션 / 재고',
+                            children: (
+                                <>
+                                    <Card title="옵션 설정">
+                                        <Form.Item name="optionYn" label="옵션 사용 여부">
+                                            <Select style={{ width: 120 }}>
+                                                <Select.Option value="Y">사용</Select.Option>
+                                                <Select.Option value="N">사용 안함</Select.Option>
+                                            </Select>
+                                        </Form.Item>
                                     </Card>
-                                ) : null
-                            }
-                        </Form.Item>
-                    </TabPane>
-
-                    <TabPane tab="상세 설명" key="3" forceRender>
-                        <Card>
-                            <Form.Item name="description" initialValue="">
-                                <TextEditor />
-                            </Form.Item>
-                        </Card>
-                    </TabPane>
-                </Tabs>
+                                    <Form.Item
+                                        noStyle
+                                        shouldUpdate={(prevValues, currentValues) => prevValues.optionYn !== currentValues.optionYn}
+                                    >
+                                        {({ getFieldValue }) =>
+                                            getFieldValue('optionYn') === 'Y' ? (
+                                                <Card title="옵션 목록" style={{ marginTop: 16 }}>
+                                                    <OptionManager />
+                                                </Card>
+                                            ) : null
+                                        }
+                                    </Form.Item>
+                                </>
+                            )
+                        },
+                        {
+                            key: '3',
+                            label: '상세 설명',
+                            forceRender: true,
+                            children: (
+                                <Card>
+                                    <Form.Item name="description" initialValue="">
+                                        <TextEditor />
+                                    </Form.Item>
+                                </Card>
+                            )
+                        }
+                    ]}
+                />
             </Form>
         </div>
     );

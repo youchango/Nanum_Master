@@ -128,11 +128,16 @@ const AdminLayout: React.FC = () => {
     },
   ];
 
-  // Filter items based on user role
-  const filteredMenuItems = menuItems.filter(item => {
-    if (!item.requiredRoles) return true;
-    return member && item.requiredRoles.includes(member.role);
-  });
+  // Filter items based on user role and remove custom 'requiredRoles' prop to prevent React DOM warnings
+  const filteredMenuItems = menuItems
+    .filter(item => {
+      if (!item.requiredRoles) return true;
+      return member && item.requiredRoles.includes(member.role);
+    })
+    .map(item => {
+      const { requiredRoles, ...rest } = item;
+      return rest;
+    });
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -146,7 +151,6 @@ const AdminLayout: React.FC = () => {
           borderRight: '1px solid #f0f0f0',
         }}
       >
-        {/* 1. Top Logo Area + Toggle Button */}
         {/* 1. Top Logo Area + Toggle Button */}
         <div style={{
           height: 80, // Increased height for better spacing
@@ -216,7 +220,7 @@ const AdminLayout: React.FC = () => {
               { type: 'divider' },
               { key: '2', label: '로그아웃', icon: <LogoutOutlined />, onClick: handleLogout, danger: true },
             ]
-          }} placement="bottomCenter">
+          }} placement="bottom">
             <div style={{
               cursor: 'pointer',
               display: 'flex',

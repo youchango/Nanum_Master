@@ -1,7 +1,5 @@
-import React, { useMemo } from 'react';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css'; // Ensure this path is correct
-
+import React from 'react';
+import TextEditor from '@/components/common/TextEditor';
 interface SitePolicyEditorProps {
     value: string;
     onChange: (value: string) => void;
@@ -9,34 +7,14 @@ interface SitePolicyEditorProps {
 }
 
 const SitePolicyEditor: React.FC<SitePolicyEditorProps> = ({ value, onChange, readOnly = false }) => {
-
-    const modules = useMemo(() => ({
-        toolbar: readOnly ? false : [
-            [{ 'header': [1, 2, 3, false] }],
-            ['bold', 'italic', 'underline', 'strike', 'blockquote'],
-            [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-            ['link', 'image'],
-            ['clean']
-        ],
-    }), [readOnly]);
-
-    const formats = [
-        'header',
-        'bold', 'italic', 'underline', 'strike', 'blockquote',
-        'list', 'bullet',
-        'link', 'image'
-    ];
-
+    // Tiptap 기반 TextEditor는 readOnly 속성을 직접 지원하지 않으므로 (현재 props 기준)
+    // 읽기 전용 상태일 경우 포인터 이벤트를 막거나 시각적 스타일로 제어합니다.
     return (
-        <div style={{ marginBottom: '50px' }}>
-            <ReactQuill
-                theme="snow"
+        <div style={{ marginBottom: '50px', pointerEvents: readOnly ? 'none' : 'auto', opacity: readOnly ? 0.7 : 1 }}>
+            <TextEditor
                 value={value || ''}
                 onChange={onChange}
-                modules={modules}
-                formats={formats}
-                readOnly={readOnly}
-                style={{ height: '400px' }}
+                placeholder={readOnly ? "권한이 없습니다." : "정책 내용을 입력하세요..."}
             />
         </div>
     );

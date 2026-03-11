@@ -9,7 +9,6 @@ export interface ProductSitePrice {
     optionName1?: string;
     optionName2?: string;
     optionName3?: string;
-    salePrice: number;
     aPrice: number;
     bPrice: number;
     cPrice: number;
@@ -23,7 +22,6 @@ export interface OptionPriceUpdate {
 
 export interface ProductSitePriceUpdateDTO {
     viewYn: string;
-    salePrice: number;
     aPrice: number;
     bPrice: number;
     cPrice: number;
@@ -50,6 +48,9 @@ export interface Product {
     mapPrice: number | null; // MAP 가
     retailPrice: number; // 소비자가
     suggestedPrice: number; // 권장판매가
+    safetyStock?: number; // 적정재고
+    stockQuantity?: number; // 단품 재고
+    optionYn: string; // 옵션 사용 여부
     applyYn: string; // 적용여부
     status: 'SALE' | 'STOP' | 'SOLD_OUT';
     thumbnailUrl: string;
@@ -58,6 +59,7 @@ export interface Product {
     updatedAt: string;
     deleteYn: string;
     sitePrices: ProductSitePrice[];
+    options?: ProductOption[]; // 원본 옵션 데이터 배열
 }
 
 export interface ProductListResponse {
