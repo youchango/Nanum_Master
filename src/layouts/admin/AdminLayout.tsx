@@ -43,14 +43,14 @@ const AdminLayout: React.FC = () => {
       label: '대시보드',
       icon: <DashboardOutlined />,
       onClick: () => navigate('/admin/dashboard'),
-      requiredRoles: ['ROLE_MASTER']
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN']
     },
     // Shop Management
     {
       key: 'shops',
       label: '상점 관리',
       icon: <AppstoreOutlined />, // Reusing icon or pick another
-      requiredRoles: ['ROLE_MASTER'],
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/shops', label: '상점 목록', onClick: () => navigate('/admin/shops') },
         { key: '/admin/shops/new', label: '상점 등록', onClick: () => navigate('/admin/shops/new') },
@@ -61,7 +61,7 @@ const AdminLayout: React.FC = () => {
       key: 'members',
       label: '회원 관리',
       icon: <TeamOutlined />,
-      requiredRoles: ['ROLE_MASTER'],
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/members/list', label: '회원 목록', onClick: () => navigate('/admin/members/list') },
         { key: '/admin/members/managers', label: '관리자 관리', onClick: () => navigate('/admin/members/managers') },
@@ -72,7 +72,7 @@ const AdminLayout: React.FC = () => {
       key: 'products',
       label: '상품 관리',
       icon: <AppstoreOutlined />,
-      requiredRoles: ['ROLE_MASTER'],
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/products', label: '상품 목록', onClick: () => navigate('/admin/products') },
         { key: '/admin/product-sites', label: '상품 가격 관리', requiredRoles: ['ROLE_MASTER'], onClick: () => navigate('/admin/product-sites') },
@@ -85,7 +85,7 @@ const AdminLayout: React.FC = () => {
       key: 'orders',
       label: '주문/배송',
       icon: <CalendarOutlined />,
-      requiredRoles: ['ROLE_MASTER'],
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/orders', label: '주문 관리', onClick: () => navigate('/admin/orders') },
         { key: '/admin/delivery', label: '배송 관리', onClick: () => navigate('/admin/delivery') },
@@ -96,7 +96,7 @@ const AdminLayout: React.FC = () => {
       key: 'marketing',
       label: '마케팅',
       icon: <DollarOutlined />,
-      requiredRoles: ['ROLE_MASTER'],
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/display/banners', label: '배너 관리', onClick: () => navigate('/admin/display/banners') },
         { key: '/admin/display/popups', label: '팝업 관리', onClick: () => navigate('/admin/display/popups') },
@@ -107,7 +107,7 @@ const AdminLayout: React.FC = () => {
       key: 'cs',
       label: '고객센터',
       icon: <AppstoreOutlined />,
-      requiredRoles: ['ROLE_MASTER'],
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/inquiries', label: '1:1 문의', onClick: () => navigate('/admin/inquiries') },
         { key: '/admin/contents/notices', label: '공지사항', onClick: () => navigate('/admin/contents/notices') },
@@ -119,7 +119,7 @@ const AdminLayout: React.FC = () => {
       key: 'config',
       label: '시스템 설정',
       icon: <SettingOutlined />,
-      requiredRoles: ['ROLE_MASTER', 'ROLE_ADMIN'],
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/codes', label: '코드 관리', onClick: () => navigate('/admin/codes') },
         { key: '/admin/system/terms', label: '공통 약관 관리', onClick: () => navigate('/admin/system/terms') },
@@ -224,7 +224,7 @@ const AdminLayout: React.FC = () => {
         }}>
           <Dropdown menu={{
             items: [
-              { key: '1', label: '내 정보', icon: <UserOutlined /> },
+              { key: '1', label: '내 정보', icon: <UserOutlined />, onClick: () => navigate('/admin/profile') },
               { type: 'divider' },
               { key: '2', label: '로그아웃', icon: <LogoutOutlined />, onClick: handleLogout, danger: true },
             ]

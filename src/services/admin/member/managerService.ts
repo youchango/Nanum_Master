@@ -54,4 +54,13 @@ export const managerService = {
     deleteManager: async (managerCode: string) => {
         await apiClient.delete(`/admin/managers/${managerCode}`);
     },
+
+    getMyProfile: async () => {
+        const response = await apiClient.get('/admin/me');
+        return response.data; // ApiResponse<ManagerInfo>
+    },
+
+    updateMyProfile: async (data: CreateManagerRequest) => {
+        await apiClient.put('/admin/me', data);
+    },
 };

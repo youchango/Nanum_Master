@@ -22,6 +22,7 @@ import TermsManagePage from '@/pages/admin/system/TermsManagePage';
 import SiteSettingsPage from '@/pages/admin/site/SiteSettingsPage';
 import AccessDeniedPage from '@/pages/error/AccessDeniedPage';
 import CategoryManagement from '@/pages/admin/product/category/CategoryManagement';
+import ProfilePage from '@/pages/admin/profile/ProfilePage';
 import AdminLayout from '@/layouts/admin/AdminLayout';
 import { useAuthStore } from '@/store/useAuthStore';
 
@@ -105,6 +106,7 @@ function App() {
                   <Route path="codes" element={<CodeListPage />} />
                   <Route path="system/terms" element={<TermsManagePage />} />
                   <Route path="site/settings" element={<SiteSettingsPage />} />
+                  <Route path="profile" element={<ProfilePage />} />
 
                   {/* Default redirect for Admin */}
                   <Route index element={<Navigate to="dashboard" replace />} />
