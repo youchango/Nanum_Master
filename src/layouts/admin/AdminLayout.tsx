@@ -128,16 +128,24 @@ const AdminLayout: React.FC = () => {
     },
   ];
 
-  // Filter items based on user role and remove custom 'requiredRoles' prop to prevent React DOM warnings
-  const filteredMenuItems = menuItems
-    .filter(item => {
-      if (!item.requiredRoles) return true;
-      return member && item.requiredRoles.includes(member.role);
-    })
-    .map(item => {
-      const { requiredRoles, ...rest } = item;
-      return rest;
-    });
+  // Filter items based on user role and remove custom 'requiredRoles' prop recursively to prevent React DOM warnings
+  const filterAndCleanMenuItems = (items: any[]): any[] => {
+    return items
+      .filter(item => {
+        if (!item.requiredRoles) return true;
+        return member && item.requiredRoles.includes(member.role);
+      })
+      .map(item => {
+        const { requiredRoles, children, ...rest } = item;
+        const cleanedItem = { ...rest };
+        if (children) {
+          cleanedItem.children = filterAndCleanMenuItems(children);
+        }
+        return cleanedItem;
+      });
+  };
+
+  const filteredMenuItems = filterAndCleanMenuItems(menuItems);
 
   return (
     <Layout style={{ minHeight: '100vh' }}>

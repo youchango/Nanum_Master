@@ -118,7 +118,7 @@ const MemberSearchModal: React.FC<MemberSearchModalProps> = ({
             onCancel={onCancel}
             footer={null}
             width={700}
-            destroyOnClose
+            destroyOnHidden
         >
             <Space style={{ marginBottom: 16 }} wrap>
                 <Select

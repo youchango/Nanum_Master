@@ -319,7 +319,7 @@ const ProductSiteList: React.FC = () => {
                             }}
                             value={selectedSiteCds}
                         >
-                            <Space direction="vertical" style={{ width: '100%' }}>
+                            <Space orientation="vertical" style={{ width: '100%' }}>
                                 {shops?.map(shop => {
                                     // 현재 상품에 이미 등록된 사이트인지 여부 파악
                                     const isAlreadyRegistered = selectedProductForBulk?.sitePrices?.some(p => p.siteCd === shop.siteCd);
@@ -514,7 +514,7 @@ const ProductSiteList: React.FC = () => {
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
-                                                                        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                                                                        <Space orientation="vertical" size="small" style={{ width: '100%' }}>
                                                                             <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.aPrice || 0) + (sp.extraPrice || 0)).toLocaleString()}원</span>
                                                                             <div style={{ fontSize: '11px', color: '#888' }}>(추가: +{sp.extraPrice.toLocaleString()}원)</div>
                                                                         </Space>
@@ -522,7 +522,7 @@ const ProductSiteList: React.FC = () => {
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
-                                                                        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                                                                        <Space orientation="vertical" size="small" style={{ width: '100%' }}>
                                                                             <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.bPrice || 0) + (sp.extraPrice || 0)).toLocaleString()}원</span>
                                                                             <div style={{ fontSize: '11px', color: '#888' }}>(추가: +{sp.extraPrice.toLocaleString()}원)</div>
                                                                         </Space>
@@ -530,7 +530,7 @@ const ProductSiteList: React.FC = () => {
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (
-                                                                        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+                                                                        <Space orientation="vertical" size="small" style={{ width: '100%' }}>
                                                                             <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.cPrice || 0) + (sp.extraPrice || 0)).toLocaleString()}원</span>
                                                                             <div style={{ fontSize: '11px', color: '#888' }}>(추가: +{sp.extraPrice.toLocaleString()}원)</div>
                                                                         </Space>

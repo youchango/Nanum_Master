@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Form, Input, Button, Upload, message, Steps, Card, Space, Divider, Typography } from 'antd';
+import { Form, Input, Button, Upload, message, Steps, Card, Space, Divider, Typography, Radio } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import DaumPostcode from 'react-daum-postcode';
 import { Modal } from 'antd';
@@ -99,6 +99,24 @@ const ScmSignupForm: React.FC = () => {
                     <Form.Item name="password" label="비밀번호" rules={[{ required: true, message: '비밀번호를 입력해주세요' }]}>
                         <Input.Password placeholder="비밀번호" />
                     </Form.Item>
+                    <Form.Item
+                        name="confirmPassword"
+                        label="비밀번호 확인"
+                        dependencies={['password']}
+                        rules={[
+                            { required: true, message: '비밀번호를 한 번 더 입력해주세요' },
+                            ({ getFieldValue }) => ({
+                                validator(_, value) {
+                                    if (!value || getFieldValue('password') === value) {
+                                        return Promise.resolve();
+                                    }
+                                    return Promise.reject(new Error('비밀번호가 일치하지 않습니다.'));
+                                },
+                            }),
+                        ]}
+                    >
+                        <Input.Password placeholder="비밀번호 확인" />
+                    </Form.Item>
                     <Form.Item name="managerName" label="이름" rules={[{ required: true, message: '이름을 입력해주세요' }]}>
                         <Input placeholder="이름" />
                     </Form.Item>
@@ -112,8 +130,14 @@ const ScmSignupForm: React.FC = () => {
             title: '사업자 정보',
             content: (
                 <>
-                    <Form.Item name="brandName" label="브랜드명" rules={[{ required: true, message: '브랜드명을 입력해주세요' }]}>
-                        <Input placeholder="브랜드명" />
+                    <Form.Item name="scmType" label="사업자구분" rules={[{ required: true, message: '사업자구분을 선택해주세요' }]}>
+                        <Radio.Group>
+                            <Radio value="CORP">법인</Radio>
+                            <Radio value="INDIV">개인</Radio>
+                        </Radio.Group>
+                    </Form.Item>
+                    <Form.Item name="supplierName" label="공급사명" rules={[{ required: true, message: '공급사명을 입력해주세요' }]}>
+                        <Input placeholder="공급사명" />
                     </Form.Item>
                     <Form.Item name="scmCeo" label="대표자명" rules={[{ required: true, message: '대표자명을 입력해주세요' }]}>
                         <Input placeholder="대표자명" />
@@ -222,7 +246,21 @@ const ScmSignupForm: React.FC = () => {
         }
     ];
 
-    const next = () => setCurrentStep(currentStep + 1);
+    const stepFields = [
+        ['managerId', 'password', 'confirmPassword', 'managerName', 'managerEmail'],
+        ['supplierName', 'scmType', 'scmCeo', 'scmCorp', 'scmBsn', 'scmZipcode', 'scmAddr1'],
+        ['scmBankName', 'scmBankAccountNum', 'scmBankAccountName'],
+        ['shippingZipcode', 'shippingAddr1', 'returnZipcode', 'returnAddr1']
+    ];
+
+    const next = async () => {
+        try {
+            await form.validateFields(stepFields[currentStep]);
+            setCurrentStep(currentStep + 1);
+        } catch (error) {
+            console.error('Validation failed:', error);
+        }
+    };
     const prev = () => setCurrentStep(currentStep - 1);
 
     return (
@@ -243,27 +281,32 @@ const ScmSignupForm: React.FC = () => {
                         ))}
                     </div>
 
-                    <div style={{ marginTop: 24, textAlign: 'right' }}>
-                        {currentStep > 0 && (
-                            <Button style={{ margin: '0 8px' }} onClick={() => prev()}>
-                                이전
-                            </Button>
-                        )}
-                        {currentStep < steps.length - 1 && (
-                            <Button type="primary" onClick={() => next()}>
-                                다음
-                            </Button>
-                        )}
-                        {currentStep === steps.length - 1 && (
-                            <Button type="primary" htmlType="submit" loading={loading}>
-                                가입신청
-                            </Button>
-                        )}
+                    <div style={{ marginTop: 24, display: 'flex', justifyContent: 'space-between' }}>
+                        <Button onClick={() => navigate('/login')}>
+                            취소
+                        </Button>
+                        <div>
+                            {currentStep > 0 && (
+                                <Button style={{ margin: '0 8px' }} onClick={() => prev()}>
+                                    이전
+                                </Button>
+                            )}
+                            {currentStep < steps.length - 1 && (
+                                <Button type="primary" onClick={() => next()}>
+                                    다음
+                                </Button>
+                            )}
+                            {currentStep === steps.length - 1 && (
+                                <Button type="primary" htmlType="submit" loading={loading}>
+                                    가입신청
+                                </Button>
+                            )}
+                        </div>
                     </div>
                 </Form>
             </Card>
 
-            <Modal title="주소 검색" open={isPostcodeOpen} onCancel={() => setIsPostcodeOpen(false)} footer={null}>
+            <Modal title="주소 검색" open={isPostcodeOpen} onCancel={() => setIsPostcodeOpen(false)} footer={null} destroyOnHidden>
                 <DaumPostcode onComplete={handleComplete} />
             </Modal>
         </div>

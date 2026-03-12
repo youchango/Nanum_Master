@@ -453,7 +453,7 @@ const MemberListPage: React.FC = () => {
                         <Form.Item label="사업자 등록증">
                             <Image
                                 width={150}
-                                src={`${import.meta.env.VITE_API_BASE_URL}/resources/upload/${form.getFieldValue('businessLicenseImage')}`}
+                                src={form.getFieldValue('businessLicenseImage')}
                                 alt="Business License"
                             />
                         </Form.Item>

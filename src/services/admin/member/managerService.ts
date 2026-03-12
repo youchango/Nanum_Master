@@ -11,6 +11,8 @@ export interface Manager {
     siteCd?: string;
     applyYn: 'Y' | 'N';
     managerCode?: string; // 식별 코드
+    scmInfo?: any; // SCM 상세 정보 (추가)
+    description?: string;
 }
 
 export interface CreateManagerRequest {
@@ -22,6 +24,7 @@ export interface CreateManagerRequest {
     authGroupSeq?: number;
     siteCd?: string;
     description?: string;
+    scmInfo?: any; // SCM 상세 정보 (추가)
 }
 
 export const managerService = {
@@ -29,6 +32,11 @@ export const managerService = {
         const response = await apiClient.get('/admin/managers', { params });
         // ApiResponse<Map<String, Object>> 형태이므로 포장 풀기
         return response.data;
+    },
+
+    getManager: async (managerCode: string) => {
+        const response = await apiClient.get(`/admin/managers/${managerCode}`);
+        return response.data; // ApiResponse<ManagerInfo>
     },
 
     createManager: async (data: CreateManagerRequest) => {

@@ -152,7 +152,7 @@ const DashboardPage: React.FC = () => {
                         <Col span={12}>
                             <Card title="최근 클레임" variant="borderless" extra={<a href="/admin/claim/list">더보기</a>}>
                                 {data?.recentClaims && data.recentClaims.length > 0 ? (
-                                    <Space size="middle" style={{ display: 'flex' }} direction="vertical">
+                                    <Space size="middle" style={{ display: 'flex' }} orientation="vertical">
                                         {data.recentClaims.map((item, index) => (
                                             <div key={index} style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
                                                 <Avatar icon={<ExclamationCircleOutlined />} style={{ backgroundColor: '#ffccc7', color: '#cf1322' }} />
@@ -176,7 +176,7 @@ const DashboardPage: React.FC = () => {
                         <Col span={12}>
                             <Card title="최근 1:1 문의" variant="borderless" extra={<a href="/admin/inquiry/list">더보기</a>}>
                                 {data?.recentInquiries && data.recentInquiries.length > 0 ? (
-                                    <Space size="middle" style={{ display: 'flex' }} direction="vertical">
+                                    <Space size="middle" style={{ display: 'flex' }} orientation="vertical">
                                         {data.recentInquiries.map((item, index) => (
                                             <div key={index} style={{ display: 'flex', gap: '16px', alignItems: 'center', justifyContent: 'space-between' }}>
                                                 <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flex: 1, overflow: 'hidden' }}>

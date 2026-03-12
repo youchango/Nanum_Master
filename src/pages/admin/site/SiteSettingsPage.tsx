@@ -77,7 +77,7 @@ const SiteSettingsPage: React.FC = () => {
 
     return (
         <div style={{ padding: '24px' }}>
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
+            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Title level={2} style={{ margin: 0 }}>사이트 설정 관리</Title>
                     <Button type="primary" onClick={handleSave} size="large">저장</Button>

@@ -4,7 +4,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 // Backend DTO Structure Reflection
 interface ManagerScmInfo {
   managerCode: string;
-  brandName: string;
+  supplierName: string;
   scmCeo: string;
   scmCorp: string;
   // ... add other fields if necessary

@@ -210,7 +210,7 @@ const InquiryListPage: React.FC = () => {
                 width={700}
             >
                 {selectedInquiry && (
-                    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
                         <Descriptions bordered column={1} size="small">
                             <Descriptions.Item label="문의 유형">{selectedInquiry.typeCode?.codeName || '-'}</Descriptions.Item>
                             <Descriptions.Item label="제목">{selectedInquiry.title}</Descriptions.Item>

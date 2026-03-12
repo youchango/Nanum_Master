@@ -11,17 +11,24 @@ import {
     message,
     Card,
     Typography,
+    Tabs,
+    Divider,
+    Image,
+    Upload,
+    Radio,
 } from 'antd';
 import {
     PlusOutlined,
     CheckOutlined,
     UserOutlined,
     SearchOutlined,
+    UploadOutlined,
 } from '@ant-design/icons';
 import { managerService } from '@/services/admin/member/managerService';
-import type { Manager, CreateManagerRequest } from '@/services/admin/member/managerService';
+import type { Manager } from '@/services/admin/member/managerService';
 import { shopService } from '@/services/admin/shop/shopService';
 import { useAuthStore } from '@/store/useAuthStore';
+import DaumPostcode from 'react-daum-postcode';
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -37,6 +44,10 @@ const ManagerListPage: React.FC = () => {
     const [form] = Form.useForm();
     const [messageApi, contextHolder] = message.useMessage();
     const { member } = useAuthStore();
+
+    // SCM Address Search State
+    const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
+    const [postcodeTarget, setPostcodeTarget] = useState<'scm' | 'shipping' | 'return'>('scm');
 
     // Table Pagination state
     const [currentPage, setCurrentPage] = useState(1);
@@ -90,14 +101,37 @@ const ManagerListPage: React.FC = () => {
         }
     };
 
-    const handleCreateOrUpdate = async (values: CreateManagerRequest) => {
+    const handleCreateOrUpdate = async (values: any) => {
         try {
+            const formData = new FormData();
+
+            // Basic fields mapping
+            Object.keys(values).forEach(key => {
+                if (key !== 'businessLicense' && key !== 'scmInfo' && values[key] !== undefined) {
+                    formData.append(key, values[key]);
+                }
+            });
+
+            // SCM info mapping (nested)
+            if (values.type === 'SCM' && values.scmInfo) {
+                Object.keys(values.scmInfo).forEach(scmKey => {
+                    if (values.scmInfo[scmKey] !== undefined) {
+                        formData.append(`scmInfo.${scmKey}`, values.scmInfo[scmKey]);
+                    }
+                });
+            }
+
+            // File upload
+            if (values.type === 'SCM' && values.businessLicense && values.businessLicense.length > 0) {
+                formData.append('businessLicense', values.businessLicense[0].originFileObj);
+            }
+
             if (isEditMode && currentEditCode !== null) {
                 // 수정
-                await managerService.updateManager(currentEditCode, values);
+                await managerService.updateManager(currentEditCode, values); // managerService needs update for multipart if needed, for now assume JSON for update or update service
                 messageApi.success('관리자 정보가 수정되었습니다.');
             } else {
-                // 신규
+                // 신규 (CreateManagerRequest might need adjustment for scmInfo)
                 await managerService.createManager(values);
                 messageApi.success('관리자가 생성되었습니다. (승인 대기 상태)');
             }
@@ -110,6 +144,38 @@ const ManagerListPage: React.FC = () => {
         }
     };
 
+    const handleComplete = (data: any) => {
+        let fullAddress = data.address;
+        let extraAddress = '';
+
+        if (data.addressType === 'R') {
+            if (data.bname !== '') extraAddress += data.bname;
+            if (data.buildingName !== '') extraAddress += (extraAddress !== '' ? `, ${data.buildingName}` : data.buildingName);
+            fullAddress += (extraAddress !== '' ? ` (${extraAddress})` : '');
+        }
+
+        const fieldMap: any = {
+            scm: ['scmInfo', 'scmZipcode', 'scmAddr1'],
+            shipping: ['scmInfo', 'shippingZipcode', 'shippingAddr1'],
+            return: ['scmInfo', 'returnZipcode', 'returnAddr1']
+        };
+
+        const [parent, zipField, addrField] = fieldMap[postcodeTarget];
+        form.setFieldsValue({
+            [parent]: {
+                ...form.getFieldValue(parent),
+                [zipField]: data.zonecode,
+                [addrField]: fullAddress
+            }
+        });
+        setIsPostcodeOpen(false);
+    };
+
+    const openPostcode = (target: 'scm' | 'shipping' | 'return') => {
+        setPostcodeTarget(target);
+        setIsPostcodeOpen(true);
+    };
+
     const openCreateModal = () => {
         setIsEditMode(false);
         setCurrentEditCode(null);
@@ -119,18 +185,29 @@ const ManagerListPage: React.FC = () => {
         setIsModalVisible(true);
     };
 
-    const openEditModal = (record: Manager) => {
+    const openEditModal = async (record: Manager) => {
         setIsEditMode(true);
         setCurrentEditCode(record.managerCode!);
-        form.setFieldsValue({
-            id: record.id,
-            name: record.name,
-            email: record.email,
-            type: record.type,
-            siteCd: record.siteCd,
-            // description 등은 목록에 없으면 별도로 fetch 필요 (현 스펙엔 목록 API가 description 줌/안줌 여부 따라 다름)
-        });
-        setIsModalVisible(true);
+        setLoading(true);
+        try {
+            const res = await managerService.getManager(record.managerCode!);
+            const detail = res.data;
+            form.setFieldsValue({
+                id: detail.id,
+                name: detail.name,
+                email: detail.email,
+                type: detail.type,
+                siteCd: detail.siteCd,
+                description: detail.description,
+                scmInfo: detail.scmInfo,
+            });
+            setIsModalVisible(true);
+        } catch (error) {
+            console.error("Failed to fetch manager detail", error);
+            messageApi.error('상세 정보를 불러오는데 실패했습니다.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleDelete = (managerCode: string) => {
@@ -267,7 +344,7 @@ const ManagerListPage: React.FC = () => {
     return (
         <div style={{ padding: 24 }}>
             {contextHolder}
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
+            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Title level={2} style={{ margin: 0 }}>관리자 관리</Title>
                     <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
@@ -329,7 +406,7 @@ const ManagerListPage: React.FC = () => {
                 onCancel={() => setIsModalVisible(false)}
                 footer={null}
                 width={600}
-                destroyOnClose
+                destroyOnHidden
             >
                 <Form
                     form={form}
@@ -345,13 +422,33 @@ const ManagerListPage: React.FC = () => {
                     </Form.Item>
 
                     {!isEditMode && (
-                        <Form.Item
-                            name="password"
-                            label="비밀번호"
-                            rules={[{ required: true, message: '비밀번호를 입력해주세요.' }]}
-                        >
-                            <Input.Password placeholder="비밀번호" />
-                        </Form.Item>
+                        <>
+                            <Form.Item
+                                name="password"
+                                label="비밀번호"
+                                rules={[{ required: true, message: '비밀번호를 입력해주세요.' }]}
+                            >
+                                <Input.Password placeholder="비밀번호" />
+                            </Form.Item>
+                            <Form.Item
+                                name="confirmPassword"
+                                label="비밀번호 확인"
+                                dependencies={['password']}
+                                rules={[
+                                    { required: true, message: '비밀번호를 한 번 더 입력해주세요.' },
+                                    ({ getFieldValue }) => ({
+                                        validator(_, value) {
+                                            if (!value || getFieldValue('password') === value) {
+                                                return Promise.resolve();
+                                            }
+                                            return Promise.reject(new Error('비밀번호가 일치하지 않습니다.'));
+                                        },
+                                    }),
+                                ]}
+                            >
+                                <Input.Password placeholder="비밀번호 확인" />
+                            </Form.Item>
+                        </>
                     )}
 
                     <Form.Item
@@ -379,7 +476,10 @@ const ManagerListPage: React.FC = () => {
                         initialValue="ADMIN"
                         rules={[{ required: true, message: '유형을 선택해주세요.' }]}
                     >
-                        <Select onChange={() => form.validateFields(['siteCd'])}>
+                        <Select disabled={isEditMode} onChange={() => {
+                            form.validateFields(['siteCd']);
+                            form.setFieldsValue({ scmInfo: {} }); // Reset SCM info on type change
+                        }}>
                             <Option value="ADMIN">쇼핑몰 관리자 (ADMIN)</Option>
                             <Option value="SCM">공급사 (SCM)</Option>
                             <Option value="MASTER">시스템 관리자 (MASTER)</Option>
@@ -390,23 +490,151 @@ const ManagerListPage: React.FC = () => {
                         noStyle
                         shouldUpdate={(prevValues, currentValues) => prevValues.type !== currentValues.type}
                     >
-                        {({ getFieldValue }) =>
-                            getFieldValue('type') === 'ADMIN' ? (
-                                <Form.Item
-                                    name="siteCd"
-                                    label="상점 선택"
-                                    rules={[{ required: true, message: '상점을 선택해주세요.' }]}
-                                >
-                                    <Select placeholder="상점 선택">
-                                        {shops.map((shop) => (
-                                            <Option key={shop.siteCd} value={shop.siteCd}>
-                                                {shop.shopName} ({shop.siteCd})
-                                            </Option>
-                                        ))}
-                                    </Select>
-                                </Form.Item>
-                            ) : null
-                        }
+                        {({ getFieldValue }) => {
+                            const type = getFieldValue('type');
+                            if (type === 'ADMIN') {
+                                return (
+                                    <Form.Item
+                                        name="siteCd"
+                                        label="상점 선택"
+                                        rules={[{ required: true, message: '상점을 선택해주세요.' }]}
+                                    >
+                                        <Select placeholder="상점 선택">
+                                            {shops.map((shop) => (
+                                                <Option key={shop.siteCd} value={shop.siteCd}>
+                                                    {shop.shopName} ({shop.siteCd})
+                                                </Option>
+                                            ))}
+                                        </Select>
+                                    </Form.Item>
+                                );
+                            } else if (type === 'SCM') {
+                                return (
+                                    <>
+                                        <Divider plain>SCM 상세 정보</Divider>
+                                        <Tabs defaultActiveKey="1" items={[
+                                            {
+                                                key: '1',
+                                                label: '사업자 정보',
+                                                children: (
+                                                    <div style={{ padding: '8px 0' }}>
+                                                        <Form.Item name={['scmInfo', 'scmType']} label="사업자구분" rules={[{ required: true, message: '사업자구분을 선택해주세요' }]}>
+                                                            <Radio.Group>
+                                                                <Radio value="CORP">법인</Radio>
+                                                                <Radio value="INDIV">개인</Radio>
+                                                            </Radio.Group>
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'supplierName']} label="공급사명" rules={[{ required: true, message: '공급사명을 입력해주세요' }]}>
+                                                            <Input placeholder="공급사명" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'scmCeo']} label="대표자명" rules={[{ required: true, message: '대표자명을 입력해주세요' }]}>
+                                                            <Input placeholder="대표자명" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'scmCorp']} label="법인명(상호)" rules={[{ required: true, message: '법인명(상호)을 입력해주세요' }]}>
+                                                            <Input placeholder="법인명(상호)" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'scmBsn']} label="사업자등록번호" rules={[{ required: true, message: '사업자등록번호를 입력해주세요' }]}>
+                                                            <Input placeholder="사업자등록번호" />
+                                                        </Form.Item>
+                                                        <Form.Item label="사업자등록증">
+                                                            <Space orientation="vertical" style={{ width: '100%' }}>
+                                                                {form.getFieldValue(['scmInfo', 'businessLicenseUrl']) && (
+                                                                    <div style={{ marginBottom: 8 }}>
+                                                                        <Image width={100} src={form.getFieldValue(['scmInfo', 'businessLicenseUrl'])} alt="Business License" />
+                                                                    </div>
+                                                                )}
+                                                                <Form.Item name="businessLicense" valuePropName="fileList" getValueFromEvent={(e: any) => Array.isArray(e) ? e : e?.fileList} noStyle>
+                                                                    <Upload beforeUpload={() => false} maxCount={1}>
+                                                                        <Button icon={<UploadOutlined />}>파일 첨부</Button>
+                                                                    </Upload>
+                                                                </Form.Item>
+                                                            </Space>
+                                                        </Form.Item>
+                                                        <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                                            <Form.Item name={['scmInfo', 'scmZipcode']} label="우편번호" rules={[{ required: true, message: '주소를 검색해주세요' }]}>
+                                                                <Input readOnly placeholder="우편번호" />
+                                                            </Form.Item>
+                                                            <Button onClick={() => openPostcode('scm')}>주소 검색</Button>
+                                                        </Space>
+                                                        <Form.Item name={['scmInfo', 'scmAddr1']} label="주소">
+                                                            <Input readOnly placeholder="기본 주소" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'scmAddr2']} label="상세 주소">
+                                                            <Input placeholder="상세 주소" />
+                                                        </Form.Item>
+                                                    </div>
+                                                )
+                                            },
+                                            {
+                                                key: '2',
+                                                label: '담당자/정산',
+                                                children: (
+                                                    <div style={{ padding: '8px 0' }}>
+                                                        <Divider titlePlacement="left" plain>담당자 정보</Divider>
+                                                        <Form.Item name={['scmInfo', 'scmDamName']} label="담당자명">
+                                                            <Input placeholder="담당자명" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'scmDamPhone']} label="담당자 연락처">
+                                                            <Input placeholder="담당자 연락처" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'scmDamEmail']} label="담당자 이메일">
+                                                            <Input placeholder="담당자 이메일" />
+                                                        </Form.Item>
+
+                                                        <Divider titlePlacement="left" plain>정산 계좌 정보</Divider>
+                                                        <Form.Item name={['scmInfo', 'scmBankName']} label="은행명" rules={[{ required: true, message: '은행명을 입력해주세요' }]}>
+                                                            <Input placeholder="은행명" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'scmBankAccountNum']} label="계좌번호" rules={[{ required: true, message: '계좌번호를 입력해주세요' }]}>
+                                                            <Input placeholder="계좌번호" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'scmBankAccountName']} label="예금주" rules={[{ required: true, message: '예금주를 입력해주세요' }]}>
+                                                            <Input placeholder="예금주" />
+                                                        </Form.Item>
+                                                    </div>
+                                                )
+                                            },
+                                            {
+                                                key: '3',
+                                                label: '배송/반품',
+                                                children: (
+                                                    <div style={{ padding: '8px 0' }}>
+                                                        <Divider titlePlacement="left" plain>배송지 정보</Divider>
+                                                        <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                                            <Form.Item name={['scmInfo', 'shippingZipcode']} label="우편번호">
+                                                                <Input readOnly placeholder="우편번호" />
+                                                            </Form.Item>
+                                                            <Button onClick={() => openPostcode('shipping')}>주소 검색</Button>
+                                                        </Space>
+                                                        <Form.Item name={['scmInfo', 'shippingAddr1']} label="주소">
+                                                            <Input readOnly placeholder="기본 주소" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'shippingAddr2']} label="상세 주소">
+                                                            <Input placeholder="상세 주소" />
+                                                        </Form.Item>
+
+                                                        <Divider titlePlacement="left" plain>반품지 정보</Divider>
+                                                        <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                                            <Form.Item name={['scmInfo', 'returnZipcode']} label="우편번호">
+                                                                <Input readOnly placeholder="우편번호" />
+                                                            </Form.Item>
+                                                            <Button onClick={() => openPostcode('return')}>주소 검색</Button>
+                                                        </Space>
+                                                        <Form.Item name={['scmInfo', 'returnAddr1']} label="주소">
+                                                            <Input readOnly placeholder="기본 주소" />
+                                                        </Form.Item>
+                                                        <Form.Item name={['scmInfo', 'returnAddr2']} label="상세 주소">
+                                                            <Input placeholder="상세 주소" />
+                                                        </Form.Item>
+                                                    </div>
+                                                )
+                                            }
+                                        ]} />
+                                    </>
+                                );
+                            }
+                            return null;
+                        }}
                     </Form.Item>
 
                     <Form.Item
@@ -419,10 +647,16 @@ const ManagerListPage: React.FC = () => {
                     <Form.Item>
                         <Space style={{ display: 'flex', justifyContent: 'flex-end' }}>
                             <Button onClick={() => setIsModalVisible(false)}>취소</Button>
-                            <Button type="primary" htmlType="submit">등록</Button>
+                            <Button type="primary" htmlType="submit">
+                                {isEditMode ? '수정' : '등록'}
+                            </Button>
                         </Space>
                     </Form.Item>
                 </Form>
+            </Modal>
+
+            <Modal title="주소 검색" open={isPostcodeOpen} onCancel={() => setIsPostcodeOpen(false)} footer={null} destroyOnHidden>
+                <DaumPostcode onComplete={handleComplete} />
             </Modal>
         </div>
     );

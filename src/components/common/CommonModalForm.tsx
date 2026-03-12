@@ -55,7 +55,7 @@ const CommonModalForm: React.FC<CommonModalFormProps> = ({
             onCancel={onCancel}
             onOk={handleOk}
             confirmLoading={confirmLoading}
-            destroyOnClose
+            destroyOnHidden
             width={width}
             forceRender // 폼 필드 초기화 이슈 방지
         >

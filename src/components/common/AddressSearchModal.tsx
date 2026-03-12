@@ -38,7 +38,7 @@ const AddressSearchModal: React.FC<AddressSearchModalProps> = ({ open, onCancel,
             footer={null}
             title="주소 검색"
             width={500}
-            destroyOnClose
+            destroyOnHidden
         >
             <DaumPostcodeEmbed onComplete={handleComplete} style={{ height: '450px' }} />
         </Modal>
