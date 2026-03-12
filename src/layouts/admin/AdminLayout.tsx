@@ -126,6 +126,17 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/site/settings', label: '사이트 정책 설정', onClick: () => navigate('/admin/site/settings') },
       ],
     },
+    // Authority Settings
+    {
+      key: 'authority',
+      label: '권한 설정',
+      icon: <SettingOutlined />,
+      requiredRoles: ['ROLE_MASTER'],
+      children: [
+        { key: '/admin/manager/auth-groups', label: '권한 관리', onClick: () => navigate('/admin/manager/auth-groups') },
+        { key: '/admin/manager/menus', label: '메뉴 관리', onClick: () => navigate('/admin/manager/menus') },
+      ],
+    },
   ];
 
   // Filter items based on user role and remove custom 'requiredRoles' prop recursively to prevent React DOM warnings

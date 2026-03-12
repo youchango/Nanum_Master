@@ -23,6 +23,8 @@ import SiteSettingsPage from '@/pages/admin/site/SiteSettingsPage';
 import AccessDeniedPage from '@/pages/error/AccessDeniedPage';
 import CategoryManagement from '@/pages/admin/product/category/CategoryManagement';
 import ProfilePage from '@/pages/admin/profile/ProfilePage';
+import AuthGroupListPage from '@/pages/admin/manager/AuthGroupListPage';
+import MenuManagePage from '@/pages/admin/manager/MenuManagePage';
 import AdminLayout from '@/layouts/admin/AdminLayout';
 import { useAuthStore } from '@/store/useAuthStore';
 
@@ -107,6 +109,10 @@ function App() {
                   <Route path="system/terms" element={<TermsManagePage />} />
                   <Route path="site/settings" element={<SiteSettingsPage />} />
                   <Route path="profile" element={<ProfilePage />} />
+
+                  {/* Manager Authority & Menu Management (ROLE_MASTER ONLY in Layout) */}
+                  <Route path="manager/auth-groups" element={<AuthGroupListPage />} />
+                  <Route path="manager/menus" element={<MenuManagePage />} />
 
                   {/* Default redirect for Admin */}
                   <Route index element={<Navigate to="dashboard" replace />} />
