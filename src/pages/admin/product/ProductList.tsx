@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Tag, Image, App, Button, Select, Input, TreeSelect } from 'antd';
+import { Card, Tag, Image, App, Button, Select, Input, TreeSelect, Typography, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -21,6 +21,7 @@ const ProductList: React.FC = () => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { member } = useAuthStore();
+    const { Title } = Typography;
     const [searchParams, setSearchParams] = useState<ProductSearchDTO>({
         page: 1,
         size: 10,
@@ -208,60 +209,58 @@ const ProductList: React.FC = () => {
     };
 
     return (
-        <div style={{ padding: '24px' }}>
-            <PageHeader
-                title="상품 목록"
-                extra={
-                    <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/admin/products/new')}>
-                        상품 등록
-                    </Button>
-                }
-            />
-
-            <SearchFilterBar
-                onSearch={() => handleSearch(searchParams)}
-                onReset={() => setSearchParams({ page: 1, size: 10 })}
-                pageSize={searchParams.size}
-                onPageSizeChange={(size) => setSearchParams({ ...searchParams, size, page: 1 })}
-            >
-                <TreeSelect
-                    treeData={categories ? renderCategoryTree(categories) : []}
-                    placeholder="카테고리 전체"
-                    treeDefaultExpandAll
-                    treeCheckable={true}
-                    style={{ width: 250 }}
-                    onChange={(value) => setSearchParams({ ...searchParams, categoryIds: value })}
-                    allowClear
-                    maxTagCount="responsive"
-                />
-                <Select
-                    defaultValue="NAME"
-                    style={{ width: 120 }}
-                    onChange={(value) => setSearchParams({ ...searchParams, searchType: value })}
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>상품 목록</Title>}
+            extra={
+                <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/admin/products/new')}>
+                    상품 등록
+                </Button>
+            }
+        >
+            <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                <SearchFilterBar
+                    onSearch={() => handleSearch(searchParams)}
+                    onReset={() => setSearchParams({ page: 1, size: 10 })}
+                    pageSize={searchParams.size}
+                    onPageSizeChange={(size) => setSearchParams({ ...searchParams, size, page: 1 })}
                 >
-                    <Select.Option value="NAME">상품명</Select.Option>
-                    <Select.Option value="CODE">상품코드</Select.Option>
-                </Select>
-                <Input
-                    placeholder="검색어를 입력하세요"
-                    style={{ width: 200 }}
-                    value={searchParams.searchKeyword}
-                    onChange={(e) => setSearchParams({ ...searchParams, searchKeyword: e.target.value })}
-                    onPressEnter={() => handleSearch(searchParams)}
-                />
-                <Select
-                    placeholder="상태"
-                    style={{ width: 120 }}
-                    allowClear
-                    onChange={(value) => setSearchParams({ ...searchParams, status: value })}
-                >
-                    <Select.Option value="SALE">판매중</Select.Option>
-                    <Select.Option value="STOP">판매중지</Select.Option>
-                    <Select.Option value="SOLD_OUT">품절</Select.Option>
-                </Select>
-            </SearchFilterBar>
+                    <TreeSelect
+                        treeData={categories ? renderCategoryTree(categories) : []}
+                        placeholder="카테고리 전체"
+                        treeDefaultExpandAll
+                        treeCheckable={true}
+                        style={{ width: 250 }}
+                        onChange={(value) => setSearchParams({ ...searchParams, categoryIds: value })}
+                        allowClear
+                        maxTagCount="responsive"
+                    />
+                    <Select
+                        defaultValue="NAME"
+                        style={{ width: 120 }}
+                        onChange={(value) => setSearchParams({ ...searchParams, searchType: value })}
+                    >
+                        <Select.Option value="NAME">상품명</Select.Option>
+                        <Select.Option value="CODE">상품코드</Select.Option>
+                    </Select>
+                    <Input
+                        placeholder="검색어를 입력하세요"
+                        style={{ width: 200 }}
+                        value={searchParams.searchKeyword}
+                        onChange={(e) => setSearchParams({ ...searchParams, searchKeyword: e.target.value })}
+                        onPressEnter={() => handleSearch(searchParams)}
+                    />
+                    <Select
+                        placeholder="상태"
+                        style={{ width: 120 }}
+                        allowClear
+                        onChange={(value) => setSearchParams({ ...searchParams, status: value })}
+                    >
+                        <Select.Option value="SALE">판매중</Select.Option>
+                        <Select.Option value="STOP">판매중지</Select.Option>
+                        <Select.Option value="SOLD_OUT">품절</Select.Option>
+                    </Select>
+                </SearchFilterBar>
 
-            <Card>
                 <CommonTable<Product>
                     columns={columns}
                     dataSource={data?.productList || []}
@@ -272,8 +271,8 @@ const ProductList: React.FC = () => {
                     onPageChange={(page: number) => setSearchParams({ ...searchParams, page })}
                     rowKey="id"
                 />
-            </Card>
-        </div>
+            </Space>
+        </Card>
     );
 };
 

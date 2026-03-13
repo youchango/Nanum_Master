@@ -9,6 +9,7 @@ export interface MemberSearchDTO {
     searchKeyword?: string; // legacy support
     searchType?: string; // name, loginId, phone
     searchRole?: string; // ROLE_USER, ROLE_BIZ, etc.
+    memberType?: string; // U, B, V
     searchStatus?: string; // ACTIVE, WITHDRAW
     searchStartDate?: string;
     searchEndDate?: string;
@@ -22,6 +23,7 @@ export interface MemberDTO {
     memberId: string;     // 로그인 아이디
     memberName: string;
     role: string;         // ROLE_USER, ROLE_BIZ, ROLE_VETERAN
+    memberType?: string;  // U: 일반, B: 기업, V: 보훈
     mobilePhone?: string;
     email?: string;
     zipcode?: string;
@@ -47,20 +49,29 @@ export const memberService = {
             searchKeyword: params.keyword || params.searchKeyword // ensure keyword logic
         };
 
-        // 매핑: 프론트(searchRole, searchStatus) -> 백엔드(memberType, useYn, applyYn 호환 등)
-        if (params.searchRole) {
-            if (params.searchRole === 'ROLE_BIZ') searchParams.memberType = 'B';
-            else if (params.searchRole === 'ROLE_VETERAN') searchParams.memberType = 'V';
-            else if (params.searchRole === 'ROLE_USER') searchParams.memberType = 'U';
-            // ROLE_MANAGER, ROLE_ADMIN 은 memberType이 딱히 없거나 로직상 처리 필요 (여기선 위 3가지만 B/V/U 매핑)
+        // 매핑: 프론트(searchStatus) -> 백엔드(useYn)
+        if (params.searchStatus) {
+            // ACTIVE면 정상(useYn='Y'), WITHDRAW면 탈퇴(useYn='N') 
+            // 백엔드 MemberRepositoryImpl 의 useYn 로직에 맞춤
+            if (params.searchStatus === 'ACTIVE') searchParams.useYn = 'Y';
+            else if (params.searchStatus === 'WITHDRAW') searchParams.useYn = 'N';
         }
 
-        if (params.searchStatus) {
-            // searchStatus가 ACTIVE면 정상(useYn='Y' 혹은 withdrawYn='N'), WITHDRAW면 탈퇴(useYn='N' 혹은 withdrawYn='Y') 
-            // 백엔드가 useYn를 쓸 수도 있고 withdrawYn을 쓸수도 있으므로 둘 다 던지거나 백엔드 측 코딩에 맞춤
-            // 여기선 백엔드 쿼리가 useYn을 기준으로 하도록 맞춘 상태이므로 useYn으로 파라미터 변경
-            if (params.searchStatus === 'ACTIVE') searchParams.withdrawYn = 'N';
-            else if (params.searchStatus === 'WITHDRAW') searchParams.withdrawYn = 'Y';
+        // 매핑: memberType 파라미터 일원화
+        if (params.memberType && params.memberType !== 'ALL') {
+            searchParams.memberType = params.memberType;
+            searchParams.mbType = params.memberType; // mbType으로 받는 경우 대비
+        } else if (params.searchRole && params.searchRole !== 'ALL') {
+            const roleToType: Record<string, string> = {
+                'ROLE_BIZ': 'B',
+                'ROLE_VETERAN': 'V',
+                'ROLE_USER': 'U'
+            };
+            const mappedType = roleToType[params.searchRole];
+            if (mappedType) {
+                searchParams.memberType = mappedType;
+                searchParams.mbType = mappedType;
+            }
         }
 
         return apiClient.get('/admin/members', { params: searchParams });

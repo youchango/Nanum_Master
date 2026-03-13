@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Space, Modal, Form, Input, Select, message, Tag } from 'antd';
+import { Table, Button, Space, Modal, Form, Input, Select, message, Tag, Card, Typography } from 'antd';
+const { Title } = Typography;
 import { PlusOutlined, EditOutlined, SettingOutlined, DeleteOutlined } from '@ant-design/icons';
 import type { 
   AuthGroup
@@ -112,14 +113,14 @@ const AuthGroupListPage: React.FC = () => {
   ];
 
   return (
-    <div>
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>권한 관리</h2>
+    <Card
+      title={<Title level={2} style={{ margin: 0 }}>권한 관리</Title>}
+      extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
           권한 등록
         </Button>
-      </div>
-
+      }
+    >
       <Table 
         columns={columns} 
         dataSource={data} 
@@ -164,7 +165,7 @@ const AuthGroupListPage: React.FC = () => {
           onClose={() => setIsPermissionModalOpen(false)}
         />
       )}
-    </div>
+    </Card>
   );
 };
 

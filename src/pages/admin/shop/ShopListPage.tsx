@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Space, Tag } from 'antd';
+import { Button, Space, Tag, Card, Typography } from 'antd';
 import CommonTable from '@/components/common/CommonTable';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -11,6 +11,7 @@ import type { ShopDTO } from '@/services/admin/shop/shopService';
 const ShopListPage: React.FC = () => {
     const navigate = useNavigate();
     const [currentPage, setCurrentPage] = useState(1);
+    const { Title } = Typography;
     const pageSize = 10; // Default page size
 
     const { data: shopList, isLoading, isError } = useQuery({
@@ -75,13 +76,14 @@ const ShopListPage: React.FC = () => {
     }
 
     return (
-        <div style={{ padding: 24, background: '#fff' }}>
-            <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between' }}>
-                <h2>상점 관리</h2>
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>상점 관리</Title>}
+            extra={
                 <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/admin/shops/new')}>
                     상점 등록
                 </Button>
-            </div>
+            }
+        >
             <CommonTable
                 columns={columns}
                 dataSource={shopList || []}
@@ -92,7 +94,7 @@ const ShopListPage: React.FC = () => {
                 totalCount={shopList?.length || 0}
                 onPageChange={(page) => setCurrentPage(page)}
             />
-        </div>
+        </Card>
     );
 };
 

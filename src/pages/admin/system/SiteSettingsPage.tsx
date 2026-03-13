@@ -3,8 +3,7 @@ import { Button, Card, Tabs, Typography, message, Space, Spin } from 'antd';
 import { useAuthStore } from '@/store/useAuthStore';
 import SitePolicyEditor from '@/components/site/SitePolicyEditor';
 import SiteTab from '@/components/common/SiteTab';
-import { siteService } from '@/services/admin/site/siteService';
-import type { SitePolicyDTO } from '@/services/admin/site/siteService';
+import { siteService, type SitePolicyDTO } from '@/services/admin/system/siteService';
 
 const { Title } = Typography;
 
@@ -76,31 +75,30 @@ const SiteSettingsPage: React.FC = () => {
     ];
 
     return (
-        <div style={{ padding: '24px' }}>
-            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Title level={2} style={{ margin: 0 }}>사이트 설정 관리</Title>
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>사이트 정책 설정</Title>}
+            actions={[
+                <div key="actions" style={{ padding: '12px 24px', textAlign: 'right' }}>
                     <Button type="primary" onClick={handleSave} size="large">저장</Button>
                 </div>
-
-                {/* SiteTab 연동 (MASTER/SCM 역할일 때 탭이 표시되며 ADMIN은 내부에서 렌더링 X) */}
+            ]}
+        >
+            <Space direction="vertical" size="large" style={{ width: '100%' }}>
                 <SiteTab
                     value={selectedSiteCd}
                     onChange={setSelectedSiteCd}
                     hideAllOption={true}
                 />
 
-                <Card>
-                    {loading ? (
-                        <div style={{ textAlign: 'center', padding: '50px' }}>
-                            <Spin size="large" />
-                        </div>
-                    ) : (
-                        <Tabs type="card" items={tabItems} />
-                    )}
-                </Card>
+                {loading ? (
+                    <div style={{ textAlign: 'center', padding: '50px' }}>
+                        <Spin size="large" />
+                    </div>
+                ) : (
+                    <Tabs type="card" items={tabItems} />
+                )}
             </Space>
-        </div>
+        </Card>
     );
 };
 

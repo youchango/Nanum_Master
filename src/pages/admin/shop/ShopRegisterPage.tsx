@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Form, Input, Button, Select, Card, message, Row, Col } from 'antd';
+import { Form, Input, Button, Select, Card, message, Row, Col, Typography } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { shopService } from '@/services/admin/shop/shopService';
@@ -14,6 +14,7 @@ const ShopRegisterPage: React.FC = () => {
     const navigate = useNavigate();
     const [form] = Form.useForm();
     const queryClient = useQueryClient();
+    const { Title } = Typography;
 
     const { data: shopData } = useQuery({
         queryKey: ['shop', id],
@@ -75,7 +76,10 @@ const ShopRegisterPage: React.FC = () => {
     };
 
     return (
-        <Card title={isEditMode ? '상점 수정' : '상점 등록'} variant="borderless">
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>{isEditMode ? '상점 수정' : '상점 등록'}</Title>}
+            variant="borderless"
+        >
             <Form
                 form={form}
                 layout="vertical"

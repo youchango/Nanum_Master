@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Space, Modal, Form, Input, Select, message, Tag, InputNumber } from 'antd';
+import { Table, Button, Space, Modal, Form, Input, Select, message, Tag, InputNumber, Card, Typography } from 'antd';
+const { Title } = Typography;
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import type { MenuInfo } from '@/services/admin/manager/menuService';
 import { getMenus, createMenu, updateMenu, deleteMenu } from '@/services/admin/manager/menuService';
@@ -110,14 +111,14 @@ const MenuManagePage: React.FC = () => {
   ];
 
   return (
-    <div>
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>메뉴 관리</h2>
+    <Card
+      title={<Title level={2} style={{ margin: 0 }}>메뉴 관리</Title>}
+      extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={handleCreateRoot}>
           1차 메뉴 추가
         </Button>
-      </div>
-
+      }
+    >
       <Table 
         columns={columns} 
         dataSource={data} 
@@ -176,7 +177,7 @@ const MenuManagePage: React.FC = () => {
           </Form.Item>
         </Form>
       </Modal>
-    </div>
+    </Card>
   );
 };
 

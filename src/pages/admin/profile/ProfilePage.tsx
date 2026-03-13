@@ -80,9 +80,9 @@ const ProfilePage: React.FC = () => {
     };
 
     return (
-        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-            <Title level={2}>내 정보 관리</Title>
-            <Divider />
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>내 정보 관리</Title>}
+        >
             
             <Form
                 form={form}
@@ -259,7 +259,7 @@ const ProfilePage: React.FC = () => {
             <Modal title="주소 검색" open={isPostcodeOpen} onCancel={() => setIsPostcodeOpen(false)} footer={null} destroyOnHidden>
                 <DaumPostcode onComplete={handleComplete} />
             </Modal>
-        </div>
+        </Card>
     );
 };
 

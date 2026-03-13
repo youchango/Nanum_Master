@@ -63,4 +63,9 @@ export const managerService = {
     updateMyProfile: async (data: CreateManagerRequest) => {
         await apiClient.put('/admin/me', data);
     },
+
+    getAuthGroups: async () => {
+        const response = await apiClient.get('/admin/manager/auth-group');
+        return response.data; // List<ManagerAuthGroupDTO.Info>
+    }
 };

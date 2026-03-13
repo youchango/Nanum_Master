@@ -8,7 +8,6 @@ import {
     Form,
     Input,
     Select,
-    message,
     Card,
     Typography,
     Tabs,
@@ -16,9 +15,10 @@ import {
     Image,
     Upload,
     Radio,
+    App,
 } from 'antd';
 import {
-    PlusOutlined,
+    UserAddOutlined,
     CheckOutlined,
     UserOutlined,
     SearchOutlined,
@@ -41,8 +41,9 @@ const ManagerListPage: React.FC = () => {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [isEditMode, setIsEditMode] = useState(false);
     const [currentEditCode, setCurrentEditCode] = useState<string | null>(null);
+    const [authGroups, setAuthGroups] = useState<any[]>([]); // 권한 그룹 목록
     const [form] = Form.useForm();
-    const [messageApi, contextHolder] = message.useMessage();
+    const { message: messageApi } = App.useApp();
     const { member } = useAuthStore();
 
     // SCM Address Search State
@@ -60,6 +61,7 @@ const ManagerListPage: React.FC = () => {
     useEffect(() => {
         fetchManagers(currentPage);
         fetchShops();
+        fetchAuthGroups();
     }, [applyYnFilter, useYnFilter, mbTypeFilter, currentPage]);
 
     const fetchManagers = async (pageValue = currentPage) => {
@@ -97,7 +99,15 @@ const ManagerListPage: React.FC = () => {
             }
         } catch (error) {
             console.error('Failed to fetch shops', error);
-            // Optional: message.error if needed, but maybe not critical for initial load if filtering isn't used immediately
+        }
+    };
+
+    const fetchAuthGroups = async () => {
+        try {
+            const res = await managerService.getAuthGroups();
+            setAuthGroups(res || []);
+        } catch (error) {
+            console.error('Failed to fetch auth groups', error);
         }
     };
 
@@ -197,6 +207,7 @@ const ManagerListPage: React.FC = () => {
                 name: detail.name,
                 email: detail.email,
                 type: detail.type,
+                authGroupSeq: detail.authGroupSeq,
                 siteCd: detail.siteCd,
                 description: detail.description,
                 scmInfo: detail.scmInfo,
@@ -342,65 +353,64 @@ const ManagerListPage: React.FC = () => {
     ];
 
     return (
-        <div style={{ padding: 24 }}>
-            {contextHolder}
-            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Title level={2} style={{ margin: 0 }}>관리자 관리</Title>
-                    <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
+        <Card
+                title={<Title level={2} style={{ margin: 0 }}>관리자 관리</Title>}
+                extra={
+                    <Button type="primary" icon={<UserAddOutlined />} onClick={openCreateModal}>
                         관리자 등록
                     </Button>
-                </div>
+                }
+            >
+                <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                    <div>
+                        <Space style={{ marginBottom: 16 }}>
+                            <Select
+                                defaultValue=""
+                                style={{ width: 140 }}
+                                onChange={(value) => setMbTypeFilter(value)}
+                            >
+                                <Option value="">구분 전체</Option>
+                                <Option value="MASTER">시스템 관리자</Option>
+                                <Option value="ADMIN">쇼핑몰 관리자</Option>
+                                <Option value="SCM">SCM 관리자</Option>
+                            </Select>
+                            <Select
+                                defaultValue=""
+                                style={{ width: 120 }}
+                                onChange={(value) => setApplyYnFilter(value)}
+                            >
+                                <Option value="">승인 전체</Option>
+                                <Option value="Y">승인 완료</Option>
+                                <Option value="N">승인 대기</Option>
+                            </Select>
+                            <Select
+                                defaultValue=""
+                                style={{ width: 120 }}
+                                onChange={(value) => setUseYnFilter(value)}
+                            >
+                                <Option value="">사용 전체</Option>
+                                <Option value="Y">정상</Option>
+                                <Option value="N">삭제됨</Option>
+                            </Select>
+                            <Button icon={<SearchOutlined />} onClick={() => { setCurrentPage(1); fetchManagers(1); }}>조회</Button>
+                        </Space>
 
-                <Card>
-                    <Space style={{ marginBottom: 16 }}>
-                        <Select
-                            defaultValue=""
-                            style={{ width: 140 }}
-                            onChange={(value) => setMbTypeFilter(value)}
-                        >
-                            <Option value="">구분 전체</Option>
-                            <Option value="MASTER">시스템 관리자</Option>
-                            <Option value="ADMIN">쇼핑몰 관리자</Option>
-                            <Option value="SCM">SCM 관리자</Option>
-                        </Select>
-                        <Select
-                            defaultValue=""
-                            style={{ width: 120 }}
-                            onChange={(value) => setApplyYnFilter(value)}
-                        >
-                            <Option value="">승인 전체</Option>
-                            <Option value="Y">승인 완료</Option>
-                            <Option value="N">승인 대기</Option>
-                        </Select>
-                        <Select
-                            defaultValue=""
-                            style={{ width: 120 }}
-                            onChange={(value) => setUseYnFilter(value)}
-                        >
-                            <Option value="">사용 전체</Option>
-                            <Option value="Y">정상</Option>
-                            <Option value="N">삭제됨</Option>
-                        </Select>
-                        <Button icon={<SearchOutlined />} onClick={() => { setCurrentPage(1); fetchManagers(1); }}>조회</Button>
-                    </Space>
+                        <Table
+                            columns={columns}
+                            dataSource={managers}
+                            rowKey="seq"
+                            loading={loading}
+                            pagination={{
+                                current: currentPage,
+                                pageSize: 10,
+                                total: totalCount,
+                                onChange: (page) => setCurrentPage(page)
+                            }}
+                        />
+                    </div>
+                </Space>
 
-                    <Table
-                        columns={columns}
-                        dataSource={managers}
-                        rowKey="seq"
-                        loading={loading}
-                        pagination={{
-                            current: currentPage,
-                            pageSize: 10,
-                            total: totalCount,
-                            onChange: (page) => setCurrentPage(page)
-                        }}
-                    />
-                </Card>
-            </Space>
-
-            <Modal
+                <Modal
                 title={isEditMode ? "관리자 정보 수정" : "관리자 등록"}
                 open={isModalVisible}
                 onCancel={() => setIsModalVisible(false)}
@@ -413,6 +423,36 @@ const ManagerListPage: React.FC = () => {
                     layout="vertical"
                     onFinish={handleCreateOrUpdate}
                 >
+                    <Form.Item
+                        name="type"
+                        label="관리자 유형"
+                        initialValue="ADMIN"
+                        rules={[{ required: true, message: '유형을 선택해주세요.' }]}
+                    >
+                        <Select disabled={isEditMode} onChange={() => {
+                            form.validateFields(['siteCd']);
+                            form.setFieldsValue({ scmInfo: {} }); // Reset SCM info on type change
+                        }}>
+                            <Option value="ADMIN">쇼핑몰 관리자 (ADMIN)</Option>
+                            <Option value="SCM">공급사 (SCM)</Option>
+                            <Option value="MASTER">시스템 관리자 (MASTER)</Option>
+                        </Select>
+                    </Form.Item>
+
+                    <Form.Item
+                        name="authGroupSeq"
+                        label="권한 그룹"
+                        rules={[{ required: true, message: '권한 그룹을 선택해주세요.' }]}
+                    >
+                        <Select placeholder="권한 그룹 선택">
+                            {authGroups.map((group) => (
+                                <Option key={group.authGroupSeq} value={group.authGroupSeq}>
+                                    {group.authGroupName}
+                                </Option>
+                            ))}
+                        </Select>
+                    </Form.Item>
+
                     <Form.Item
                         name="id"
                         label="아이디"
@@ -468,22 +508,6 @@ const ManagerListPage: React.FC = () => {
                         ]}
                     >
                         <Input placeholder="이메일" />
-                    </Form.Item>
-
-                    <Form.Item
-                        name="type"
-                        label="관리자 유형"
-                        initialValue="ADMIN"
-                        rules={[{ required: true, message: '유형을 선택해주세요.' }]}
-                    >
-                        <Select disabled={isEditMode} onChange={() => {
-                            form.validateFields(['siteCd']);
-                            form.setFieldsValue({ scmInfo: {} }); // Reset SCM info on type change
-                        }}>
-                            <Option value="ADMIN">쇼핑몰 관리자 (ADMIN)</Option>
-                            <Option value="SCM">공급사 (SCM)</Option>
-                            <Option value="MASTER">시스템 관리자 (MASTER)</Option>
-                        </Select>
                     </Form.Item>
 
                     <Form.Item
@@ -658,7 +682,7 @@ const ManagerListPage: React.FC = () => {
             <Modal title="주소 검색" open={isPostcodeOpen} onCancel={() => setIsPostcodeOpen(false)} footer={null} destroyOnHidden>
                 <DaumPostcode onComplete={handleComplete} />
             </Modal>
-        </div>
+        </Card>
     );
 };
 

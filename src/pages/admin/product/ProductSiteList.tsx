@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Card, Tag, Image, App, Button, Select, Input, TreeSelect, Modal, Tabs, Switch, InputNumber, Space, Spin, Checkbox } from 'antd';
+import { Card, Tag, Image, App, Button, Select, Input, TreeSelect, Modal, Tabs, Switch, InputNumber, Space, Spin, Checkbox, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import PageHeader from '@/components/common/PageHeader';
+
 import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 import { getProducts, updateProductSitePrice, createBulkProductSites, deleteProduct } from '@/services/admin/product/productService';
@@ -22,6 +22,7 @@ interface Shop {
 const ProductSiteList: React.FC = () => {
     const { message } = App.useApp();
     const queryClient = useQueryClient();
+    const { Title } = Typography;
 
     const [searchParams, setSearchParams] = useState<ProductSearchDTO>({
         page: 1,
@@ -226,52 +227,52 @@ const ProductSiteList: React.FC = () => {
     };
 
     return (
-        <div style={{ padding: '24px' }}>
-            <PageHeader title="상품 가격 관리" />
-
-            <SearchFilterBar
-                onSearch={() => handleSearch(searchParams)}
-                onReset={() => setSearchParams({ page: 1, size: 10, siteCd: '' })}
-                pageSize={searchParams.size}
-                onPageSizeChange={(size) => setSearchParams({ ...searchParams, size, page: 1 })}
-            >
-                <TreeSelect
-                    treeData={categories ? renderCategoryTree(categories) : []}
-                    placeholder="카테고리 전체"
-                    treeDefaultExpandAll
-                    treeCheckable={true}
-                    style={{ width: 250 }}
-                    onChange={(value) => setSearchParams({ ...searchParams, categoryIds: value })}
-                    allowClear
-                    maxTagCount="responsive"
-                />
-                <Select
-                    defaultValue="NAME"
-                    style={{ width: 120 }}
-                    onChange={(value) => setSearchParams({ ...searchParams, searchType: value })}
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>상품 가격 관리</Title>}
+        >
+            <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                <SearchFilterBar
+                    onSearch={() => handleSearch(searchParams)}
+                    onReset={() => setSearchParams({ page: 1, size: 10, siteCd: '' })}
+                    pageSize={searchParams.size}
+                    onPageSizeChange={(size) => setSearchParams({ ...searchParams, size, page: 1 })}
                 >
-                    <Select.Option value="NAME">상품명</Select.Option>
-                    <Select.Option value="CODE">상품코드</Select.Option>
-                </Select>
-                <Input
-                    placeholder="검색어를 입력하세요"
-                    style={{ width: 200 }}
-                    value={searchParams.searchKeyword}
-                    onChange={(e) => setSearchParams({ ...searchParams, searchKeyword: e.target.value })}
-                    onPressEnter={() => handleSearch(searchParams)}
-                />
-                <Select
-                    placeholder="승인 여부"
-                    style={{ width: 120 }}
-                    allowClear
-                    onChange={(value) => setSearchParams({ ...searchParams, applyYn: value })}
-                >
-                    <Select.Option value="Y">승인</Select.Option>
-                    <Select.Option value="N">미승인</Select.Option>
-                </Select>
-            </SearchFilterBar>
+                    <TreeSelect
+                        treeData={categories ? renderCategoryTree(categories) : []}
+                        placeholder="카테고리 전체"
+                        treeDefaultExpandAll
+                        treeCheckable={true}
+                        style={{ width: 250 }}
+                        onChange={(value) => setSearchParams({ ...searchParams, categoryIds: value })}
+                        allowClear
+                        maxTagCount="responsive"
+                    />
+                    <Select
+                        defaultValue="NAME"
+                        style={{ width: 120 }}
+                        onChange={(value) => setSearchParams({ ...searchParams, searchType: value })}
+                    >
+                        <Select.Option value="NAME">상품명</Select.Option>
+                        <Select.Option value="CODE">상품코드</Select.Option>
+                    </Select>
+                    <Input
+                        placeholder="검색어를 입력하세요"
+                        style={{ width: 200 }}
+                        value={searchParams.searchKeyword}
+                        onChange={(e) => setSearchParams({ ...searchParams, searchKeyword: e.target.value })}
+                        onPressEnter={() => handleSearch(searchParams)}
+                    />
+                    <Select
+                        placeholder="승인 여부"
+                        style={{ width: 120 }}
+                        allowClear
+                        onChange={(value) => setSearchParams({ ...searchParams, applyYn: value })}
+                    >
+                        <Select.Option value="Y">승인</Select.Option>
+                        <Select.Option value="N">미승인</Select.Option>
+                    </Select>
+                </SearchFilterBar>
 
-            <Card>
                 <CommonTable<Product>
                     columns={columns}
                     dataSource={data?.productList || []}
@@ -282,7 +283,7 @@ const ProductSiteList: React.FC = () => {
                     onPageChange={(page: number) => setSearchParams({ ...searchParams, page })}
                     rowKey="id"
                 />
-            </Card>
+            </Space>
 
             {/* 가격 설정(Bulk) Modal */}
             <Modal
@@ -399,7 +400,6 @@ const ProductSiteList: React.FC = () => {
                             }, {} as Record<string, typeof selectedProductPrices>)
                         ).map(([siteCd, prices]) => {
                             const isEditing = editMode[siteCd] || false;
-                            const priceData = prices[0];
                             const shop = shops.find(s => s.siteCd === siteCd);
                             const tabLabel = shop ? shop.shopName : siteCd;
 
@@ -553,7 +553,7 @@ const ProductSiteList: React.FC = () => {
                     </div>
                 )}
             </Modal>
-        </div>
+        </Card>
     );
 };
 

@@ -18,8 +18,7 @@ import BannerListPage from '@/pages/admin/display/BannerListPage';
 import PopupListPage from '@/pages/admin/display/PopupListPage';
 import InquiryListPage from '@/pages/admin/support/InquiryListPage';
 import CodeListPage from '@/pages/admin/system/CodeListPage';
-import TermsManagePage from '@/pages/admin/system/TermsManagePage';
-import SiteSettingsPage from '@/pages/admin/site/SiteSettingsPage';
+import SiteSettingsPage from '@/pages/admin/system/SiteSettingsPage';
 import AccessDeniedPage from '@/pages/error/AccessDeniedPage';
 import CategoryManagement from '@/pages/admin/product/category/CategoryManagement';
 import ProfilePage from '@/pages/admin/profile/ProfilePage';
@@ -106,8 +105,7 @@ function App() {
 
                   {/* System Routes */}
                   <Route path="codes" element={<CodeListPage />} />
-                  <Route path="system/terms" element={<TermsManagePage />} />
-                  <Route path="site/settings" element={<SiteSettingsPage />} />
+                  <Route path="system/settings" element={<SiteSettingsPage />} />
                   <Route path="profile" element={<ProfilePage />} />
 
                   {/* Manager Authority & Menu Management (ROLE_MASTER ONLY in Layout) */}

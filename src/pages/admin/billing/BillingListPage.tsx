@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, DatePicker, Tag, message, Select, Input } from 'antd';
+import { Card, Button, DatePicker, Tag, message, Select, Input, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { DollarOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,6 +14,7 @@ const { Option } = Select;
 
 const BillingListPage: React.FC = () => {
     const queryClient = useQueryClient();
+    const { Title } = Typography;
 
     // UI States
     const [inputMonth, setInputMonth] = useState(dayjs());
@@ -134,17 +135,20 @@ const BillingListPage: React.FC = () => {
     ];
 
     return (
-        <Card title="정산 관리" extra={
-            <Button
-                type="primary"
-                danger
-                icon={<DollarOutlined />}
-                loading={isGenerating}
-                onClick={handleGenerate}
-            >
-                청구서 발행 (Batch)
-            </Button>
-        }>
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>정산 관리</Title>}
+            extra={
+                <Button
+                    type="primary"
+                    danger
+                    icon={<DollarOutlined />}
+                    loading={isGenerating}
+                    onClick={handleGenerate}
+                >
+                    청구서 발행 (Batch)
+                </Button>
+            }
+        >
             <SearchFilterBar
                 onSearch={handleSearch}
                 onReset={handleReset}

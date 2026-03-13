@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Input, Modal, Form, Select, message, Tag } from 'antd';
+import { Card, Button, Input, Modal, Form, Select, message, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FolderOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ const { Option } = Select;
 
 const CodeListPage: React.FC = () => {
     const queryClient = useQueryClient();
+    const { Title } = Typography;
     // UI States
     const [inputKeyword, setInputKeyword] = useState('');
     // Query States
@@ -166,7 +167,10 @@ const CodeListPage: React.FC = () => {
     ];
 
     return (
-        <Card title="코드 관리" extra={<Button type="primary" icon={<FolderOutlined />} onClick={() => setIsModalOpen(true)}>코드 등록</Button>}>
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>코드 관리</Title>}
+            extra={<Button type="primary" icon={<FolderOutlined />} onClick={() => setIsModalOpen(true)}>코드 등록</Button>}
+        >
             <SearchFilterBar
                 onSearch={handleSearch}
                 onReset={handleReset}

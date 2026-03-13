@@ -53,7 +53,6 @@ const AdminLayout: React.FC = () => {
       requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/shops', label: '상점 목록', onClick: () => navigate('/admin/shops') },
-        { key: '/admin/shops/new', label: '상점 등록', onClick: () => navigate('/admin/shops/new') },
       ],
     },
     // Member Management
@@ -76,7 +75,6 @@ const AdminLayout: React.FC = () => {
       children: [
         { key: '/admin/products', label: '상품 목록', onClick: () => navigate('/admin/products') },
         { key: '/admin/product-sites', label: '상품 가격 관리', requiredRoles: ['ROLE_MASTER'], onClick: () => navigate('/admin/product-sites') },
-        { key: '/admin/products/new', label: '상품 등록', onClick: () => navigate('/admin/products/new') },
         { key: '/admin/products/categories', label: '카테고리 관리', onClick: () => navigate('/admin/products/categories') },
       ],
     },
@@ -114,6 +112,17 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/contents/faqs', label: 'FAQ', onClick: () => navigate('/admin/contents/faqs') },
       ],
     },
+    // Authority Settings
+    {
+      key: 'authority',
+      label: '메뉴/권한 설정',
+      icon: <SettingOutlined />,
+      requiredRoles: ['ROLE_MASTER'],
+      children: [
+        { key: '/admin/manager/auth-groups', label: '권한 관리', onClick: () => navigate('/admin/manager/auth-groups') },
+        { key: '/admin/manager/menus', label: '메뉴 관리', onClick: () => navigate('/admin/manager/menus') },
+      ],
+    },
     // System Settings
     {
       key: 'config',
@@ -122,19 +131,7 @@ const AdminLayout: React.FC = () => {
       requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/codes', label: '코드 관리', onClick: () => navigate('/admin/codes') },
-        { key: '/admin/system/terms', label: '공통 약관 관리', onClick: () => navigate('/admin/system/terms') },
-        { key: '/admin/site/settings', label: '사이트 정책 설정', onClick: () => navigate('/admin/site/settings') },
-      ],
-    },
-    // Authority Settings
-    {
-      key: 'authority',
-      label: '권한 설정',
-      icon: <SettingOutlined />,
-      requiredRoles: ['ROLE_MASTER'],
-      children: [
-        { key: '/admin/manager/auth-groups', label: '권한 관리', onClick: () => navigate('/admin/manager/auth-groups') },
-        { key: '/admin/manager/menus', label: '메뉴 관리', onClick: () => navigate('/admin/manager/menus') },
+        { key: '/admin/system/settings', label: '정책/약관 관리', onClick: () => navigate('/admin/system/settings') },
       ],
     },
   ];

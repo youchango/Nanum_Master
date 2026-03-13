@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, InputNumber, DatePicker, Switch, Space, Tag } from 'antd';
+import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, InputNumber, DatePicker, Switch, Space, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ const { RangePicker } = DatePicker;
 
 const PopupListPage: React.FC = () => {
     const queryClient = useQueryClient();
+    const { Title } = Typography;
 
     // UI States
     const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
@@ -264,7 +265,10 @@ const PopupListPage: React.FC = () => {
     ];
 
     return (
-        <Card title="팝업 관리" extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>팝업 등록</Button>}>
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>팝업 관리</Title>}
+            extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>팝업 등록</Button>}
+        >
 
             {/* Search Filter */}
             <SearchFilterBar

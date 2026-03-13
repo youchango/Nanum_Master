@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Input, Modal, Form, message, Select, Spin } from 'antd';
+import { Card, Button, Input, Modal, Form, message, Select, Spin, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FormOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,6 +16,7 @@ const { Option } = Select;
 
 const ContentListPage: React.FC = () => {
     const queryClient = useQueryClient();
+    const { Title } = Typography;
 
 
 
@@ -188,7 +189,7 @@ const ContentListPage: React.FC = () => {
 
     return (
         <Card
-            title="컨텐츠 관리"
+            title={<Title level={2} style={{ margin: 0 }}>컨텐츠 관리</Title>}
             extra={
                 <Button type="primary" icon={<FormOutlined />} onClick={() => setIsModalOpen(true)}>
                     컨텐츠 등록

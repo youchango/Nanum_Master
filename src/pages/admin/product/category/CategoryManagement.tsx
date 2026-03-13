@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, App, Empty, Typography, Row, Col } from 'antd';
+import { Card, Button, App, Empty, Typography, Space } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -114,36 +114,33 @@ const CategoryManagement: React.FC = () => {
     };
 
     return (
-        <div style={{ padding: '24px' }}>
-            <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-                <Col>
-                    <Title level={3} style={{ margin: 0 }}>상품 카테고리 관리</Title>
-                </Col>
-                <Col>
-                    <Button icon={<ReloadOutlined />} onClick={() => refetch()} style={{ marginRight: 8 }}>
+        <Card
+            loading={isLoading}
+            title={<Title level={2} style={{ margin: 0 }}>상품 카테고리 관리</Title>}
+            extra={
+                <Space>
+                    <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
                         새로고침
                     </Button>
                     <Button type="primary" icon={<PlusOutlined />} onClick={handleOpenCreateRoot}>
                         1차 카테고리 등록
                     </Button>
-                </Col>
-            </Row>
-
-            <Card loading={isLoading}>
-                {isError ? (
-                    <Empty description="데이터를 불러오는데 실패했습니다." />
-                ) : categories.length > 0 ? (
-                    <CategoryTreeView
-                        categories={categories}
-                        onAddChild={handleOpenCreateChild}
-                        onEdit={handleOpenEdit}
-                        onDelete={handleDelete}
-                        onToggleUse={handleToggleUse}
-                    />
-                ) : (
-                    <Empty description="등록된 카테고리가 없습니다." />
-                )}
-            </Card>
+                </Space>
+            }
+        >
+            {isError ? (
+                <Empty description="데이터를 불러오는데 실패했습니다." />
+            ) : categories.length > 0 ? (
+                <CategoryTreeView
+                    categories={categories}
+                    onAddChild={handleOpenCreateChild}
+                    onEdit={handleOpenEdit}
+                    onDelete={handleDelete}
+                    onToggleUse={handleToggleUse}
+                />
+            ) : (
+                <Empty description="등록된 카테고리가 없습니다." />
+            )}
 
             <CategoryFormModal
                 visible={isModalVisible}
@@ -153,7 +150,7 @@ const CategoryManagement: React.FC = () => {
                 initialValues={currentCategory}
                 parentCategory={parentCategory}
             />
-        </div>
+        </Card>
     );
 };
 

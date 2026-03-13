@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, DatePicker, Radio, Row, Col } from 'antd';
+import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, DatePicker, Radio, Row, Col, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PictureOutlined, UploadOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,6 +14,7 @@ const { RangePicker } = DatePicker;
 
 const BannerListPage: React.FC = () => {
     const queryClient = useQueryClient();
+    const { Title } = Typography;
 
     // UI States
     const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
@@ -254,7 +255,10 @@ const BannerListPage: React.FC = () => {
     ];
 
     return (
-        <Card title="배너 관리" extra={<Button type="primary" icon={<PictureOutlined />} onClick={() => setIsModalOpen(true)}>배너 등록</Button>}>
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>배너 관리</Title>}
+            extra={<Button type="primary" icon={<PictureOutlined />} onClick={() => setIsModalOpen(true)}>배너 등록</Button>}
+        >
 
             {/* Search Filter Area */}
             <SearchFilterBar

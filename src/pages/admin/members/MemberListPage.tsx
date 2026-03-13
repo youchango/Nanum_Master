@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Button, Input, Tag, Modal, Form, App, Select, DatePicker, Image, Switch } from 'antd';
+import { Card, Button, Input, Tag, Modal, Form, App, Select, Image, Switch, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { UserAddOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,12 +14,12 @@ import AddressSearchModal from '@/components/common/AddressSearchModal';
 import { Space } from 'antd';
 
 const { Option } = Select;
-const { RangePicker } = DatePicker;
+const { Title } = Typography;
 
-const MEMBER_ROLE_LABELS: Record<string, string> = {
-    ROLE_BIZ: '기업 회원',
-    ROLE_USER: '일반 회원',
-    ROLE_VETERAN: '보훈 회원'
+const MEMBER_TYPE_LABELS: Record<string, string> = {
+    B: '기업 회원',
+    U: '일반 회원',
+    V: '보훈 회원'
 };
 
 const MemberListPage: React.FC = () => {
@@ -28,38 +28,73 @@ const MemberListPage: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
 
     // 1. UI States
-    const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
-    const [inputRole, setInputRole] = useState<string>(searchParams.get('role') || 'ROLE_USER');
+    const [inputMemberType, setInputMemberType] = useState<string>(searchParams.get('type') || 'ALL');
+    const [inputStatus, setInputStatus] = useState<string>(searchParams.get('status') || 'ALL');
+    const [inputApplyYn, setInputApplyYn] = useState<string>(searchParams.get('apply') || 'ALL');
     const [inputType, setInputType] = useState<string>('ALL');
     const [inputKeyword, setInputKeyword] = useState<string>('');
-    const [inputStatus, setInputStatus] = useState<string>('ALL');
-    const [inputApplyYn, setInputApplyYn] = useState<string>('ALL');
 
     // 2. Query States
     const [queryParams, setQueryParams] = useState({
-        dateRange: null as [dayjs.Dayjs | null, dayjs.Dayjs | null] | null,
-        role: searchParams.get('role') || 'ROLE_USER',
+        memberType: searchParams.get('type') || 'ALL',
         type: 'ALL',
         keyword: '',
-        status: 'ALL',
-        applyYn: 'ALL'
+        status: searchParams.get('status') || 'ALL',
+        applyYn: searchParams.get('apply') || 'ALL'
     });
 
     const [pageSize, setPageSize] = useState<number>(20);
     const [currentPage, setCurrentPage] = useState<number>(1);
 
-    // 3. Sync URL param
-    const roleParam = searchParams.get('role');
+    // 3. Sync URL params
+    const typeParam = searchParams.get('type');
+    const statusParam = searchParams.get('status');
+    const applyParam = searchParams.get('apply');
+
     useEffect(() => {
-        if (roleParam && roleParam !== queryParams.role) {
-            setInputRole(roleParam);
-            setQueryParams(prev => ({ ...prev, role: roleParam }));
+        const newMemberType = typeParam || 'ALL';
+        const newStatus = statusParam || 'ALL';
+        const newApply = applyParam || 'ALL';
+
+        if (newMemberType !== queryParams.memberType ||
+            newStatus !== queryParams.status ||
+            newApply !== queryParams.applyYn) {
+
+            setInputMemberType(newMemberType);
+            setInputStatus(newStatus);
+            setInputApplyYn(newApply);
+
+            setQueryParams(prev => ({
+                ...prev,
+                memberType: newMemberType,
+                status: newStatus,
+                applyYn: newApply
+            }));
             setCurrentPage(1);
         }
-    }, [roleParam, queryParams.role]);
+    }, [typeParam, statusParam, applyParam]);
 
-    const handleRoleChange = (val: string) => {
-        setInputRole(val);
+    const handleMemberTypeChange = (val: string) => {
+        updateSearchParam('type', val);
+    };
+
+    const handleStatusChange = (val: string) => {
+        updateSearchParam('status', val);
+    };
+
+    const handleApplyYnChange = (val: string) => {
+        updateSearchParam('apply', val);
+    };
+
+    const updateSearchParam = (key: string, val: string) => {
+        const newParams = new URLSearchParams(searchParams);
+        if (val === 'ALL') {
+            newParams.delete(key);
+        } else {
+            newParams.set(key, val);
+        }
+        setSearchParams(newParams);
+        // useEffect에서 queryParams를 동기화하여 검색이 트리거됩니다.
     };
 
     // Modal States
@@ -76,11 +111,9 @@ const MemberListPage: React.FC = () => {
         queryFn: () => memberService.getList({
             page: currentPage,
             size: pageSize,
-            searchStartDate: queryParams.dateRange?.[0] ? queryParams.dateRange[0].format('YYYY-MM-DD') : undefined,
-            searchEndDate: queryParams.dateRange?.[1] ? queryParams.dateRange[1].format('YYYY-MM-DD') : undefined,
             searchType: queryParams.type === 'ALL' ? undefined : queryParams.type,
             keyword: queryParams.keyword,
-            searchRole: queryParams.role === 'ALL' ? undefined : queryParams.role,
+            memberType: queryParams.memberType === 'ALL' ? undefined : queryParams.memberType,
             searchStatus: queryParams.status === 'ALL' ? undefined : queryParams.status,
             applyYn: queryParams.applyYn === 'ALL' ? undefined : queryParams.applyYn
         }),
@@ -90,16 +123,21 @@ const MemberListPage: React.FC = () => {
 
     const onSearch = () => {
         setCurrentPage(1);
-        if (inputRole === 'ALL') {
-            searchParams.delete('role');
-            setSearchParams(searchParams);
-        } else {
-            setSearchParams({ role: inputRole });
-        }
+        const newParams = new URLSearchParams(searchParams);
+
+        if (inputMemberType === 'ALL') newParams.delete('type');
+        else newParams.set('type', inputMemberType);
+
+        if (inputStatus === 'ALL') newParams.delete('status');
+        else newParams.set('status', inputStatus);
+
+        if (inputApplyYn === 'ALL') newParams.delete('apply');
+        else newParams.set('apply', inputApplyYn);
+
+        setSearchParams(newParams);
 
         setQueryParams({
-            dateRange: inputDateRange,
-            role: inputRole,
+            memberType: inputMemberType,
             type: inputType,
             keyword: inputKeyword,
             status: inputStatus,
@@ -108,24 +146,10 @@ const MemberListPage: React.FC = () => {
     };
 
     const onReset = () => {
-        setInputDateRange(null);
         setInputType('ALL');
         setInputKeyword('');
-        setInputStatus('ALL');
-        setInputApplyYn('ALL');
-
-        const roleParam = searchParams.get('role');
-        const defaultRole = roleParam || 'ROLE_USER';
-        setInputRole(defaultRole);
-
-        setQueryParams({
-            dateRange: null,
-            role: defaultRole,
-            type: 'ALL',
-            keyword: '',
-            status: 'ALL',
-            applyYn: 'ALL'
-        });
+        setSearchParams({}); // 모든 URL 파라미터 초기화
+        // useEffect에 의해 input들과 queryParams가 'ALL'로 초기화됩니다.
         setCurrentPage(1);
     };
 
@@ -183,8 +207,8 @@ const MemberListPage: React.FC = () => {
             setIsEdit(false);
             setCurrentId(null);
             form.resetFields();
-            const defaultRole = (inputRole && inputRole !== 'ALL') ? inputRole : 'ROLE_BIZ';
-            form.setFieldValue('role', defaultRole);
+            const defaultType = (inputMemberType && inputMemberType !== 'ALL') ? inputMemberType : 'B';
+            form.setFieldValue('memberType', defaultType);
         }
         setIsModalOpen(true);
     };
@@ -199,14 +223,8 @@ const MemberListPage: React.FC = () => {
     };
 
     const handleFinish = (values: any) => {
-        // role에 따른 mbType(memberType) 설정
-        let memberType = 'U';
-        if (values.role === 'ROLE_BIZ') memberType = 'B';
-        else if (values.role === 'ROLE_VETERAN') memberType = 'V';
-
         const payload: MemberDTO = {
             ...values,
-            memberType,
             memberCode: currentId || undefined
         };
         mutation.mutate(payload);
@@ -234,18 +252,16 @@ const MemberListPage: React.FC = () => {
             key: 'mobilePhone',
         },
         {
-            title: '권한',
-            dataIndex: 'role',
-            key: 'role',
-            render: (role) => {
+            title: '회원유형',
+            dataIndex: 'memberType',
+            key: 'memberType',
+            render: (type) => {
                 const colorMap: Record<string, string> = {
-                    ROLE_MASTER: 'red',
-                    ROLE_ADMIN: 'blue',
-                    ROLE_BIZ: 'purple',
-                    ROLE_VETERAN: 'cyan',
-                    ROLE_USER: 'green'
+                    B: 'purple',
+                    V: 'cyan',
+                    U: 'green'
                 };
-                return <Tag color={colorMap[role] || 'default'}>{MEMBER_ROLE_LABELS[role] || role}</Tag>;
+                return <Tag color={colorMap[type] || 'default'}>{MEMBER_TYPE_LABELS[type] || type}</Tag>;
             }
         },
         {
@@ -306,15 +322,20 @@ const MemberListPage: React.FC = () => {
     ];
 
     const getPageTitle = () => {
-        return MEMBER_ROLE_LABELS[inputRole] ? `${MEMBER_ROLE_LABELS[inputRole]} 관리` : '회원 관리';
+        return '회원 관리';
     };
 
-    const isRoleFixed = !!searchParams.get('role');
+    const isTypeFixed = !!searchParams.get('fixedType'); // 주입된 고정 유형이 있는 경우에만 사용 (현재는 없음)
 
     return (
-        <Card title={getPageTitle()} extra={<Button type="primary" icon={<UserAddOutlined />} onClick={() => handleOpenModal()}>
-            등록
-        </Button>}>
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>{getPageTitle()}</Title>}
+            extra={
+                <Button type="primary" icon={<UserAddOutlined />} onClick={() => handleOpenModal()}>
+                    등록
+                </Button>
+            }
+        >
             <SearchFilterBar
                 onSearch={onSearch}
                 onReset={onReset}
@@ -324,25 +345,20 @@ const MemberListPage: React.FC = () => {
                     setCurrentPage(1);
                 }}
             >
-                <RangePicker
-                    value={inputDateRange}
-                    onChange={setInputDateRange}
-                    placeholder={['시작일', '종료일']}
-                />
-                {!isRoleFixed && (
-                    <Select value={inputRole} onChange={handleRoleChange} style={{ width: 140 }}>
-                        <Option value="ALL">전체 권한</Option>
-                        {Object.entries(MEMBER_ROLE_LABELS).map(([key, label]) => (
+                {!isTypeFixed && (
+                    <Select value={inputMemberType} onChange={handleMemberTypeChange} style={{ width: 140 }}>
+                        <Option value="ALL">전체 유형</Option>
+                        {Object.entries(MEMBER_TYPE_LABELS).map(([key, label]) => (
                             <Option key={key} value={key}>{label}</Option>
                         ))}
                     </Select>
                 )}
-                <Select value={inputStatus} onChange={setInputStatus} style={{ width: 100 }}>
+                <Select value={inputStatus} onChange={handleStatusChange} style={{ width: 100 }}>
                     <Option value="ALL">상태 전체</Option>
                     <Option value="ACTIVE">정상</Option>
                     <Option value="WITHDRAW">탈퇴</Option>
                 </Select>
-                <Select value={inputApplyYn} onChange={setInputApplyYn} style={{ width: 100 }}>
+                <Select value={inputApplyYn} onChange={handleApplyYnChange} style={{ width: 100 }}>
                     <Option value="ALL">승인 전체</Option>
                     <Option value="Y">승인</Option>
                     <Option value="N">미승인</Option>
@@ -382,9 +398,9 @@ const MemberListPage: React.FC = () => {
                 forceRender
             >
                 <Form form={form} layout="vertical" onFinish={handleFinish}>
-                    <Form.Item name="role" label="권한" rules={[{ required: true }]}>
+                    <Form.Item name="memberType" label="회원유형" rules={[{ required: true }]}>
                         <Select disabled={isEdit}>
-                            {Object.entries(MEMBER_ROLE_LABELS).map(([key, label]) => (
+                            {Object.entries(MEMBER_TYPE_LABELS).map(([key, label]) => (
                                 <Option key={key} value={key}>{label}</Option>
                             ))}
                         </Select>
@@ -406,11 +422,11 @@ const MemberListPage: React.FC = () => {
 
                     <Form.Item
                         noStyle
-                        shouldUpdate={(prevValues, currentValues) => prevValues.role !== currentValues.role}
+                        shouldUpdate={(prevValues, currentValues) => prevValues.memberType !== currentValues.memberType}
                     >
                         {({ getFieldValue }) => {
-                            const role = getFieldValue('role');
-                            if (role !== 'ROLE_BIZ') return null;
+                            const type = getFieldValue('memberType');
+                            if (type !== 'B') return null;
 
                             return (
                                 <Card size="small" title="기업 정보" style={{ marginBottom: 16, backgroundColor: '#fafafa' }}>

@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
-import { Form, Input, InputNumber, Button, Select, Card, Tabs, App, Space, TreeSelect, Popconfirm } from 'antd';
+import { Form, Input, InputNumber, Button, Select, Card, Tabs, App, Space, TreeSelect, Popconfirm, Typography } from 'antd';
 import { SaveOutlined, ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import PageHeader from '@/components/common/PageHeader';
+
 import OptionManager from '@/components/common/OptionManager';
 import ImageUploader from '@/components/common/ImageUploader';
 import TextEditor from '@/components/common/TextEditor';
@@ -20,6 +20,7 @@ const ProductForm: React.FC = () => {
     const isEdit = !!id;
     const [form] = Form.useForm();
     const queryClient = useQueryClient();
+    const { Title } = Typography;
 
     // Fetch Categories
     const { data: categories } = useQuery({
@@ -139,35 +140,33 @@ const ProductForm: React.FC = () => {
     };
 
     return (
-        <div style={{ padding: '24px' }}>
-            <PageHeader
-                title={isEdit ? "상품 수정" : "상품 등록"}
-                extra={
-                    <Space>
-                        {isEdit && (
-                            <Popconfirm
-                                title="상품 마스터 영구 삭제"
-                                description="이 상품을 삭제하면 모든 관리 사이트에서 완전히 삭제됩니다. 진행하시겠습니까?"
-                                onConfirm={handleDelete}
-                                okText="삭제"
-                                cancelText="취소"
-                                okButtonProps={{ danger: true, loading: deleteMutation.isPending }}
-                            >
-                                <Button danger icon={<DeleteOutlined />}>
-                                    상품 원본 완전 삭제
-                                </Button>
-                            </Popconfirm>
-                        )}
-                        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/admin/products')}>
-                            목록으로
-                        </Button>
-                        <Button type="primary" icon={<SaveOutlined />} onClick={form.submit} loading={mutation.isPending}>
-                            저장
-                        </Button>
-                    </Space>
-                }
-            />
-
+        <Card
+            title={<Title level={2} style={{ margin: 0 }}>{isEdit ? "상품 수정" : "상품 등록"}</Title>}
+            extra={
+                <Space>
+                    {isEdit && (
+                        <Popconfirm
+                            title="상품 마스터 영구 삭제"
+                            description="이 상품을 삭제하면 모든 관리 사이트에서 완전히 삭제됩니다. 진행하시겠습니까?"
+                            onConfirm={handleDelete}
+                            okText="삭제"
+                            cancelText="취소"
+                            okButtonProps={{ danger: true, loading: deleteMutation.isPending }}
+                        >
+                            <Button danger icon={<DeleteOutlined />}>
+                                상품 원본 완전 삭제
+                            </Button>
+                        </Popconfirm>
+                    )}
+                    <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/admin/products')}>
+                        목록으로
+                    </Button>
+                    <Button type="primary" icon={<SaveOutlined />} onClick={form.submit} loading={mutation.isPending}>
+                        저장
+                    </Button>
+                </Space>
+            }
+        >
             <Form
                 form={form}
                 layout="vertical"
@@ -317,7 +316,7 @@ const ProductForm: React.FC = () => {
                     ]}
                 />
             </Form>
-        </div>
+        </Card>
     );
 };
 
