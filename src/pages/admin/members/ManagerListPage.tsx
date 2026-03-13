@@ -21,7 +21,6 @@ import {
     UserAddOutlined,
     CheckOutlined,
     UserOutlined,
-    SearchOutlined,
     UploadOutlined,
 } from '@ant-design/icons';
 import { managerService } from '@/services/admin/member/managerService';
@@ -29,6 +28,7 @@ import type { Manager } from '@/services/admin/member/managerService';
 import { shopService } from '@/services/admin/shop/shopService';
 import { useAuthStore } from '@/store/useAuthStore';
 import DaumPostcode from 'react-daum-postcode';
+import SearchFilterBar from '@/components/common/SearchFilterBar';
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -57,6 +57,8 @@ const ManagerListPage: React.FC = () => {
     const [applyYnFilter, setApplyYnFilter] = useState<string>('');
     const [useYnFilter, setUseYnFilter] = useState<string>('');
     const [mbTypeFilter, setMbTypeFilter] = useState<string>('');
+    const [searchType, setSearchType] = useState<string>('all');
+    const [searchKeyword, setSearchKeyword] = useState<string>('');
 
     useEffect(() => {
         fetchManagers(currentPage);
@@ -74,6 +76,10 @@ const ManagerListPage: React.FC = () => {
             if (applyYnFilter) params.applyYn = applyYnFilter;
             if (useYnFilter) params.useYn = useYnFilter;
             if (mbTypeFilter) params.managerType = mbTypeFilter;
+            if (searchKeyword) {
+                params.searchType = searchType;
+                params.keyword = searchKeyword;
+            }
 
             const res = await managerService.getManagers(params);
             const list = res.data?.managerList || [];
@@ -361,40 +367,66 @@ const ManagerListPage: React.FC = () => {
                     </Button>
                 }
             >
+                <SearchFilterBar
+                    onSearch={() => { setCurrentPage(1); fetchManagers(1); }}
+                    onReset={() => {
+                        setMbTypeFilter('');
+                        setApplyYnFilter('');
+                        setUseYnFilter('');
+                        setSearchType('all');
+                        setSearchKeyword('');
+                        setCurrentPage(1);
+                        fetchManagers(1);
+                    }}
+                >
+                    <Select
+                        value={mbTypeFilter}
+                        style={{ width: 140 }}
+                        onChange={(value) => setMbTypeFilter(value)}
+                    >
+                        <Option value="">구분 전체</Option>
+                        <Option value="MASTER">시스템 관리자</Option>
+                        <Option value="ADMIN">쇼핑몰 관리자</Option>
+                        <Option value="SCM">SCM 관리자</Option>
+                    </Select>
+                    <Select
+                        value={applyYnFilter}
+                        style={{ width: 120 }}
+                        onChange={(value) => setApplyYnFilter(value)}
+                    >
+                        <Option value="">승인 전체</Option>
+                        <Option value="Y">승인 완료</Option>
+                        <Option value="N">승인 대기</Option>
+                    </Select>
+                    <Select
+                        value={useYnFilter}
+                        style={{ width: 120 }}
+                        onChange={(value) => setUseYnFilter(value)}
+                    >
+                        <Option value="">사용 전체</Option>
+                        <Option value="Y">정상</Option>
+                        <Option value="N">삭제됨</Option>
+                    </Select>
+                    <Select
+                        value={searchType}
+                        style={{ width: 120 }}
+                        onChange={(value) => setSearchType(value)}
+                    >
+                        <Option value="all">검색 조건</Option>
+                        <Option value="id">아이디</Option>
+                        <Option value="name">이름</Option>
+                        <Option value="email">이메일</Option>
+                    </Select>
+                    <Input
+                        placeholder="검색어를 입력하세요"
+                        style={{ width: 200 }}
+                        value={searchKeyword}
+                        onChange={(e) => setSearchKeyword(e.target.value)}
+                        onPressEnter={() => { setCurrentPage(1); fetchManagers(1); }}
+                    />
+                </SearchFilterBar>
                 <Space direction="vertical" size="large" style={{ width: '100%' }}>
                     <div>
-                        <Space style={{ marginBottom: 16 }}>
-                            <Select
-                                defaultValue=""
-                                style={{ width: 140 }}
-                                onChange={(value) => setMbTypeFilter(value)}
-                            >
-                                <Option value="">구분 전체</Option>
-                                <Option value="MASTER">시스템 관리자</Option>
-                                <Option value="ADMIN">쇼핑몰 관리자</Option>
-                                <Option value="SCM">SCM 관리자</Option>
-                            </Select>
-                            <Select
-                                defaultValue=""
-                                style={{ width: 120 }}
-                                onChange={(value) => setApplyYnFilter(value)}
-                            >
-                                <Option value="">승인 전체</Option>
-                                <Option value="Y">승인 완료</Option>
-                                <Option value="N">승인 대기</Option>
-                            </Select>
-                            <Select
-                                defaultValue=""
-                                style={{ width: 120 }}
-                                onChange={(value) => setUseYnFilter(value)}
-                            >
-                                <Option value="">사용 전체</Option>
-                                <Option value="Y">정상</Option>
-                                <Option value="N">삭제됨</Option>
-                            </Select>
-                            <Button icon={<SearchOutlined />} onClick={() => { setCurrentPage(1); fetchManagers(1); }}>조회</Button>
-                        </Space>
-
                         <Table
                             columns={columns}
                             dataSource={managers}
