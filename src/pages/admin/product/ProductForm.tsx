@@ -207,6 +207,7 @@ const ProductForm: React.FC = () => {
                                         <Form.Item
                                             name="brandName"
                                             label="브랜드명"
+                                            rules={[{ required: true, message: '브랜드명을 입력하세요' }]}
                                         >
                                             <Input placeholder="브랜드명 입력" />
                                         </Form.Item>

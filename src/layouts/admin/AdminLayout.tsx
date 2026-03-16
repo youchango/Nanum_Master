@@ -12,6 +12,7 @@ import {
   TeamOutlined,
   AppstoreOutlined,
   SettingOutlined,
+  SwapOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -87,6 +88,18 @@ const AdminLayout: React.FC = () => {
       children: [
         { key: '/admin/orders', label: '주문 관리', onClick: () => navigate('/admin/orders') },
         { key: '/admin/delivery', label: '배송 관리', onClick: () => navigate('/admin/delivery') },
+      ],
+    },
+    // In/Out Management
+    {
+      key: 'inout',
+      label: '입출고 관리',
+      icon: <SwapOutlined />,
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
+      children: [
+        { key: '/admin/inout/inbound', label: '입고 관리', onClick: () => navigate('/admin/inout/inbound') },
+        { key: '/admin/inout/outbound', label: '출고 관리', onClick: () => navigate('/admin/inout/outbound') },
+        { key: '/admin/inout/status', label: '입출고 현황', onClick: () => navigate('/admin/inout/status') },
       ],
     },
     // Marketing

@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 
-import PageHeader from '@/components/common/PageHeader';
 import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 import ActionButtons from '@/components/common/ActionButtons';
@@ -217,7 +216,7 @@ const ProductList: React.FC = () => {
                 </Button>
             }
         >
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
+            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
                 <SearchFilterBar
                     onSearch={() => handleSearch(searchParams)}
                     onReset={() => setSearchParams({ page: 1, size: 10 })}

@@ -425,7 +425,7 @@ const ManagerListPage: React.FC = () => {
                         onPressEnter={() => { setCurrentPage(1); fetchManagers(1); }}
                     />
                 </SearchFilterBar>
-                <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                <Space orientation="vertical" size="large" style={{ width: '100%' }}>
                     <div>
                         <Table
                             columns={columns}

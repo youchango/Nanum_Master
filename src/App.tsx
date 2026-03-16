@@ -12,6 +12,11 @@ import ManagerListPage from '@/pages/admin/members/ManagerListPage';
 import ProductForm from '@/pages/admin/product/ProductForm';
 import ProductList from '@/pages/admin/product/ProductList';
 import ProductSiteList from '@/pages/admin/product/ProductSiteList';
+import InboundListPage from '@/pages/admin/inout/InboundListPage';
+import InboundFormPage from '@/pages/admin/inout/InboundFormPage';
+import OutboundListPage from '@/pages/admin/inout/OutboundListPage';
+import OutboundFormPage from '@/pages/admin/inout/OutboundFormPage';
+import InoutStatusPage from '@/pages/admin/inout/InoutStatusPage';
 import NoticeListPage from '@/pages/admin/contents/NoticeListPage';
 import FaqListPage from '@/pages/admin/contents/FaqListPage';
 import BannerListPage from '@/pages/admin/display/BannerListPage';
@@ -26,6 +31,19 @@ import AuthGroupListPage from '@/pages/admin/manager/AuthGroupListPage';
 import MenuManagePage from '@/pages/admin/manager/MenuManagePage';
 import AdminLayout from '@/layouts/admin/AdminLayout';
 import { useAuthStore } from '@/store/useAuthStore';
+import { antdInstance } from '@/utils/antdInstance';
+
+/**
+ * Antd 인스턴스를 초기화하기 위한 헬퍼 컴포넌트
+ */
+const AntdInitializer: React.FC = () => {
+  const { message, notification, modal } = AntdApp.useApp();
+
+  // 인스턴스를 정적 유틸에 주입
+  antdInstance.setInstances(message, notification, modal);
+
+  return null;
+};
 
 const queryClient = new QueryClient();
 
@@ -56,6 +74,7 @@ function App() {
         }}
       >
         <AntdApp>
+          <AntdInitializer />
           <BrowserRouter>
             <Routes>
               {/* Unprotected Routes (Common) */}
@@ -93,6 +112,13 @@ function App() {
                   {/* Order & Delivery Routes - Placeholder */}
                   <Route path="orders" element={<div>주문 관리 (준비중)</div>} />
                   <Route path="delivery" element={<div>배송 관리 (준비중)</div>} />
+ 
+                   {/* In/Out Management Routes */}
+                   <Route path="inout/inbound" element={<InboundListPage />} />
+                   <Route path="inout/inbound/new" element={<InboundFormPage />} />
+                   <Route path="inout/outbound" element={<OutboundListPage />} />
+                   <Route path="inout/outbound/new" element={<OutboundFormPage />} />
+                   <Route path="inout/status" element={<InoutStatusPage />} />
 
                   {/* Marketing Routes */}
                   <Route path="display/banners" element={<BannerListPage />} />

@@ -32,8 +32,8 @@ const OptionManager: React.FC = () => {
         let combinations: any[][] = [[]];
         for (const depth of validDepths) {
             const nextCombinations: any[][] = [];
-            for (const item of depth.names) {
-                for (const comb of combinations) {
+            for (const comb of combinations) {
+                for (const item of depth.names) {
                     nextCombinations.push([...comb, { title: depth.title, name: item }]);
                 }
             }

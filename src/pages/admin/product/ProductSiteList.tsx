@@ -230,7 +230,7 @@ const ProductSiteList: React.FC = () => {
         <Card
             title={<Title level={2} style={{ margin: 0 }}>상품 가격 관리</Title>}
         >
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
+            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
                 <SearchFilterBar
                     onSearch={() => handleSearch(searchParams)}
                     onReset={() => setSearchParams({ page: 1, size: 10, siteCd: '' })}
