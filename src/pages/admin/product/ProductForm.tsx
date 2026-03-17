@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Form, Input, InputNumber, Button, Select, Card, Tabs, App, Space, TreeSelect, Popconfirm, Typography } from 'antd';
 import { SaveOutlined, ArrowLeftOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 
 import OptionManager from '@/components/common/OptionManager';
+import StockManagerModal from './components/StockManagerModal';
 import ImageUploader from '@/components/common/ImageUploader';
 import TextEditor from '@/components/common/TextEditor';
 
@@ -19,8 +20,10 @@ const ProductForm: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const isEdit = !!id;
     const [form] = Form.useForm();
+    const [isStockModalVisible, setIsStockModalVisible] = useState(false);
     const queryClient = useQueryClient();
     const { Title } = Typography;
+    const optionYn = Form.useWatch('optionYn', form);
 
     // Fetch Categories
     const { data: categories } = useQuery({
@@ -178,7 +181,7 @@ const ProductForm: React.FC = () => {
                 form={form}
                 layout="vertical"
                 onFinish={onFinish}
-                initialValues={{ status: 'SALE', mapPrice: 0, supplyPrice: 0, optionYn: 'N' }}
+                initialValues={{ status: 'SALE', mapPrice: 0, supplyPrice: 0, optionYn: 'N', safetyStock: 0 }}
             >
                 <Tabs
                     defaultActiveKey="1"
@@ -268,7 +271,11 @@ const ProductForm: React.FC = () => {
                                         label="대표 이미지 (썸네일)"
                                         getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
                                     >
-                                        <ImageUploader maxCount={1} />
+                                        <ImageUploader
+                                            maxCount={1}
+                                            referenceId={id || 'TEMP'}
+                                            referenceType="PRODUCT"
+                                        />
                                     </Form.Item>
 
                                     <Form.Item
@@ -276,7 +283,11 @@ const ProductForm: React.FC = () => {
                                         label="상세 이미지"
                                         getValueFromEvent={e => (Array.isArray(e) ? e : e && e.fileList)}
                                     >
-                                        <ImageUploader maxCount={10} />
+                                        <ImageUploader
+                                            maxCount={10}
+                                            referenceId={id || 'TEMP'}
+                                            referenceType="PRODUCT"
+                                        />
                                     </Form.Item>
                                 </Card>
                             )
@@ -294,31 +305,55 @@ const ProductForm: React.FC = () => {
                                             </Select>
                                         </Form.Item>
                                     </Card>
+
+                                    <Card
+                                        title="재고 관리"
+                                        extra={isEdit && <Button type="primary" onClick={() => setIsStockModalVisible(true)}>재고 관리</Button>}
+                                        style={{ marginTop: 16 }}
+                                    >
+                                        <Space wrap size="large">
+                                            <Form.Item
+                                                noStyle
+                                                shouldUpdate={(prevValues, currentValues) => prevValues.optionYn !== currentValues.optionYn}
+                                            >
+                                                {({ getFieldValue }) =>
+                                                    getFieldValue('optionYn') === 'N' && (
+                                                        <Form.Item name="stockQuantity" label="현재 재고">
+                                                            <InputNumber
+                                                                disabled
+                                                                formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                                                style={{ width: 140 }}
+                                                            />
+                                                        </Form.Item>
+                                                    )
+                                                }
+                                            </Form.Item>
+                                            <Form.Item
+                                                name="safetyStock"
+                                                label="안전 재고"
+                                                rules={[{ required: true, message: '안전 재고를 입력하세요' }]}
+                                            >
+                                                <InputNumber
+                                                    min={0}
+                                                    formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                                    style={{ width: 140 }}
+                                                />
+                                            </Form.Item>
+                                        </Space>
+                                    </Card>
                                     <Form.Item
                                         noStyle
                                         shouldUpdate={(prevValues, currentValues) => prevValues.optionYn !== currentValues.optionYn}
                                     >
                                         {({ getFieldValue }) =>
-                                            getFieldValue('optionYn') === 'Y' ? (
+                                            getFieldValue('optionYn') === 'Y' && (
                                                 <Card title="옵션 목록" style={{ marginTop: 16 }}>
                                                     <OptionManager />
-                                                </Card>
-                                            ) : (
-                                                <Card title="재고 관리" style={{ marginTop: 16 }}>
-                                                    <Form.Item name="stockQuantity" label="현재 재고">
-                                                        <InputNumber
-                                                            disabled
-                                                            formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                                            style={{ width: 140 }}
-                                                        />
-                                                    </Form.Item>
-                                                    <Typography.Text type="secondary" style={{ fontSize: '12px' }}>
-                                                        * 단품 상품의 재고는 입출고 관리 메뉴에서 변경할 수 있습니다.
-                                                    </Typography.Text>
                                                 </Card>
                                             )
                                         }
                                     </Form.Item>
+
                                 </>
                             )
                         },
@@ -337,6 +372,19 @@ const ProductForm: React.FC = () => {
                     ]}
                 />
             </Form>
+
+            {isEdit && (
+                <StockManagerModal
+                    open={isStockModalVisible}
+                    onClose={() => setIsStockModalVisible(false)}
+                    productId={Number(id)}
+                    productName={form.getFieldValue('name')}
+                    brandName={form.getFieldValue('brandName')}
+                    optionYn={optionYn}
+                    stockQuantity={productData?.stockQuantity || 0}
+                    options={productData?.options}
+                />
+            )}
         </Card>
     );
 };

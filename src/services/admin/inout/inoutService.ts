@@ -6,6 +6,8 @@ export interface InoutSearchDTO {
   ioType?: string;
   searchType?: string;
   searchKeyword?: string;
+  productId?: number;
+  optionId?: number;
 }
 
 export interface InoutProductResponse {
@@ -77,6 +79,7 @@ export interface InboundItem {
   optionName?: string;
   brandName: string;
   qty: number;
+  memo?: string;
 }
 
 export interface OutboundRequest {
@@ -103,7 +106,7 @@ const inoutService = {
    */
   getInboundList: async (params: InoutSearchDTO) => {
     const response = await apiClient.get('/admin/inout/inbound', { params });
-    return response.data;
+    return response.data.data;
   },
 
   /**
@@ -111,7 +114,7 @@ const inoutService = {
    */
   getOutboundList: async (params: InoutSearchDTO) => {
     const response = await apiClient.get('/admin/inout/outbound', { params });
-    return response.data;
+    return response.data.data;
   },
 
   /**
@@ -119,7 +122,7 @@ const inoutService = {
    */
   getInoutStatus: async (params: InoutSearchDTO) => {
     const response = await apiClient.get('/admin/inout/status', { params });
-    return response.data;
+    return response.data.data;
   },
 
   /**
@@ -127,7 +130,7 @@ const inoutService = {
    */
   registerInbound: async (data: InboundRequest) => {
     const response = await apiClient.post('/admin/inout/inbound', data);
-    return response.data;
+    return response.data.data;
   },
 
   /**
@@ -135,7 +138,7 @@ const inoutService = {
    */
   registerOutbound: async (data: OutboundRequest) => {
     const response = await apiClient.post('/admin/inout/outbound', data);
-    return response.data;
+    return response.data.data;
   },
 
   /**
@@ -143,7 +146,7 @@ const inoutService = {
    */
   getInoutDetails: async (ioCode: string) => {
     const response = await apiClient.get(`/admin/inout/status/${ioCode}`);
-    return response.data;
+    return response.data.data;
   },
 
   /**
@@ -151,7 +154,7 @@ const inoutService = {
    */
   getAvailableInbound: async (params: InoutSearchDTO) => {
     const response = await apiClient.get('/admin/inout/inbound/available', { params });
-    return response.data;
+    return response.data.data;
   },
 
   /**
@@ -159,7 +162,7 @@ const inoutService = {
    */
   searchProducts: async (params: InoutSearchDTO) => {
     const response = await apiClient.get('/admin/inout/products', { params });
-    return response.data;
+    return response.data.data;
   },
 };
 

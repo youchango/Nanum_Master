@@ -28,8 +28,8 @@ const OutboundListPage: React.FC = () => {
     queryFn: () => inoutService.getOutboundList(params),
   });
 
-  const list = data?.data?.content || [];
-  const total = data?.data?.totalElements || 0;
+  const list = data?.content || [];
+  const total = data?.totalElements || 0;
 
   const columns = [
     {

@@ -29,8 +29,8 @@ const InboundListPage: React.FC = () => {
     queryFn: () => inoutService.getInboundList(params),
   });
 
-  const list = data?.data?.content || [];
-  const total = data?.data?.totalElements || 0;
+  const list = data?.content || [];
+  const total = data?.totalElements || 0;
 
   // 검색 핸들러
   const handleSearch = () => {

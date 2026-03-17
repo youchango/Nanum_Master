@@ -31,8 +31,8 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({ open, onCancel,
     enabled: open,
   });
 
-  const list = data?.data?.content || [];
-  const total = data?.data?.totalElements || 0;
+  const list = data?.content || [];
+  const total = data?.totalElements || 0;
 
   const columns = [
     {

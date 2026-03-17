@@ -8,6 +8,8 @@ interface ImageUploaderProps {
     value?: UploadFile[];
     onChange?: (fileList: UploadFile[]) => void;
     maxCount?: number;
+    referenceType?: string;
+    referenceId?: string;
 }
 
 const getBase64 = (file: RcFile): Promise<string> =>
@@ -18,7 +20,13 @@ const getBase64 = (file: RcFile): Promise<string> =>
         reader.onerror = (error) => reject(error);
     });
 
-const ImageUploader: React.FC<ImageUploaderProps> = ({ value = [], onChange, maxCount = 5 }) => {
+const ImageUploader: React.FC<ImageUploaderProps> = ({ 
+    value = [], 
+    onChange, 
+    maxCount = 5,
+    referenceType = 'PRODUCT',
+    referenceId = 'TEMP'
+}) => {
     const [previewOpen, setPreviewOpen] = useState(false);
     const [previewImage, setPreviewImage] = useState('');
     const [previewTitle, setPreviewTitle] = useState('');
@@ -35,7 +43,18 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ value = [], onChange, max
     };
 
     const handleChange: UploadProps['onChange'] = ({ fileList: newFileList }) => {
-        onChange?.(newFileList);
+        // 업로드 성공 시 반환된 fileId를 uid로 설정
+        const processedList = newFileList.map(file => {
+            if (file.status === 'done' && file.response && file.response.data) {
+                return {
+                    ...file,
+                    uid: file.response.data.fileId,
+                    url: file.response.data.path // 또는 풀 URL
+                };
+            }
+            return file;
+        });
+        onChange?.(processedList);
     };
 
     const uploadButton = (
@@ -48,12 +67,18 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ value = [], onChange, max
     return (
         <>
             <Upload
+                action="/api/v1/files/upload"
+                data={{
+                    referenceType,
+                    referenceId
+                }}
+                name="file"
                 listType="picture-card"
                 fileList={value}
                 onPreview={handlePreview}
                 onChange={handleChange}
                 maxCount={maxCount}
-                beforeUpload={() => false} // Prevent auto upload, handle manually or just store file
+                withCredentials={true}
             >
                 {value.length >= maxCount ? null : uploadButton}
             </Upload>

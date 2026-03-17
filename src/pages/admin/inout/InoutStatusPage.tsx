@@ -36,8 +36,8 @@ const InoutStatusPage: React.FC = () => {
     enabled: !!selectedIoCode && detailModalOpen,
   });
 
-  const list = data?.data?.content || [];
-  const total = data?.data?.totalElements || 0;
+  const list = data?.content || [];
+  const total = data?.totalElements || 0;
 
   const showDetails = (ioCode: string) => {
     setSelectedIoCode(ioCode);
@@ -180,7 +180,7 @@ const InoutStatusPage: React.FC = () => {
         open={detailModalOpen}
         ioCode={selectedIoCode}
         onCancel={() => setDetailModalOpen(false)}
-        details={detailData?.data || []}
+        details={detailData || []}
         loading={detailLoading}
       />
     </Space>

@@ -25,7 +25,8 @@ const ProductList: React.FC = () => {
         page: 1,
         size: 10,
         // ADMIN은 로그인 시 자신의 siteCd만 조회. MASTER/SCM은 초기화 없음('')
-        siteCd: member?.role === 'ROLE_ADMIN' ? member.siteCd : ''
+        siteCd: member?.role === 'ROLE_ADMIN' ? member.siteCd : '',
+        searchType: 'ALL'
     });
 
 
@@ -219,7 +220,7 @@ const ProductList: React.FC = () => {
             <Space orientation="vertical" size="large" style={{ width: '100%' }}>
                 <SearchFilterBar
                     onSearch={() => handleSearch(searchParams)}
-                    onReset={() => setSearchParams({ page: 1, size: 10 })}
+                    onReset={() => setSearchParams({ page: 1, size: 10, searchType: 'ALL' })}
                     pageSize={searchParams.size}
                     onPageSizeChange={(size) => setSearchParams({ ...searchParams, size, page: 1 })}
                 >
@@ -234,11 +235,14 @@ const ProductList: React.FC = () => {
                         maxTagCount="responsive"
                     />
                     <Select
-                        defaultValue="NAME"
+                        defaultValue="ALL"
+                        value={searchParams.searchType || 'ALL'}
                         style={{ width: 120 }}
                         onChange={(value) => setSearchParams({ ...searchParams, searchType: value })}
                     >
+                        <Select.Option value="ALL">전체</Select.Option>
                         <Select.Option value="NAME">상품명</Select.Option>
+                        <Select.Option value="BRAND">브랜드명</Select.Option>
                         <Select.Option value="CODE">상품코드</Select.Option>
                     </Select>
                     <Input
