@@ -85,6 +85,7 @@ export interface ProductOption {
 }
 
 export interface ProductImage {
+    fileId?: string;
     imageUrl: string;
     type: 'MAIN' | 'DETAIL';
     displayOrder: number;

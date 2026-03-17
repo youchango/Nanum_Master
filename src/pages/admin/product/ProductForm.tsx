@@ -42,7 +42,7 @@ const ProductForm: React.FC = () => {
             const detailImages = productData.images?.filter((img: any) => img.type === 'DETAIL') || [];
 
             const thumbnail = mainImage ? [{
-                uid: mainImage.imageUrl,
+                uid: mainImage.fileId, // fileId 보존
                 name: 'thumbnail',
                 status: 'done',
                 url: mainImage.imageUrl,
@@ -52,8 +52,8 @@ const ProductForm: React.FC = () => {
 
             // Transform images for Uploader
             const images = detailImages.map((img: any) => ({
-                uid: img.imageUrl,
-                name: 'image',
+                uid: img.fileId, // fileId를 uid로 보존
+                name: img.imageUrl.split('/').pop(),
                 status: 'done',
                 url: img.imageUrl,
                 type: img.type,
@@ -103,12 +103,14 @@ const ProductForm: React.FC = () => {
     const onFinish = (values: any) => {
         // Transform Data for API
         const thumbnailPayload = values.thumbnail?.[0] ? {
+            fileId: values.thumbnail[0].uid.startsWith('rc-upload') ? null : values.thumbnail[0].uid,
             imageUrl: values.thumbnail[0].url || values.thumbnail[0].response?.url,
             type: 'MAIN',
             displayOrder: 0
         } : null;
 
         const detailImagesPayload = values.images?.map((img: any, index: number) => ({
+            fileId: img.uid.startsWith('rc-upload') ? null : img.uid,
             imageUrl: img.url || img.response?.url,
             type: 'DETAIL',
             displayOrder: index + 1
@@ -123,11 +125,16 @@ const ProductForm: React.FC = () => {
             ...values,
             images: apiImages,
             optionYn: values.optionYn || 'N',
-            // Options are already in correct format from OptionManager
+            options: values.options?.map((opt: any) => {
+                const newOpt = { ...opt };
+                delete newOpt.stockQuantity; // 옵션 재고 보호
+                return newOpt;
+            })
         };
         // 불필요한 필드 제거
         delete payload.thumbnail;
         delete payload.thumbnailUrl;
+        delete payload.stockQuantity; // 단품 재고 보호
         mutation.mutate(payload);
     };
 
@@ -296,7 +303,20 @@ const ProductForm: React.FC = () => {
                                                 <Card title="옵션 목록" style={{ marginTop: 16 }}>
                                                     <OptionManager />
                                                 </Card>
-                                            ) : null
+                                            ) : (
+                                                <Card title="재고 관리" style={{ marginTop: 16 }}>
+                                                    <Form.Item name="stockQuantity" label="현재 재고">
+                                                        <InputNumber
+                                                            disabled
+                                                            formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                                            style={{ width: 140 }}
+                                                        />
+                                                    </Form.Item>
+                                                    <Typography.Text type="secondary" style={{ fontSize: '12px' }}>
+                                                        * 단품 상품의 재고는 입출고 관리 메뉴에서 변경할 수 있습니다.
+                                                    </Typography.Text>
+                                                </Card>
+                                            )
                                         }
                                     </Form.Item>
                                 </>
