@@ -148,9 +148,10 @@ const ProductSiteList: React.FC = () => {
         },
         {
             title: '카테고리',
-            dataIndex: 'categoryName',
-            key: 'categoryName',
-            width: 150,
+            dataIndex: 'categoryFullName',
+            key: 'categoryFullName',
+            width: 250,
+            render: (text: string) => text || '-',
         },
         {
             title: '상품명',

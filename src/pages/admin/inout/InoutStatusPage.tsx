@@ -3,7 +3,7 @@ import { Table, Card, Input, Select, Button, Space, Typography, Tag, DatePicker 
 import { SearchOutlined, EyeOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import inoutService from '@/services/admin/inout/inoutService';
-import type { InoutSearchDTO, InoutDetailResponse } from '@/services/admin/inout/inoutService';
+import type { InoutSearchDTO, InoutStatusResponse } from '@/services/admin/inout/inoutService';
 import InoutDetailModal from '@/components/admin/inout/InoutDetailModal';
 import dayjs from 'dayjs';
 
@@ -54,10 +54,10 @@ const InoutStatusPage: React.FC = () => {
     },
     {
       title: '입출고 코드',
-      dataIndex: 'displayIoCode',
-      key: 'displayIoCode',
+      dataIndex: 'ioCode',
+      key: 'ioCode',
       width: 150,
-      render: (text: string, record: InoutDetailResponse) => (
+      render: (text: string, record: any) => (
         <Button type="link" onClick={() => showDetails(record.ioCode)} style={{ padding: 0 }}>
           {text}
         </Button>
@@ -81,23 +81,22 @@ const InoutStatusPage: React.FC = () => {
       width: 100,
     },
     {
+      title: '브랜드',
+      dataIndex: 'brandName',
+      key: 'brandName',
+      width: 120,
+    },
+    {
       title: '상품명',
       dataIndex: 'productName',
       key: 'productName',
-      render: (name: string, record: InoutDetailResponse) => (
-        <div>
-          <Text strong>{name}</Text>
-          {record.optionName && <div style={{ fontSize: 12, color: '#888' }}>[{record.optionName}]</div>}
-        </div>
-      ),
+      render: (name: string) => <Text strong>{name}</Text>,
     },
     {
-      title: '수량',
-      dataIndex: 'qty',
-      key: 'qty',
-      width: 80,
-      align: 'right' as const,
-      render: (qty: number) => qty.toLocaleString(),
+      title: '공급자',
+      dataIndex: 'supplierName',
+      key: 'supplierName',
+      width: 150,
     },
     {
       title: '일자',
@@ -109,9 +108,9 @@ const InoutStatusPage: React.FC = () => {
     {
       title: '상세',
       key: 'action',
-      width: 60,
+      width: 80,
       align: 'center' as const,
-      render: (_: any, record: InoutDetailResponse) => (
+      render: (_: any, record: any) => (
         <Button
           type="text"
           icon={<EyeOutlined />}
@@ -165,7 +164,7 @@ const InoutStatusPage: React.FC = () => {
       <Table
         columns={columns}
         dataSource={list}
-        rowKey={(record) => `${record.ioCode}-${record.no}`}
+        rowKey={(record) => record.ioCode}
         loading={isLoading}
         pagination={{
           current: params.page,

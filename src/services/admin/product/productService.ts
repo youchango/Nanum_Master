@@ -43,6 +43,7 @@ export interface Product {
     id: number;
     categoryId: number | null;
     categoryName: string;
+    categoryFullName?: string;
     name: string;
     supplyPrice: number; // 공급가
     mapPrice: number | null; // MAP 가

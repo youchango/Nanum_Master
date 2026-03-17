@@ -32,8 +32,9 @@ const OutboundFormPage: React.FC = () => {
 
     const newItem: SelectedItem = {
       key: key,
-      ioCode: inbound.ioCode,
-      no: inbound.no,
+      inIoCode: inbound.ioCode,
+      inNo: inbound.no,
+      productId: Number(inbound.productId), // String -> Number 변환 확인 (타입 불일치 대비)
       productName: inbound.productName,
       optionName: inbound.optionName,
       brandName: inbound.brandName,
@@ -101,7 +102,7 @@ const OutboundFormPage: React.FC = () => {
         <div>
           <Text strong>{record.productName}</Text>
           {record.optionName && <div style={{ fontSize: 11, color: '#888' }}>[{record.optionName}]</div>}
-          <div style={{ fontSize: 11, color: '#1890ff' }}>{record.ioCode}-{record.no}</div>
+          <div style={{ fontSize: 11, color: '#1890ff' }}>{record.inIoCode}-{record.inNo}</div>
         </div>
       ),
     },
@@ -182,13 +183,13 @@ const OutboundFormPage: React.FC = () => {
             label="출고 유형"
             name="ioCategory"
             rules={[{ required: true, message: '출고 유형을 선택해주세요.' }]}
-            initialValue="OUT_NORMAL"
+            initialValue="일반 출고"
           >
             <Select style={{ width: 220 }}>
-              <Option value="OUT_NORMAL">일반 출고</Option>
-              <Option value="OUT_PROD">생산 출고</Option>
-              <Option value="OUT_RETURN">반환 출고</Option>
-              <Option value="OUT_LOSS">폐기/손실 출고</Option>
+              <Option value="일반 출고">일반 출고</Option>
+              <Option value="생산 출고">생산 출고</Option>
+              <Option value="반환 출고">반환 출고</Option>
+              <Option value="폐기/손실 출고">폐기/손실 출고</Option>
             </Select>
           </Form.Item>
         </Card>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Layout, Menu, Button, Dropdown, theme } from 'antd';
 import {
   MenuFoldOutlined,
@@ -16,10 +16,13 @@ import {
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
-// Logo removed - using text branding instead
 
 const { Sider, Content } = Layout;
 
+/**
+ * 관리자 레이아웃 컴포넌트
+ * 사이드바 메뉴, 헤더 유저 정보, 콘텐츠 영역을 관리합니다.
+ */
 const AdminLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const {
@@ -30,15 +33,11 @@ const AdminLayout: React.FC = () => {
   const location = useLocation();
   const { member, logout } = useAuthStore();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  // 아코디언 메뉴를 위한 상태 (현재 열려있는 메뉴 그룹 키)
+  const [openKeys, setOpenKeys] = useState<string[]>([]);
 
-  // Master Menu Items
-  // Role-based Menu Filtering Logic
+  // 메뉴 항목 정의
   const menuItems = [
-    // Dashboard
     {
       key: '/admin/dashboard',
       label: '대시보드',
@@ -46,17 +45,15 @@ const AdminLayout: React.FC = () => {
       onClick: () => navigate('/admin/dashboard'),
       requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN']
     },
-    // Shop Management
     {
       key: 'shops',
       label: '상점 관리',
-      icon: <AppstoreOutlined />, // Reusing icon or pick another
+      icon: <AppstoreOutlined />,
       requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/shops', label: '상점 목록', onClick: () => navigate('/admin/shops') },
       ],
     },
-    // Member Management
     {
       key: 'members',
       label: '회원 관리',
@@ -67,7 +64,6 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/members/managers', label: '관리자 관리', onClick: () => navigate('/admin/members/managers') },
       ],
     },
-    // Product Management
     {
       key: 'products',
       label: '상품 관리',
@@ -79,7 +75,6 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/products/categories', label: '카테고리 관리', onClick: () => navigate('/admin/products/categories') },
       ],
     },
-    // Order & Delivery
     {
       key: 'orders',
       label: '주문/배송',
@@ -90,7 +85,6 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/delivery', label: '배송 관리', onClick: () => navigate('/admin/delivery') },
       ],
     },
-    // In/Out Management
     {
       key: 'inout',
       label: '입출고 관리',
@@ -102,7 +96,6 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/inout/status', label: '입출고 현황', onClick: () => navigate('/admin/inout/status') },
       ],
     },
-    // Marketing
     {
       key: 'marketing',
       label: '마케팅',
@@ -113,7 +106,6 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/display/popups', label: '팝업 관리', onClick: () => navigate('/admin/display/popups') },
       ],
     },
-    // Customer Service
     {
       key: 'cs',
       label: '고객센터',
@@ -125,7 +117,6 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/contents/faqs', label: 'FAQ', onClick: () => navigate('/admin/contents/faqs') },
       ],
     },
-    // Authority Settings
     {
       key: 'authority',
       label: '메뉴/권한 설정',
@@ -136,7 +127,6 @@ const AdminLayout: React.FC = () => {
         { key: '/admin/manager/menus', label: '메뉴 관리', onClick: () => navigate('/admin/manager/menus') },
       ],
     },
-    // System Settings
     {
       key: 'config',
       label: '시스템 설정',
@@ -149,7 +139,39 @@ const AdminLayout: React.FC = () => {
     },
   ];
 
-  // Filter items based on user role and remove custom 'requiredRoles' prop recursively to prevent React DOM warnings
+  // 페이지 이동 시 스크롤 최상단 고정 및 아코디언 메뉴 상태 동기화
+  useEffect(() => {
+    window.scrollTo(0, 0);
+
+    // 현재 경로에 해당하는 부모 메뉴 그룹 찾기
+    const currentPath = location.pathname;
+    const parentMenu = menuItems.find(item => 
+      item.children?.some(child => child.key === currentPath)
+    );
+    
+    if (parentMenu) {
+      setOpenKeys([parentMenu.key]);
+    }
+  }, [location.pathname]);
+
+  // 아코디언 방식 동작 (하나의 그룹만 열리도록 제어)
+  const onOpenChange = (keys: string[]) => {
+    const latestOpenKey = keys.find((key) => openKeys.indexOf(key) === -1);
+    const rootMenuKeys = menuItems.filter(item => item.children).map(item => item.key);
+    
+    if (latestOpenKey && rootMenuKeys.indexOf(latestOpenKey) === -1) {
+      setOpenKeys(keys);
+    } else {
+      setOpenKeys(latestOpenKey ? [latestOpenKey] : []);
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  // 권한에 따른 메뉴 필터링 및 불필요한 속성 제거
   const filterAndCleanMenuItems = (items: any[]): any[] => {
     return items
       .filter(item => {
@@ -180,13 +202,13 @@ const AdminLayout: React.FC = () => {
           borderRight: '1px solid #f0f0f0',
         }}
       >
-        {/* 1. Top Logo Area + Toggle Button */}
+        {/* 상단 로고 및 토글 버튼 */}
         <div style={{
-          height: 80, // Increased height for better spacing
+          height: 80,
           display: 'flex',
           alignItems: 'center',
           justifyContent: collapsed ? 'center' : 'space-between',
-          padding: '0 24px', // Increased padding
+          padding: '0 24px',
         }}>
           {!collapsed ? (
             <>
@@ -207,17 +229,11 @@ const AdminLayout: React.FC = () => {
                   NANUM
                 </span>
               </div>
-
               <Button
                 type="text"
                 icon={<MenuFoldOutlined />}
                 onClick={() => setCollapsed(!collapsed)}
-                style={{
-                  fontSize: '16px',
-                  width: 32,
-                  height: 32,
-                  color: '#999' // Softer toggle button color
-                }}
+                style={{ fontSize: '16px', width: 32, height: 32, color: '#999' }}
               />
             </>
           ) : (
@@ -225,19 +241,14 @@ const AdminLayout: React.FC = () => {
               type="text"
               icon={<MenuUnfoldOutlined />}
               onClick={() => setCollapsed(!collapsed)}
-              style={{
-                fontSize: '16px',
-                width: 32,
-                height: 32,
-                color: '#999'
-              }}
+              style={{ fontSize: '16px', width: 32, height: 32, color: '#999' }}
             />
           )}
         </div>
 
-        {/* 2. User Info Section */}
+        {/* 사용자 정보 섹션 */}
         <div style={{
-          padding: collapsed ? '16px' : '0 24px 24px 24px', // Adjusted padding
+          padding: collapsed ? '16px' : '0 24px 24px 24px',
           display: 'flex',
           justifyContent: collapsed ? 'center' : 'flex-start',
           borderBottom: '1px solid #f0f0f0',
@@ -261,9 +272,9 @@ const AdminLayout: React.FC = () => {
             }}>
               {!collapsed ? (
                 <>
-                  <span style={{ fontSize: 15, color: '#555', fontWeight: 600 }}> {/* Darker gray, slightly bolder */}
+                  <span style={{ fontSize: 15, color: '#555', fontWeight: 600 }}>
                     {member?.name || '관리자'}
-                    <span style={{ fontSize: 13, color: '#888', fontWeight: 400, marginLeft: 2 }}>님</span> {/* Lighter '님' */}
+                    <span style={{ fontSize: 13, color: '#888', fontWeight: 400, marginLeft: 2 }}>님</span>
                   </span>
                   <CaretDownFilled style={{ fontSize: 10, color: '#aaa', marginTop: 2 }} />
                 </>
@@ -274,17 +285,18 @@ const AdminLayout: React.FC = () => {
           </Dropdown>
         </div>
 
-        {/* 3. Menu Section */}
+        {/* 사이드 메뉴 (아코디언 모드) */}
         <Menu
           mode="inline"
-          defaultSelectedKeys={[location.pathname]}
-          defaultOpenKeys={['members', 'products', 'orders', 'marketing', 'cs', 'config']}
+          selectedKeys={[location.pathname]}
+          openKeys={openKeys}
+          onOpenChange={onOpenChange}
           items={filteredMenuItems}
           style={{ borderRight: 0 }}
         />
       </Sider>
 
-      {/* Content Area */}
+      {/* 콘텐츠 영역 */}
       <Layout>
         <Content
           style={{
@@ -293,7 +305,7 @@ const AdminLayout: React.FC = () => {
             minHeight: 280,
             background: location.pathname === '/admin/dashboard' ? 'transparent' : colorBgContainer,
             borderRadius: location.pathname === '/admin/dashboard' ? 0 : borderRadiusLG,
-            overflow: location.pathname === '/admin/dashboard' ? 'hidden' : 'visible'
+            overflow: location.pathname === '/admin/dashboard' ? 'hidden' : 'auto'
           }}
         >
           <Outlet />

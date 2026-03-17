@@ -88,37 +88,10 @@ const ProductList: React.FC = () => {
         },
         {
             title: '카테고리',
-            dataIndex: 'categoryId',
-            key: 'categoryId',
-            width: 200,
-            render: (categoryIdList: number[], record: Product) => {
-                if (!categories || !categoryIdList || categoryIdList.length === 0) return record.categoryName || '-';
-
-                // Helper function to find a category path
-                const findCategoryPath = (nodes: ProductCategory[], targetId: number, currentPath: string[] = []): string[] | null => {
-                    for (const node of nodes) {
-                        const path = [...currentPath, node.categoryName];
-                        if (node.categoryId === targetId) {
-                            return path;
-                        }
-                        if (node.children && node.children.length > 0) {
-                            const found = findCategoryPath(node.children, targetId, path);
-                            if (found) return found;
-                        }
-                    }
-                    return null;
-                };
-
-                // Assume the last ID in the list is the most specific leaf node
-                const targetCategoryId = categoryIdList[categoryIdList.length - 1];
-                const basePath = findCategoryPath(categories, targetCategoryId);
-
-                if (basePath && basePath.length > 0) {
-                    return basePath.join(' > ');
-                }
-
-                return record.categoryName || '-';
-            }
+            dataIndex: 'categoryFullName',
+            key: 'categoryFullName',
+            width: 250,
+            render: (text: string) => text || '-',
         },
         {
             title: '상품명',

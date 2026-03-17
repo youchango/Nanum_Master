@@ -55,7 +55,7 @@ const InoutDetailModal: React.FC<InoutDetailModalProps> = ({ open, ioCode, onCan
       render: (val: number) => val.toLocaleString(),
     },
     {
-      title: '비고/메모',
+      title: '메모',
       dataIndex: 'memo',
       key: 'memo',
     }
@@ -71,7 +71,7 @@ const InoutDetailModal: React.FC<InoutDetailModalProps> = ({ open, ioCode, onCan
     >
       {masterInfo && (
         <Descriptions bordered size="small" column={2}>
-          <Descriptions.Item label="전표 코드">{masterInfo.ioCode}</Descriptions.Item>
+          <Descriptions.Item label="입출고 코드">{masterInfo.ioCode}</Descriptions.Item>
           <Descriptions.Item label="유형">
             <Tag color={masterInfo.ioType === 'IN' ? 'blue' : 'orange'}>
               {masterInfo.ioType === 'IN' ? '입고' : '출고'} ({masterInfo.ioCategory})
@@ -82,7 +82,7 @@ const InoutDetailModal: React.FC<InoutDetailModalProps> = ({ open, ioCode, onCan
         </Descriptions>
       )}
 
-      <Divider orientation="left">상세 품목 목록</Divider>
+      <Divider titlePlacement="left">상세 품목 목록</Divider>
 
       <Table
         size="small"

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Space, Typography, Form, Select, Button, Table, InputNumber, message } from 'antd';
+import { Card, Space, Typography, Form, Select, Button, Table, InputNumber, Input, App } from 'antd';
 import { DeleteOutlined, PlusOutlined, SaveOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import ProductSearchModal from '@/components/admin/inout/ProductSearchModal';
@@ -22,6 +22,7 @@ interface SelectedItem extends InboundItem {
 const InboundFormPage: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
+  const { message } = App.useApp();
   const { member } = useAuthStore();
 
   const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
@@ -76,6 +77,13 @@ const InboundFormPage: React.FC = () => {
     ));
   };
 
+  // 메모 변경
+  const updateMemo = (key: string, memo: string) => {
+    setSelectedItems(selectedItems.map(item =>
+      item.key === key ? { ...item, memo } : item
+    ));
+  };
+
   // 등록 처리
   const onFinish = async (values: any) => {
     if (selectedItems.length === 0) {
@@ -87,7 +95,10 @@ const InboundFormPage: React.FC = () => {
       const request: InboundRequest = {
         ioCategory: values.ioCategory,
         managerCode: member?.managerCode || '',
-        items: selectedItems.map(({ key, currentStock, ...rest }) => rest),
+        items: selectedItems.map(({ key, currentStock, ...rest }) => ({
+          ...rest,
+          memo: rest.memo || values.memo // 개별 메모가 없으면 기본 비고 사용 가능 (필요시)
+        })),
       };
 
       await inoutService.registerInbound(request);
@@ -124,7 +135,7 @@ const InboundFormPage: React.FC = () => {
     {
       title: '입고 수량',
       key: 'qty',
-      width: 150,
+      width: 120,
       render: (_: any, record: SelectedItem) => (
         <InputNumber
           min={1}
@@ -135,9 +146,21 @@ const InboundFormPage: React.FC = () => {
       ),
     },
     {
+      title: '메모',
+      key: 'memo',
+      width: 200,
+      render: (_: any, record: SelectedItem) => (
+        <Input
+          placeholder="메모 입력"
+          value={record.memo}
+          onChange={(e) => updateMemo(record.key, e.target.value)}
+        />
+      ),
+    },
+    {
       title: '삭제',
       key: 'action',
-      width: 80,
+      width: 60,
       align: 'center' as const,
       render: (_: any, record: SelectedItem) => (
         <Button
@@ -172,12 +195,12 @@ const InboundFormPage: React.FC = () => {
             label="입고 유형"
             name="ioCategory"
             rules={[{ required: true, message: '입고 유형을 선택해주세요.' }]}
-            initialValue="IN_NORMAL"
+            initialValue="일반 입고"
           >
             <Select style={{ width: 200 }}>
-              <Option value="IN_NORMAL">일반 입고</Option>
-              <Option value="IN_PROD">생산 입고</Option>
-              <Option value="IN_RETURN">반품 입고</Option>
+              <Option value="일반 입고">일반 입고</Option>
+              <Option value="생산 입고">생산 입고</Option>
+              <Option value="반품 입고">반품 입고</Option>
             </Select>
           </Form.Item>
         </Card>

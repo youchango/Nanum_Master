@@ -48,6 +48,8 @@ export interface InoutDetailResponse {
   brandName: string;
   qty: number;
   realQty: number;
+  productId: number;
+  optionId?: number;
   memo: string;
   inIoCode: string;
   inNo: number;

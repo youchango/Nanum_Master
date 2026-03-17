@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Tabs, Table, InputNumber, Input, Button, App, Space, Typography, Tag, Card } from 'antd';
+import { Modal, Tabs, Table, InputNumber, Input, Button, App, Space, Typography, Tag, Card, Select } from 'antd';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import inoutService from '@/services/admin/inout/inoutService';
 import type { InboundRequest } from '@/services/admin/inout/inoutService';
@@ -32,6 +32,7 @@ const StockManagerModal: React.FC<StockManagerModalProps> = ({
     const { message } = App.useApp();
     const { member } = useAuthStore();
     const [activeTab, setActiveTab] = useState('inbound');
+    const [ioCategory, setIoCategory] = useState('일반 입고');
     const [selectedItems, setSelectedItems] = useState<any[]>([]);
     const [inboundData, setInboundData] = useState<any[]>([]);
     const [page, setPage] = useState(1);
@@ -81,6 +82,7 @@ const StockManagerModal: React.FC<StockManagerModalProps> = ({
                 }]);
             }
             setSelectedItems([]);
+            setIoCategory('일반 입고');
         }
     }, [open, options, optionYn, productId, productName]);
 
@@ -100,7 +102,7 @@ const StockManagerModal: React.FC<StockManagerModalProps> = ({
         }
 
         const payload: InboundRequest = {
-            ioCategory: 'NORMAL_IN', // 일반입고
+            ioCategory: ioCategory, // 선택된 한글 명칭 사용
             managerCode: member?.managerCode || '', // 현재 로그인된 관리자 코드 연동
             items: itemsToSubmit.map(item => ({
                 productId: productId,
@@ -163,11 +165,11 @@ const StockManagerModal: React.FC<StockManagerModalProps> = ({
             )
         },
         {
-            title: '비고',
+            title: '메모',
             key: 'memo',
             render: (_: any, record: any) => (
                 <Input
-                    placeholder="비고 입력"
+                    placeholder="메모 입력"
                     value={record.memo}
                     onChange={(e) => handleMemoChange(optionYn === 'Y' ? record.optionId : record.productId, e.target.value)}
                 />
@@ -195,7 +197,7 @@ const StockManagerModal: React.FC<StockManagerModalProps> = ({
             render: (val: number) => <Tag color="blue">+{val.toLocaleString()}</Tag>
         },
         { title: '공급자', dataIndex: 'supplierName', key: 'supplierName' },
-        { title: '비고', dataIndex: 'memo', key: 'memo' },
+        { title: '메모', dataIndex: 'memo', key: 'memo' },
     ];
 
     const tabItems = [
@@ -205,9 +207,24 @@ const StockManagerModal: React.FC<StockManagerModalProps> = ({
             children: (
                 <>
                     <Card size="small" style={{ marginBottom: 16, backgroundColor: '#f0f2f5' }}>
-                        <Space direction="vertical" size={0} style={{ width: '100%' }}>
-                            <Text type="secondary">입고할 품목을 체크하고 입고 수량을 입력해주세요.</Text>
-                            <Text type="danger" style={{ fontSize: '12px' }}>* 0개는 입고할 수 없습니다.</Text>
+                        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+                            <Space align="center">
+                                <Text strong>입고 유형:</Text>
+                                <Select
+                                    value={ioCategory}
+                                    onChange={setIoCategory}
+                                    style={{ width: 150 }}
+                                    size="small"
+                                >
+                                    <Select.Option value="일반 입고">일반 입고</Select.Option>
+                                    <Select.Option value="생산 입고">생산 입고</Select.Option>
+                                    <Select.Option value="반품 입고">반품 입고</Select.Option>
+                                </Select>
+                            </Space>
+                            <Space direction="vertical" size={2}>
+                                <Text type="secondary" style={{ fontSize: 13 }}>입고할 품목을 체크하고 입고 수량을 입력해주세요.</Text>
+                                <Text type="danger" style={{ fontSize: '12px' }}>* 0개는 입고할 수 없습니다.</Text>
+                            </Space>
                         </Space>
                     </Card>
                     <Table
@@ -260,10 +277,10 @@ const StockManagerModal: React.FC<StockManagerModalProps> = ({
             width={900}
             destroyOnHidden
         >
-            <Tabs 
-                activeKey={activeTab} 
-                onChange={setActiveTab} 
-                centered 
+            <Tabs
+                activeKey={activeTab}
+                onChange={setActiveTab}
+                centered
                 items={tabItems}
             />
         </Modal>

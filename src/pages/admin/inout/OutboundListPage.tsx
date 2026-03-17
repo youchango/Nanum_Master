@@ -75,7 +75,7 @@ const OutboundListPage: React.FC = () => {
       key: 'qty',
       width: 80,
       align: 'right' as const,
-      render: (qty: number) => qty.toLocaleString(),
+      render: (qty: number) => (qty || 0).toLocaleString(),
     },
     {
       title: '출고일자',

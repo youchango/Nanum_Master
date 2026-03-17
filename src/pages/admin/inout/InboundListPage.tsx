@@ -86,7 +86,7 @@ const InboundListPage: React.FC = () => {
       dataIndex: 'qty',
       key: 'qty',
       align: 'right' as const,
-      render: (qty: number) => <Text strong>{qty.toLocaleString()}</Text>,
+      render: (qty: number) => <Text strong>{(qty || 0).toLocaleString()}</Text>,
     },
     {
       title: '입고일자',
