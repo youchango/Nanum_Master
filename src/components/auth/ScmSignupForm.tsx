@@ -14,7 +14,7 @@ const ScmSignupForm: React.FC = () => {
     const [currentStep, setCurrentStep] = useState(0);
     const [loading, setLoading] = useState(false);
     const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
-    const [postcodeTarget, setPostcodeTarget] = useState<'scm' | 'shipping' | 'return'>('scm');
+    const [postcodeTarget, setPostcodeTarget] = useState<'scm'>('scm');
 
     // Handle Daum Postcode
     const handleComplete = (data: any) => {
@@ -36,21 +36,11 @@ const ScmSignupForm: React.FC = () => {
                 scmZipcode: data.zonecode,
                 scmAddr1: fullAddress
             });
-        } else if (postcodeTarget === 'shipping') {
-            form.setFieldsValue({
-                shippingZipcode: data.zonecode,
-                shippingAddr1: fullAddress
-            });
-        } else if (postcodeTarget === 'return') {
-            form.setFieldsValue({
-                returnZipcode: data.zonecode,
-                returnAddr1: fullAddress
-            });
         }
         setIsPostcodeOpen(false);
     };
 
-    const openPostcode = (target: 'scm' | 'shipping' | 'return') => {
+    const openPostcode = (target: 'scm') => {
         setPostcodeTarget(target);
         setIsPostcodeOpen(true);
     };
@@ -209,48 +199,13 @@ const ScmSignupForm: React.FC = () => {
                     </Form.Item>
                 </>
             )
-        },
-        {
-            title: '배송/반품',
-            content: (
-                <>
-                    <Divider titlePlacement="left" plain>배송지 정보</Divider>
-                    <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
-                        <Form.Item name="shippingZipcode" label="우편번호">
-                            <Input readOnly placeholder="우편번호" />
-                        </Form.Item>
-                        <Button onClick={() => openPostcode('shipping')}>주소 검색</Button>
-                    </Space>
-                    <Form.Item name="shippingAddr1" label="주소">
-                        <Input readOnly placeholder="기본 주소" />
-                    </Form.Item>
-                    <Form.Item name="shippingAddr2" label="상세 주소">
-                        <Input placeholder="상세 주소" />
-                    </Form.Item>
-
-                    <Divider titlePlacement="left" plain>반품지 정보</Divider>
-                    <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
-                        <Form.Item name="returnZipcode" label="우편번호">
-                            <Input readOnly placeholder="우편번호" />
-                        </Form.Item>
-                        <Button onClick={() => openPostcode('return')}>주소 검색</Button>
-                    </Space>
-                    <Form.Item name="returnAddr1" label="주소">
-                        <Input readOnly placeholder="기본 주소" />
-                    </Form.Item>
-                    <Form.Item name="returnAddr2" label="상세 주소">
-                        <Input placeholder="상세 주소" />
-                    </Form.Item>
-                </>
-            )
         }
     ];
 
     const stepFields = [
         ['managerId', 'password', 'confirmPassword', 'managerName', 'managerEmail'],
         ['supplierName', 'scmType', 'scmCeo', 'scmCorp', 'scmBsn', 'scmZipcode', 'scmAddr1'],
-        ['scmBankName', 'scmBankAccountNum', 'scmBankAccountName'],
-        ['shippingZipcode', 'shippingAddr1', 'returnZipcode', 'returnAddr1']
+        ['scmBankName', 'scmBankAccountNum', 'scmBankAccountName']
     ];
 
     const next = async () => {

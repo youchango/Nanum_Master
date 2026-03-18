@@ -61,6 +61,22 @@ export interface Product {
     deleteYn: string;
     sitePrices: ProductSitePrice[];
     options?: ProductOption[]; // 원본 옵션 데이터 배열
+
+    // 신규 정책 필드
+    reviewYn?: string;
+    deliveryWay?: string;
+    deliveryArea?: string;
+    deliveryType?: string;
+    bundleShippingYn?: string;
+    deliveryPolicyType?: string;
+    deliveryMinOrderFee?: number;
+    outboundShipmentCode?: string;
+    inboundShipmentCode?: string;
+    deliveryFee?: number;
+    returnFee?: number;
+    exchangeFee?: number;
+    deliveryIslandYn?: string;
+    deliveryIslandFee?: number;
 }
 
 export interface ProductListResponse {
@@ -68,9 +84,13 @@ export interface ProductListResponse {
     totalCount: number;
 }
 
+import type { Shipment } from '@/services/admin/product/shipmentService';
+
 export interface ProductDetail extends Omit<Product, 'categoryName'> {
     options: ProductOption[];
     images: ProductImage[];
+    outboundShipment?: Shipment;
+    inboundShipment?: Shipment;
 }
 
 export interface ProductOption {
