@@ -8,6 +8,8 @@ import dayjs from 'dayjs';
 import TableActionButtons from '@/components/common/TableActionButtons';
 import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
+import { useAuthStore } from '@/store/useAuthStore';
+import SiteTab from '@/components/common/SiteTab';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -28,8 +30,11 @@ const BannerListPage: React.FC = () => {
     const [queryType, setQueryType] = useState<string>('title');
     const [queryKeyword, setQueryKeyword] = useState<string>('');
 
-    const [pageSize, setPageSize] = useState<number>(20); // 100개씩 보기 (요청사항)
+    const [pageSize, setPageSize] = useState<number>(20); 
     const [currentPage, setCurrentPage] = useState<number>(1);
+    const [activeTab, setActiveTab] = useState<string>(''); // 사이트 탭 상태 추가 (전체: "")
+
+    const { member } = useAuthStore();
 
     // Create Mode
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -43,7 +48,7 @@ const BannerListPage: React.FC = () => {
     const [editingId, setEditingId] = useState<number | null>(null);
 
     const { data: bannerData, isLoading } = useQuery({
-        queryKey: ['bannerList', currentPage, pageSize, queryDateRange, queryUseYn, queryType, queryKeyword],
+        queryKey: ['bannerList', currentPage, pageSize, queryDateRange, queryUseYn, queryType, queryKeyword, activeTab],
         queryFn: () => bannerService.getList({
             page: currentPage,
             size: pageSize,
@@ -51,12 +56,14 @@ const BannerListPage: React.FC = () => {
             searchEndDate: queryDateRange?.[1] ? queryDateRange[1].format('YYYY-MM-DD') : undefined,
             searchUseYn: queryUseYn,
             searchType: queryType,
-            searchKeyword: queryKeyword
+            searchKeyword: queryKeyword,
+            siteCd: activeTab || undefined
         }),
         select: (res) => {
             return res.data.data;
         }
     });
+
 
     const onSearch = () => {
         setCurrentPage(1);
@@ -123,6 +130,17 @@ const BannerListPage: React.FC = () => {
             return;
         }
 
+        // siteCd 결정 로직
+        let siteCd = member?.siteCd;
+        if ((member?.type === 'MASTER' || member?.type === 'SCM') && activeTab) {
+            siteCd = activeTab;
+        }
+
+        if (!siteCd && !activeTab) {
+            message.error('전체 탭에서는 등록할 수 없습니다. 사이트 탭을 선택해주세요.');
+            return;
+        }
+
         const formData = new FormData();
         formData.append('title', values.title || '');
         formData.append('bannerType', values.bannerType || 'MAIN_TOP');
@@ -130,6 +148,7 @@ const BannerListPage: React.FC = () => {
         formData.append('linkUrl', values.linkUrl || '');
         formData.append('deviceType', 'ALL');
         formData.append('sortOrder', (values.sortOrder || 1).toString());
+        formData.append('siteCd', siteCd || '');
 
         formData.append('startDatetime', dayjs(values.period[0]).format('YYYY-MM-DDTHH:mm'));
         formData.append('endDatetime', dayjs(values.period[1]).format('YYYY-MM-DDTHH:mm'));
@@ -155,6 +174,15 @@ const BannerListPage: React.FC = () => {
         formData.append('sortOrder', (values.sortOrder || 1).toString());
         formData.append('deviceType', 'ALL');
 
+        // siteCd 유지 또는 변경 (수정시에도 권한 로직 적용)
+        let siteCd = member?.siteCd;
+        if ((member?.type === 'MASTER' || member?.type === 'SCM') && activeTab) {
+            siteCd = activeTab;
+        }
+        if (siteCd) {
+            formData.append('siteCd', siteCd);
+        }
+
         if (values.period) {
             formData.append('startDatetime', dayjs(values.period[0]).format('YYYY-MM-DDTHH:mm'));
             formData.append('endDatetime', dayjs(values.period[1]).format('YYYY-MM-DDTHH:mm'));
@@ -179,7 +207,8 @@ const BannerListPage: React.FC = () => {
             linkUrl: record.linkUrl,
             sortOrder: record.sortOrder,
             useYn: record.useYn,
-            period: [dayjs(record.startDatetime), dayjs(record.endDatetime)]
+            period: [dayjs(record.startDatetime), dayjs(record.endDatetime)],
+            siteCd: record.siteCd
         });
         setIsEditModalOpen(true);
     };
@@ -259,6 +288,14 @@ const BannerListPage: React.FC = () => {
             title={<Title level={2} style={{ margin: 0 }}>배너 관리</Title>}
             extra={<Button type="primary" icon={<PictureOutlined />} onClick={() => setIsModalOpen(true)}>배너 등록</Button>}
         >
+
+            <SiteTab
+                value={activeTab}
+                onChange={(key) => {
+                    setActiveTab(key);
+                    setCurrentPage(1);
+                }}
+            />
 
             {/* Search Filter Area */}
             <SearchFilterBar

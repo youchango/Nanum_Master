@@ -8,11 +8,13 @@ export interface BannerSearchDTO {
     searchStartDate?: string;
     searchEndDate?: string;
     searchUseYn?: string;
+    siteCd?: string;
 }
 
 export interface BannerDTO {
     bannerId: number;
     title: string;
+    siteCd?: string;
     bannerType: string;
     linkType?: string;
     linkUrl?: string; // or linkType
