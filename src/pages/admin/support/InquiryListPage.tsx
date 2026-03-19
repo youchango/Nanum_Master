@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Input, Modal, Form, Tag, Descriptions, message, Space, DatePicker, Select, Typography } from 'antd';
+import { App, Card, Button, Input, Modal, Form, Tag, Descriptions, Space, DatePicker, Select, Typography, Divider } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { CommentOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -9,12 +9,15 @@ import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 
 import SiteTab from '@/components/common/SiteTab';
+import ProductDetailModal from '@/components/admin/product/ProductDetailModal';
 
 const { TextArea } = Input;
 const { RangePicker } = DatePicker;
 const { Option } = Select;
+    
 
 const InquiryListPage: React.FC = () => {
+    const { message } = App.useApp();
     const queryClient = useQueryClient();
 
     // UI States
@@ -35,6 +38,8 @@ const InquiryListPage: React.FC = () => {
 
     const [selectedInquiry, setSelectedInquiry] = useState<any>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+    const [viewProductId, setViewProductId] = useState<number | null>(null);
     const [form] = Form.useForm();
 
     const { data: inquiryData, isLoading } = useQuery({
@@ -42,8 +47,8 @@ const InquiryListPage: React.FC = () => {
         queryFn: () => inquiryService.getList({
             page: currentPage,
             size: pageSize,
-            searchStartDate: queryDateRange?.[0] ? queryDateRange[0].format('YYYY-MM-DD') : undefined,
-            searchEndDate: queryDateRange?.[1] ? queryDateRange[1].format('YYYY-MM-DD') : undefined,
+            startDate: queryDateRange?.[0] ? queryDateRange[0].format('YYYY-MM-DD') : undefined,
+            endDate: queryDateRange?.[1] ? queryDateRange[1].format('YYYY-MM-DD') : undefined,
             status: queryStatus === 'ALL' ? undefined : queryStatus,
             searchType: queryType === 'ALL' ? undefined : queryType,
             keyword: queryKeyword,
@@ -192,13 +197,13 @@ const InquiryListPage: React.FC = () => {
                     onChange={setInputDateRange}
                     placeholder={['시작일', '종료일']}
                 />
-                <Select 
-                    value={inputStatus} 
+                <Select
+                    value={inputStatus}
                     onChange={(val) => {
                         setInputStatus(val);
                         setQueryStatus(val); // 즉각 반영
                         setCurrentPage(1);
-                    }} 
+                    }}
                     style={{ width: 120 }}
                 >
                     <Option value="ALL">전체상태</Option>
@@ -226,7 +231,7 @@ const InquiryListPage: React.FC = () => {
             <CommonTable
                 columns={columns}
                 dataSource={inquiryData?.list || []}
-                rowKey="inquiryId"
+                rowKey="id"
                 loading={isLoading}
                 currentPage={currentPage}
                 pageSize={pageSize}
@@ -243,15 +248,30 @@ const InquiryListPage: React.FC = () => {
                 centered
             >
                 {selectedInquiry && (
-                    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                    <Space
+                        orientation="vertical"
+                        style={{ width: '100%' }}
+                        size="middle"
+                    >
+                        <Divider titlePlacement="left" styles={{ content: { margin: 0 } }}>문의 상세 정보</Divider>
                         <Descriptions bordered column={2} size="small">
                             <Descriptions.Item label="구분">{selectedInquiry.typeDesc || '-'}</Descriptions.Item>
-                            <Descriptions.Item label="사이트">{selectedInquiry.siteCd || '-'}</Descriptions.Item>
-                            <Descriptions.Item label="작성자">{selectedInquiry.writerName} ({selectedInquiry.writerCode})</Descriptions.Item>
+                            <Descriptions.Item label="사이트">{selectedInquiry.shopName || selectedInquiry.siteCd || '-'}</Descriptions.Item>
                             <Descriptions.Item label="등록일">{dayjs(selectedInquiry.createdAt).format('YYYY-MM-DD HH:mm')}</Descriptions.Item>
+                            <Descriptions.Item label="상품명">
+                                {selectedInquiry.productId ? (
+                                    <Typography.Link onClick={() => {
+                                        setViewProductId(selectedInquiry.productId);
+                                        setIsProductModalOpen(true);
+                                    }}>
+                                        {selectedInquiry.productName || `상품 ID: ${selectedInquiry.productId}`}
+                                    </Typography.Link>
+                                ) : '-'}
+                            </Descriptions.Item>
+                            <Descriptions.Item label="주문명" span={2}>{selectedInquiry.orderName || selectedInquiry.orderNo || '-'}</Descriptions.Item>
                             <Descriptions.Item label="제목" span={2}>{selectedInquiry.title}</Descriptions.Item>
                             <Descriptions.Item label="내용" span={2}>
-                                <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 200, overflow: 'auto' }}>
+                                <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 200, overflow: 'auto', margin: 0 }}>
                                     {selectedInquiry.content}
                                 </pre>
                             </Descriptions.Item>
@@ -272,6 +292,12 @@ const InquiryListPage: React.FC = () => {
                     </Space>
                 )}
             </Modal>
+
+            <ProductDetailModal
+                visible={isProductModalOpen}
+                onCancel={() => setIsProductModalOpen(false)}
+                productId={viewProductId}
+            />
         </Card>
     );
 };

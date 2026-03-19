@@ -5,8 +5,8 @@ export interface InquirySearchDTO {
     size?: number;
     keyword?: string;
     searchType?: string;
-    searchStartDate?: string;
-    searchEndDate?: string;
+    startDate?: string;
+    endDate?: string;
     status?: string; // WAIT, COMPLETE (백엔드 Enum 명칭 확인 가이드: WAIT이 맞음)
     siteCd?: string;
 }
@@ -24,7 +24,9 @@ export interface InquiryDTO {
     statusDesc: string;
     writerCode: string;
     writerName: string;
-    isSecret: boolean;
+    productName?: string;
+    orderName?: string;
+    isSecret: string;
     siteCd: string;
     createdAt: string;
     answeredAt?: string;

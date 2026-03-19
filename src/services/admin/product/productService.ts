@@ -45,6 +45,8 @@ export interface Product {
     categoryName: string;
     categoryFullName?: string;
     name: string;
+    brandName?: string;
+    description?: string;
     supplyPrice: number; // 공급가
     mapPrice: number | null; // MAP 가
     retailPrice: number; // 소비자가
@@ -86,7 +88,7 @@ export interface ProductListResponse {
 
 import type { Shipment } from '@/services/admin/product/shipmentService';
 
-export interface ProductDetail extends Omit<Product, 'categoryName'> {
+export interface ProductDetail extends Product {
     options: ProductOption[];
     images: ProductImage[];
     outboundShipment?: Shipment;
