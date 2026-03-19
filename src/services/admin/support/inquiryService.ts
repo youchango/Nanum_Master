@@ -3,33 +3,39 @@ import apiClient from '@/services/apiClient';
 export interface InquirySearchDTO {
     page?: number;
     size?: number;
-    searchKeyword?: string;
+    keyword?: string;
     searchType?: string;
     searchStartDate?: string;
     searchEndDate?: string;
-    searchStatus?: string; // WAITING, COMPLETE
+    status?: string; // WAIT, COMPLETE (백엔드 Enum 명칭 확인 가이드: WAIT이 맞음)
+    siteCd?: string;
 }
 
 export interface InquiryDTO {
-    inquiryId: number;
-    memberId: number;
-    inquiryTypeCode?: number;
-    typeCode?: { codeId: number; codeName: string }; // Lazy loaded relation
+    id: number;
+    type: string;
+    typeDesc: string;
+    productId?: number;
+    orderNo?: string;
     title: string;
     content: string;
     answer?: string;
-    inquiryStatus: string; // WAITING, COMPLETE
-    writerName?: string;
-    answererName?: string;
+    status: string; // WAIT, COMPLETE
+    statusDesc: string;
+    writerCode: string;
+    writerName: string;
+    isSecret: boolean;
+    siteCd: string;
     createdAt: string;
     answeredAt?: string;
+    answererCode?: string;
 }
 
 export const inquiryService = {
     getList: (params: InquirySearchDTO) => {
         return apiClient.get('/admin/inquiries', { params });
     },
-    reply: (inquiryId: number, answer: string) => {
-        return apiClient.post(`/admin/inquiries/${inquiryId}/answer`, { answer });
+    reply: (id: number, answer: string) => {
+        return apiClient.post(`/admin/inquiries/${id}/reply`, { answer });
     }
 };
