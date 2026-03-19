@@ -113,8 +113,7 @@ const AdminLayout: React.FC = () => {
       requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
         { key: '/admin/inquiries', label: '1:1 문의', onClick: () => navigate('/admin/inquiries') },
-        { key: '/admin/contents/notices', label: '공지사항', onClick: () => navigate('/admin/contents/notices') },
-        { key: '/admin/contents/faqs', label: 'FAQ', onClick: () => navigate('/admin/contents/faqs') },
+        { key: '/admin/contents/notices', label: '공지사항 / FAQ', onClick: () => navigate('/admin/contents/notices') },
       ],
     },
     {
@@ -145,10 +144,10 @@ const AdminLayout: React.FC = () => {
 
     // 현재 경로에 해당하는 부모 메뉴 그룹 찾기
     const currentPath = location.pathname;
-    const parentMenu = menuItems.find(item => 
+    const parentMenu = menuItems.find(item =>
       item.children?.some(child => child.key === currentPath)
     );
-    
+
     if (parentMenu) {
       setOpenKeys([parentMenu.key]);
     }
@@ -158,7 +157,7 @@ const AdminLayout: React.FC = () => {
   const onOpenChange = (keys: string[]) => {
     const latestOpenKey = keys.find((key) => openKeys.indexOf(key) === -1);
     const rootMenuKeys = menuItems.filter(item => item.children).map(item => item.key);
-    
+
     if (latestOpenKey && rootMenuKeys.indexOf(latestOpenKey) === -1) {
       setOpenKeys(keys);
     } else {

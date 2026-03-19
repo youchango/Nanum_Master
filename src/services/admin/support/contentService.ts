@@ -4,7 +4,8 @@ export interface ContentSearchDTO {
     page?: number;
     size?: number;
     keyword?: string;
-    searchType?: string;
+    type?: string;
+    siteCd?: string; // 사이트 코드 필터 추가
     searchStartDate?: string;
     searchEndDate?: string;
 }

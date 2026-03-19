@@ -17,8 +17,8 @@ import InboundFormPage from '@/pages/admin/inout/InboundFormPage';
 import OutboundListPage from '@/pages/admin/inout/OutboundListPage';
 import OutboundFormPage from '@/pages/admin/inout/OutboundFormPage';
 import InoutStatusPage from '@/pages/admin/inout/InoutStatusPage';
-import NoticeListPage from '@/pages/admin/contents/NoticeListPage';
-import FaqListPage from '@/pages/admin/contents/FaqListPage';
+import ContentListPage from '@/pages/admin/contents/ContentListPage';
+import ContentFormPage from '@/pages/admin/contents/ContentFormPage';
 import BannerListPage from '@/pages/admin/display/BannerListPage';
 import PopupListPage from '@/pages/admin/display/PopupListPage';
 import InquiryListPage from '@/pages/admin/support/InquiryListPage';
@@ -112,13 +112,13 @@ function App() {
                   {/* Order & Delivery Routes - Placeholder */}
                   <Route path="orders" element={<div>주문 관리 (준비중)</div>} />
                   <Route path="delivery" element={<div>배송 관리 (준비중)</div>} />
- 
-                   {/* In/Out Management Routes */}
-                   <Route path="inout/inbound" element={<InboundListPage />} />
-                   <Route path="inout/inbound/new" element={<InboundFormPage />} />
-                   <Route path="inout/outbound" element={<OutboundListPage />} />
-                   <Route path="inout/outbound/new" element={<OutboundFormPage />} />
-                   <Route path="inout/status" element={<InoutStatusPage />} />
+
+                  {/* In/Out Management Routes */}
+                  <Route path="inout/inbound" element={<InboundListPage />} />
+                  <Route path="inout/inbound/new" element={<InboundFormPage />} />
+                  <Route path="inout/outbound" element={<OutboundListPage />} />
+                  <Route path="inout/outbound/new" element={<OutboundFormPage />} />
+                  <Route path="inout/status" element={<InoutStatusPage />} />
 
                   {/* Marketing Routes */}
                   <Route path="display/banners" element={<BannerListPage />} />
@@ -126,8 +126,9 @@ function App() {
 
                   {/* Customer Service Routes */}
                   <Route path="inquiries" element={<InquiryListPage />} />
-                  <Route path="contents/notices" element={<NoticeListPage />} />
-                  <Route path="contents/faqs" element={<FaqListPage />} />
+                  <Route path="contents/notices" element={<ContentListPage />} />
+                  <Route path="contents/faqs" element={<ContentListPage />} />
+                  <Route path="contents/new" element={<ContentFormPage />} />
 
                   {/* System Routes */}
                   <Route path="codes" element={<CodeListPage />} />

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, DatePicker, Radio, Row, Col, Typography } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { App, Card, Button, Input, Modal, Form, Select, Upload, Image, DatePicker, Radio, Row, Col, Typography, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PictureOutlined, UploadOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -10,6 +10,8 @@ import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 import { useAuthStore } from '@/store/useAuthStore';
 import SiteTab from '@/components/common/SiteTab';
+import { shopService } from '@/services/admin/shop/shopService';
+import type { ShopDTO } from '@/services/admin/shop/shopService';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -17,8 +19,23 @@ const { RangePicker } = DatePicker;
 const BannerListPage: React.FC = () => {
     const queryClient = useQueryClient();
     const { Title } = Typography;
+    const { member } = useAuthStore();
+    const { message } = App.useApp(); // 정적 message 대신 동적 테마 컨텍스트 지원
 
-    // UI States
+    // 샵 목록 (activeTab의 shopName 조회에 사용)
+    const [shopList, setShopList] = useState<ShopDTO[]>([]);
+
+    useEffect(() => {
+        const load = async () => {
+            try {
+                const res = await shopService.getList();
+                const list = res.data?.data?.data || res.data?.data || res.data;
+                if (Array.isArray(list)) setShopList(list);
+            } catch {}
+        };
+        load();
+    }, []);
+
     const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
     const [inputUseYn, setInputUseYn] = useState<string>('ALL');
     const [inputType, setInputType] = useState<string>('title');
@@ -34,8 +51,6 @@ const BannerListPage: React.FC = () => {
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [activeTab, setActiveTab] = useState<string>(''); // 사이트 탭 상태 추가 (전체: "")
 
-    const { member } = useAuthStore();
-
     // Create Mode
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [form] = Form.useForm();
@@ -46,6 +61,7 @@ const BannerListPage: React.FC = () => {
     const [editForm] = Form.useForm();
     const [editFileList, setEditFileList] = useState<any[]>([]);
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [editingImageUrl, setEditingImageUrl] = useState<string | null>(null); // 수정 시 기존 이미지 URL
 
     const { data: bannerData, isLoading } = useQuery({
         queryKey: ['bannerList', currentPage, pageSize, queryDateRange, queryUseYn, queryType, queryKeyword, activeTab],
@@ -60,7 +76,10 @@ const BannerListPage: React.FC = () => {
             siteCd: activeTab || undefined
         }),
         select: (res) => {
-            return res.data.data;
+            // 백엔드가 List<BannerDTO.Response>를 직접 배열로 반환함
+            const rawData = res.data.data;
+            const list = Array.isArray(rawData) ? rawData : (rawData?.bannerList || []);
+            return { bannerList: list, totalCount: list.length };
         }
     });
 
@@ -143,7 +162,7 @@ const BannerListPage: React.FC = () => {
 
         const formData = new FormData();
         formData.append('title', values.title || '');
-        formData.append('bannerType', values.bannerType || 'MAIN_TOP');
+        formData.append('type', values.bannerType || 'MAIN_TOP'); // 백엔드 BannerDTO.Request의 필드명 'type'과 일치
         formData.append('linkType', 'URL');
         formData.append('linkUrl', values.linkUrl || '');
         formData.append('deviceType', 'ALL');
@@ -168,19 +187,15 @@ const BannerListPage: React.FC = () => {
 
         const formData = new FormData();
         formData.append('title', values.title || '');
-        formData.append('bannerType', values.bannerType || 'MAIN_TOP');
+        formData.append('type', values.bannerType || 'MAIN_TOP'); // 백엔드 BannerDTO.Request의 필드명 'type'과 일치
         formData.append('linkType', 'URL');
         formData.append('linkUrl', values.linkUrl || '');
         formData.append('sortOrder', (values.sortOrder || 1).toString());
         formData.append('deviceType', 'ALL');
 
-        // siteCd 유지 또는 변경 (수정시에도 권한 로직 적용)
-        let siteCd = member?.siteCd;
-        if ((member?.type === 'MASTER' || member?.type === 'SCM') && activeTab) {
-            siteCd = activeTab;
-        }
-        if (siteCd) {
-            formData.append('siteCd', siteCd);
+        // siteCd 유지 (수정 시에는 기존 레코드의 siteCd를 그대로 사용)
+        if (values.siteCd) {
+            formData.append('siteCd', values.siteCd);
         }
 
         if (values.period) {
@@ -200,10 +215,12 @@ const BannerListPage: React.FC = () => {
     };
 
     const openEditModal = (record: BannerDTO) => {
-        setEditingId(record.bannerId);
+        setEditingId(record.id ?? null);
+        setEditingImageUrl(record.imageUrl || null); // 기존 이미지 URL 저장
+        setEditFileList([]); // 새 파일 목록 초기화
         editForm.setFieldsValue({
             title: record.title,
-            bannerType: record.bannerType,
+            bannerType: record.type || record.bannerType, // 백엔드는 type 필드로 전달
             linkUrl: record.linkUrl,
             sortOrder: record.sortOrder,
             useYn: record.useYn,
@@ -227,6 +244,29 @@ const BannerListPage: React.FC = () => {
             key: 'title',
         },
         {
+            title: '배너타입',
+            dataIndex: 'type',
+            key: 'type',
+            render: (value, record) => {
+                const type = value || record.bannerType;
+                const typeMap: Record<string, string> = {
+                    'MAIN_TOP': '메인 상단',
+                    'MAIN_MID': '메인 중간',
+                    'MAIN_BOTTOM': '메인 하단',
+                    'SUB_LEFT': '서브 좌측',
+                    'SUB_RIGHT': '서브 우측'
+                };
+                return typeMap[type] || type;
+            }
+        },
+        {
+            title: '노출순서',
+            dataIndex: 'sortOrder',
+            key: 'sortOrder',
+            align: 'center',
+            width: 100,
+        },
+        {
             title: '기간',
             key: 'period',
             render: (_, record) => (
@@ -235,11 +275,6 @@ const BannerListPage: React.FC = () => {
                     {dayjs(record.endDatetime).format('YYYY-MM-DD HH:mm')}
                 </span>
             )
-        },
-        {
-            title: '이동구분',
-            dataIndex: 'linkType',
-            key: 'linkType',
         },
         {
             title: '이동경로',
@@ -253,7 +288,7 @@ const BannerListPage: React.FC = () => {
             render: (_, record) => (
                 <Image
                     width={80}
-                    src={record.imageFileName ? `${record.imageFileName}` : 'https://via.placeholder.com/80x40?text=No+Image'}
+                    src={record.imageUrl || 'https://via.placeholder.com/80x40?text=No+Image'}
                 />
             )
         },
@@ -276,17 +311,51 @@ const BannerListPage: React.FC = () => {
             render: (_, record) => (
                 <TableActionButtons
                     onEdit={() => openEditModal(record)}
-                    onDelete={() => deleteMutation.mutate(record.bannerId)}
+                    onDelete={() => deleteMutation.mutate(record.id)}
                     deleteTitle="배너 삭제"
                 />
             )
         }
     ];
 
+    /**
+     * 현재 선택된 사이트 탭의 shopName 반환.
+     * - ADMIN: member.siteCd 기반으로 조회
+     * - MASTER/SCM: activeTab 기반으로 조회
+     */
+    const getActiveShopName = (): string => {
+        if (member?.type === 'ADMIN') {
+            const shop = shopList.find(s => s.siteCd === member.siteCd);
+            return shop?.shopName || member.siteCd || '';
+        }
+        const shop = shopList.find(s => s.siteCd === activeTab);
+        return shop?.shopName || activeTab || '';
+    };
+
+    /**
+     * 전체보기(activeTab이 빈 문자열)이고 MASTER/SCM이면 등록 불가.
+     * ADMIN은 항상 등록 가능.
+     */
+    const isCreateDisabled = () => {
+        if (member?.type === 'ADMIN') return false;
+        return !activeTab;
+    };
+
     return (
         <Card
             title={<Title level={2} style={{ margin: 0 }}>배너 관리</Title>}
-            extra={<Button type="primary" icon={<PictureOutlined />} onClick={() => setIsModalOpen(true)}>배너 등록</Button>}
+            extra={
+                <Tooltip title={isCreateDisabled() ? '사이트 탭에서 특정 사이트를 먼저 선택해주세요.' : undefined}>
+                    <Button
+                        type="primary"
+                        icon={<PictureOutlined />}
+                        onClick={() => setIsModalOpen(true)}
+                        disabled={isCreateDisabled()}
+                    >
+                        배너 등록
+                    </Button>
+                </Tooltip>
+            }
         >
 
             <SiteTab
@@ -336,7 +405,7 @@ const BannerListPage: React.FC = () => {
             <CommonTable
                 columns={columns}
                 dataSource={bannerData?.bannerList || []}
-                rowKey="bannerId"
+                rowKey="id"
                 loading={isLoading}
                 currentPage={currentPage}
                 pageSize={pageSize}
@@ -346,7 +415,7 @@ const BannerListPage: React.FC = () => {
 
             {/* Create Modal */}
             <Modal
-                title="배너 등록"
+                title={`${getActiveShopName()} 배너 등록`}
                 open={isModalOpen}
                 onCancel={() => setIsModalOpen(false)}
                 footer={null}
@@ -358,7 +427,18 @@ const BannerListPage: React.FC = () => {
                     </Form.Item>
 
                     <Row gutter={16}>
-                        <Col span={24}>
+                        <Col span={12}>
+                            <Form.Item name="bannerType" label="배너 타입" rules={[{ required: true }]}>
+                                <Select placeholder="타입 선택">
+                                    <Option value="MAIN_TOP">메인 상단</Option>
+                                    <Option value="MAIN_MID">메인 중간</Option>
+                                    <Option value="MAIN_BOTTOM">메인 하단</Option>
+                                    <Option value="SUB_LEFT">서브 좌측</Option>
+                                    <Option value="SUB_RIGHT">서브 우측</Option>
+                                </Select>
+                            </Form.Item>
+                        </Col>
+                        <Col span={12}>
                             <Form.Item name="useYn" label="사용 여부">
                                 <Radio.Group>
                                     <Radio value="Y">사용</Radio>
@@ -400,19 +480,33 @@ const BannerListPage: React.FC = () => {
 
             {/* Edit Modal */}
             <Modal
-                title="배너 수정"
+                title={`${getActiveShopName()} 배너 수정`}
                 open={isEditModalOpen}
                 onCancel={() => setIsEditModalOpen(false)}
                 footer={null}
                 width={600}
             >
                 <Form form={editForm} layout="vertical" onFinish={handleUpdate}>
+                    <Form.Item name="siteCd" hidden>
+                        <Input />
+                    </Form.Item>
                     <Form.Item name="title" label="제목" rules={[{ required: true, message: '제목을 입력해주세요' }]}>
                         <Input placeholder="배너 제목 입력" />
                     </Form.Item>
 
                     <Row gutter={16}>
-                        <Col span={24}>
+                        <Col span={12}>
+                            <Form.Item name="bannerType" label="배너 타입" rules={[{ required: true }]}>
+                                <Select placeholder="타입 선택">
+                                    <Option value="MAIN_TOP">메인 상단</Option>
+                                    <Option value="MAIN_MID">메인 중간</Option>
+                                    <Option value="MAIN_BOTTOM">메인 하단</Option>
+                                    <Option value="SUB_LEFT">서브 좌측</Option>
+                                    <Option value="SUB_RIGHT">서브 우측</Option>
+                                </Select>
+                            </Form.Item>
+                        </Col>
+                        <Col span={12}>
                             <Form.Item name="useYn" label="사용 여부">
                                 <Radio.Group>
                                     <Radio value="Y">사용</Radio>
@@ -435,6 +529,17 @@ const BannerListPage: React.FC = () => {
                     </Form.Item>
 
                     <Form.Item label="이미지 변경 (선택)">
+                        {/* 기존 이미지 미리보기 */}
+                        {editingImageUrl && editFileList.length === 0 && (
+                            <div style={{ marginBottom: 8 }}>
+                                <p style={{ marginBottom: 4, color: '#666', fontSize: 12 }}>현재 이미지:</p>
+                                <Image
+                                    width={160}
+                                    src={editingImageUrl}
+                                    style={{ border: '1px solid #d9d9d9', borderRadius: 4 }}
+                                />
+                            </div>
+                        )}
                         <Upload
                             listType="picture"
                             maxCount={1}
@@ -442,7 +547,9 @@ const BannerListPage: React.FC = () => {
                             onChange={({ fileList }) => setEditFileList(fileList)}
                             beforeUpload={() => false}
                         >
-                            <Button icon={<UploadOutlined />}>파일 선택</Button>
+                            <Button icon={<UploadOutlined />}>
+                                {editingImageUrl ? '이미지 교체' : '파일 선택'}
+                            </Button>
                         </Upload>
                     </Form.Item>
 

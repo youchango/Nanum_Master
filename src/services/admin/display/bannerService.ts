@@ -12,19 +12,21 @@ export interface BannerSearchDTO {
 }
 
 export interface BannerDTO {
-    bannerId: number;
+    id: number;          // 백엔드 BannerDTO.Response.id와 일치
+    bannerId?: number;   // 하위 호환용 (deprecated)
     title: string;
     siteCd?: string;
-    bannerType: string;
+    bannerType?: string;
+    type?: string;       // 백엔드 Response의 type 필드 (BannerType enum)
     linkType?: string;
-    linkUrl?: string; // or linkType
+    linkUrl?: string;
     useYn: string;
     sortOrder: number;
     deviceType: string;
     startDatetime: string;
     endDatetime: string;
-    imageUrl?: string; // (deprecated)
-    imageFileName?: string; // from backend (stored filename)
+    imageUrl?: string;
+    imageFileName?: string;
     createdAt?: string;
 }
 

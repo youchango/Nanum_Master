@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Card, Button, Input, Modal, Form, Select, Upload, message, Image, InputNumber, DatePicker, Switch, Space, Tag, Typography } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { App, Card, Button, Input, Modal, Form, Select, Upload, Image, InputNumber, DatePicker, Switch, Space, Tag, Typography, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,10 @@ import dayjs from 'dayjs';
 import TableActionButtons from '@/components/common/TableActionButtons';
 import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
+import SiteTab from '@/components/common/SiteTab';
+import { useAuthStore } from '@/store/useAuthStore';
+import { shopService } from '@/services/admin/shop/shopService';
+import type { ShopDTO } from '@/services/admin/shop/shopService';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -16,8 +20,24 @@ const { RangePicker } = DatePicker;
 const PopupListPage: React.FC = () => {
     const queryClient = useQueryClient();
     const { Title } = Typography;
+    const { member } = useAuthStore();
+    const { message } = App.useApp(); // 정적 message 대신 동적 테마 컨텍스트 지원
 
-    // UI States
+    // 샵 목록 (activeTab의 shopName 조회에 사용)
+    const [shopList, setShopList] = useState<ShopDTO[]>([]);
+    const [activeTab, setActiveTab] = useState<string>(''); // 사이트 탭 상태
+
+    useEffect(() => {
+        const load = async () => {
+            try {
+                const res = await shopService.getList();
+                const list = res.data?.data?.data || res.data?.data || res.data;
+                if (Array.isArray(list)) setShopList(list);
+            } catch {}
+        };
+        load();
+    }, []);
+
     const [inputDateRange, setInputDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
     const [inputUseYn, setInputUseYn] = useState<string>('ALL');
     const [inputType, setInputType] = useState<string>('title');
@@ -42,9 +62,10 @@ const PopupListPage: React.FC = () => {
     const [editForm] = Form.useForm();
     const [editFileList, setEditFileList] = useState<any[]>([]);
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [editingImageUrl, setEditingImageUrl] = useState<string | null>(null); // 수정 시 기존 이미지 URL
 
     const { data: popupData, isLoading } = useQuery({
-        queryKey: ['popupList', currentPage, pageSize, queryDateRange, queryUseYn, queryType, queryKeyword],
+        queryKey: ['popupList', currentPage, pageSize, queryDateRange, queryUseYn, queryType, queryKeyword, activeTab],
         queryFn: () => popupService.getList({
             page: currentPage,
             size: pageSize,
@@ -52,9 +73,15 @@ const PopupListPage: React.FC = () => {
             searchEndDate: queryDateRange?.[1] ? queryDateRange[1].format('YYYY-MM-DD') : undefined,
             searchUseYn: queryUseYn,
             searchType: queryType,
-            searchKeyword: queryKeyword
+            searchKeyword: queryKeyword,
+            siteCd: activeTab || undefined // 사이트 탭 필터뿼
         }),
-        select: (res: any) => res.data.data
+        select: (res: any) => {
+            // 백엔드가 List<PopupDTO.Response>를 직접 배열로 반환함
+            const rawData = res.data.data;
+            const list = Array.isArray(rawData) ? rawData : (rawData?.popupList || []);
+            return { popupList: list, totalCount: list.length };
+        }
     });
 
     const onSearch = () => {
@@ -117,14 +144,18 @@ const PopupListPage: React.FC = () => {
     });
 
     const handleCreate = (values: any) => {
+        // siteCd 결정: ADMIN은 member.siteCd, MASTER/SCM은 선택된 탭
+        const siteCd = member?.type === 'ADMIN' ? member.siteCd : activeTab;
+
         const formData = new FormData();
         formData.append('title', values.title);
+        if (siteCd) formData.append('siteCd', siteCd); // 사이트 코드 추가
         formData.append('width', values.width.toString());
         formData.append('height', values.height.toString());
         formData.append('posX', values.posX.toString());
         formData.append('posY', values.posY.toString());
         formData.append('closeType', values.closeType);
-        // formData.append('deviceType', 'ALL'); // Remove per request
+        formData.append('deviceType', 'ALL');
         formData.append('useYn', values.useYn ? 'Y' : 'N');
         formData.append('linkType', 'URL');
         formData.append('linkUrl', values.linkUrl || '');
@@ -163,6 +194,10 @@ const PopupListPage: React.FC = () => {
             formData.append('endDatetime', values.noticePeriod[1].format('YYYY-MM-DDTHH:mm'));
         }
 
+        if (values.siteCd) {
+            formData.append('siteCd', values.siteCd);
+        }
+
         if (editFileList.length > 0 && editFileList[0].originFileObj) {
             formData.append('imageFile', editFileList[0].originFileObj);
         } else if (values.contentHtml) {
@@ -173,7 +208,9 @@ const PopupListPage: React.FC = () => {
     };
 
     const openEditModal = (record: PopupDTO) => {
-        setEditingId(record.popupId);
+        setEditingId(record.id ?? null);
+        setEditingImageUrl(record.imageUrl || null); // 기존 이미지 URL 저장
+        setEditFileList([]); // 새 파일 목록 초기화
         editForm.setFieldsValue({
             title: record.title,
             width: record.width,
@@ -181,11 +218,11 @@ const PopupListPage: React.FC = () => {
             posX: record.posX,
             posY: record.posY,
             closeType: record.closeType,
-            // deviceType: record.deviceType, // Removed
             useYn: record.useYn === 'Y',
             linkUrl: record.linkUrl,
             contentHtml: record.contentHtml,
-            noticePeriod: [dayjs(record.startDatetime), dayjs(record.endDatetime)]
+            noticePeriod: [dayjs(record.startDatetime), dayjs(record.endDatetime)],
+            siteCd: record.siteCd
         });
         setIsEditModalOpen(true);
     };
@@ -257,20 +294,57 @@ const PopupListPage: React.FC = () => {
             render: (_, record) => (
                 <TableActionButtons
                     onEdit={() => openEditModal(record)}
-                    onDelete={() => deleteMutation.mutate(record.popupId)}
+                    onDelete={() => deleteMutation.mutate(record.id)}
                     deleteTitle="팝업 삭제"
                 />
             )
         }
     ];
 
+    /**
+     * 현재 선택된 사이트 탭의 shopName 반환
+     */
+    const getActiveShopName = (): string => {
+        if (member?.type === 'ADMIN') {
+            const shop = shopList.find(s => s.siteCd === member.siteCd);
+            return shop?.shopName || member.siteCd || '';
+        }
+        const shop = shopList.find(s => s.siteCd === activeTab);
+        return shop?.shopName || activeTab || '';
+    };
+
+    /**
+     * 전체보기(activeTab이 빈값)이고 MASTER/SCM이면 등록 불가
+     */
+    const isCreateDisabled = () => {
+        if (member?.type === 'ADMIN') return false;
+        return !activeTab;
+    };
+
     return (
         <Card
             title={<Title level={2} style={{ margin: 0 }}>팝업 관리</Title>}
-            extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>팝업 등록</Button>}
+            extra={
+                <Tooltip title={isCreateDisabled() ? '사이트 탭에서 특정 사이트를 먼저 선택해주세요.' : undefined}>
+                    <Button
+                        type="primary"
+                        icon={<PlusOutlined />}
+                        onClick={() => setIsModalOpen(true)}
+                        disabled={isCreateDisabled()}
+                    >
+                        팝업 등록
+                    </Button>
+                </Tooltip>
+            }
         >
+            <SiteTab
+                value={activeTab}
+                onChange={(key) => {
+                    setActiveTab(key);
+                    setCurrentPage(1);
+                }}
+            />
 
-            {/* Search Filter */}
             <SearchFilterBar
                 onSearch={onSearch}
                 onReset={onReset}
@@ -309,7 +383,7 @@ const PopupListPage: React.FC = () => {
             <CommonTable
                 columns={columns}
                 dataSource={popupData?.popupList || []}
-                rowKey="popupId"
+                rowKey="id"
                 loading={isLoading}
                 currentPage={currentPage}
                 pageSize={pageSize}
@@ -319,7 +393,7 @@ const PopupListPage: React.FC = () => {
 
             {/* Create Modal */}
             <Modal
-                title="팝업 등록"
+                title={`${getActiveShopName()} 팝업 등록`}
                 open={isModalOpen}
                 onCancel={() => setIsModalOpen(false)}
                 footer={null}
@@ -403,7 +477,7 @@ const PopupListPage: React.FC = () => {
 
             {/* Edit Modal */}
             <Modal
-                title="팝업 수정"
+                title={`${getActiveShopName()} 팝업 수정`}
                 open={isEditModalOpen}
                 onCancel={() => setIsEditModalOpen(false)}
                 footer={null}
@@ -414,6 +488,9 @@ const PopupListPage: React.FC = () => {
                     layout="vertical"
                     onFinish={handleUpdate}
                 >
+                    <Form.Item name="siteCd" hidden>
+                        <Input />
+                    </Form.Item>
                     <Form.Item name="title" label="팝업 제목" rules={[{ required: true, message: '제목을 입력해주세요' }]}>
                         <Input placeholder="관리용 제목을 입력하세요" />
                     </Form.Item>
@@ -456,6 +533,17 @@ const PopupListPage: React.FC = () => {
                     </Form.Item>
 
                     <Form.Item label="이미지 변경 (선택)">
+                        {/* 기존 이미지 미리보기 */}
+                        {editingImageUrl && editFileList.length === 0 && (
+                            <div style={{ marginBottom: 8 }}>
+                                <p style={{ marginBottom: 4, color: '#666', fontSize: 12 }}>현재 이미지:</p>
+                                <Image
+                                    width={160}
+                                    src={editingImageUrl}
+                                    style={{ border: '1px solid #d9d9d9', borderRadius: 4 }}
+                                />
+                            </div>
+                        )}
                         <Upload
                             listType="picture"
                             maxCount={1}
@@ -463,7 +551,9 @@ const PopupListPage: React.FC = () => {
                             onChange={({ fileList }) => setEditFileList(fileList)}
                             beforeUpload={() => false}
                         >
-                            <Button icon={<UploadOutlined />}>이미지 선택</Button>
+                            <Button icon={<UploadOutlined />}>
+                                {editingImageUrl ? '이미지 교체' : '이미지 선택'}
+                            </Button>
                         </Upload>
                     </Form.Item>
 
