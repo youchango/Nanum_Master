@@ -12,6 +12,7 @@ import ManagerListPage from '@/pages/admin/members/ManagerListPage';
 import ProductForm from '@/pages/admin/product/ProductForm';
 import ProductList from '@/pages/admin/product/ProductList';
 import ProductSiteList from '@/pages/admin/product/ProductSiteList';
+import PaymentListPage from '@/pages/admin/payment/PaymentListPage';
 import InboundListPage from '@/pages/admin/inout/InboundListPage';
 import InboundFormPage from '@/pages/admin/inout/InboundFormPage';
 import OutboundListPage from '@/pages/admin/inout/OutboundListPage';
@@ -112,6 +113,9 @@ function App() {
                   {/* Order & Delivery Routes - Placeholder */}
                   <Route path="orders" element={<div>주문 관리 (준비중)</div>} />
                   <Route path="delivery" element={<div>배송 관리 (준비중)</div>} />
+
+                  {/* Payment Routes */}
+                  <Route path="payments" element={<PaymentListPage />} />
 
                   {/* In/Out Management Routes */}
                   <Route path="inout/inbound" element={<InboundListPage />} />

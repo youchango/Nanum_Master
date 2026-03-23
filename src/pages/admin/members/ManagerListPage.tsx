@@ -360,89 +360,91 @@ const ManagerListPage: React.FC = () => {
 
     return (
         <Card
-                title={<Title level={2} style={{ margin: 0 }}>관리자 관리</Title>}
-                extra={
-                    <Button type="primary" icon={<UserAddOutlined />} onClick={openCreateModal}>
-                        관리자 등록
-                    </Button>
-                }
+            title={<Title level={2} style={{ margin: 0 }}>관리자 관리</Title>}
+            extra={
+                <Button type="primary" icon={<UserAddOutlined />} onClick={openCreateModal}>
+                    관리자 등록
+                </Button>
+            }
+        >
+            <SearchFilterBar
+                onSearch={() => { setCurrentPage(1); fetchManagers(1); }}
+                onReset={() => {
+                    setMbTypeFilter('');
+                    setApplyYnFilter('');
+                    setUseYnFilter('');
+                    setSearchType('all');
+                    setSearchKeyword('');
+                    setCurrentPage(1);
+                    fetchManagers(1);
+                }}
             >
-                <SearchFilterBar
-                    onSearch={() => { setCurrentPage(1); fetchManagers(1); }}
-                    onReset={() => {
-                        setMbTypeFilter('');
-                        setApplyYnFilter('');
-                        setUseYnFilter('');
-                        setSearchType('all');
-                        setSearchKeyword('');
-                        setCurrentPage(1);
-                        fetchManagers(1);
-                    }}
+                <Select
+                    value={mbTypeFilter}
+                    style={{ width: 140 }}
+                    onChange={(value) => setMbTypeFilter(value)}
                 >
-                    <Select
-                        value={mbTypeFilter}
-                        style={{ width: 140 }}
-                        onChange={(value) => setMbTypeFilter(value)}
-                    >
-                        <Option value="">구분 전체</Option>
-                        <Option value="MASTER">시스템 관리자</Option>
-                        <Option value="ADMIN">쇼핑몰 관리자</Option>
-                        <Option value="SCM">SCM 관리자</Option>
-                    </Select>
-                    <Select
-                        value={applyYnFilter}
-                        style={{ width: 120 }}
-                        onChange={(value) => setApplyYnFilter(value)}
-                    >
-                        <Option value="">승인 전체</Option>
-                        <Option value="Y">승인 완료</Option>
-                        <Option value="N">승인 대기</Option>
-                    </Select>
-                    <Select
-                        value={useYnFilter}
-                        style={{ width: 120 }}
-                        onChange={(value) => setUseYnFilter(value)}
-                    >
-                        <Option value="">사용 전체</Option>
-                        <Option value="Y">정상</Option>
-                        <Option value="N">삭제됨</Option>
-                    </Select>
-                    <Select
-                        value={searchType}
-                        style={{ width: 120 }}
-                        onChange={(value) => setSearchType(value)}
-                    >
-                        <Option value="all">검색 조건</Option>
-                        <Option value="id">아이디</Option>
-                        <Option value="name">이름</Option>
-                        <Option value="email">이메일</Option>
-                    </Select>
-                    <Input
-                        placeholder="검색어를 입력하세요"
-                        style={{ width: 200 }}
-                        value={searchKeyword}
-                        onChange={(e) => setSearchKeyword(e.target.value)}
-                        onPressEnter={() => { setCurrentPage(1); fetchManagers(1); }}
+                    <Option value="">구분 전체</Option>
+                    <Option value="MASTER">시스템 관리자</Option>
+                    <Option value="ADMIN">쇼핑몰 관리자</Option>
+                    <Option value="SCM">SCM 관리자</Option>
+                </Select>
+                <Select
+                    value={applyYnFilter}
+                    style={{ width: 120 }}
+                    onChange={(value) => setApplyYnFilter(value)}
+                >
+                    <Option value="">승인 전체</Option>
+                    <Option value="Y">승인 완료</Option>
+                    <Option value="N">승인 대기</Option>
+                </Select>
+                <Select
+                    value={useYnFilter}
+                    style={{ width: 120 }}
+                    onChange={(value) => setUseYnFilter(value)}
+                >
+                    <Option value="">사용 전체</Option>
+                    <Option value="Y">정상</Option>
+                    <Option value="N">삭제됨</Option>
+                </Select>
+                <Select
+                    value={searchType}
+                    style={{ width: 120 }}
+                    onChange={(value) => setSearchType(value)}
+                >
+                    <Option value="all">검색 조건</Option>
+                    <Option value="id">아이디</Option>
+                    <Option value="name">이름</Option>
+                    <Option value="email">이메일</Option>
+                </Select>
+                <Input
+                    placeholder="검색어를 입력하세요"
+                    style={{ width: 200 }}
+                    value={searchKeyword}
+                    onChange={(e) => setSearchKeyword(e.target.value)}
+                    onPressEnter={() => { setCurrentPage(1); fetchManagers(1); }}
+                />
+            </SearchFilterBar>
+            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
+                <div>
+                    <Table
+                        columns={columns}
+                        dataSource={managers}
+                        rowKey="seq"
+                        loading={loading}
+                        pagination={{
+                            current: currentPage,
+                            pageSize: 10,
+                            total: totalCount,
+                            showSizeChanger: false,
+                            onChange: (page) => setCurrentPage(page),
+                            placement: ['bottomCenter'],
+                        }}
                     />
-                </SearchFilterBar>
-                <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-                    <div>
-                        <Table
-                            columns={columns}
-                            dataSource={managers}
-                            rowKey="seq"
-                            loading={loading}
-                            pagination={{
-                                current: currentPage,
-                                pageSize: 10,
-                                total: totalCount,
-                                onChange: (page) => setCurrentPage(page)
-                            }}
-                        />
-                    </div>
-                </Space>
+                </div>
+            </Space>
 
-                <Modal
+            <Modal
                 title={isEditMode ? "관리자 정보 수정" : "관리자 등록"}
                 open={isModalVisible}
                 onCancel={() => setIsModalVisible(false)}

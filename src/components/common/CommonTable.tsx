@@ -51,7 +51,7 @@ const CommonTable = <T extends object>({
                 pageSize: pageSize,
                 total: totalCount,
                 onChange: onPageChange,
-                showSizeChanger: false, // Page size handled externally in current design
+                showSizeChanger: false,
                 placement: ['bottomCenter'],
                 showTotal: (total) => `Total ${total} items`
             }}

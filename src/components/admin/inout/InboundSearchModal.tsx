@@ -119,6 +119,7 @@ const InboundSearchModal: React.FC<InboundSearchModalProps> = ({ open, onCancel,
             total: total,
             onChange: (page) => setParams({ ...params, page }),
             showSizeChanger: false,
+            placement: ['bottomCenter'],
           }}
         />
       </Space>
