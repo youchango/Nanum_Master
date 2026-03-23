@@ -15,6 +15,7 @@ const SiteSettingsPage: React.FC = () => {
         termsOfUse: '',
         privacyPolicy: '',
         legalNotice: '',
+        marketingConsent: '',
         footerInfo: ''
     });
     const [loading, setLoading] = useState(false);
@@ -23,11 +24,12 @@ const SiteSettingsPage: React.FC = () => {
     useEffect(() => {
         if (selectedSiteCd) {
             fetchPolicy(selectedSiteCd);
-        } else {
-            // ROLE_ADMIN이거나 초기 상태일 때, 내 소속 사이트의 정책 1번 호출.
-            fetchPolicy();
+        } else if (member?.role === 'ROLE_ADMIN' && member?.siteCd) {
+            // ROLE_ADMIN인 경우: 접속 즉시 본인 소속 사이트 렌더링
+            setSelectedSiteCd(member.siteCd);
         }
-    }, [selectedSiteCd]);
+        // ROLE_MASTER인 경우: 초기 접속 시 selectedSiteCd가 없으면 아무 동작도 하지 않음
+    }, [selectedSiteCd, member]);
 
     const fetchPolicy = async (siteCd?: string) => {
         setLoading(true);
@@ -71,6 +73,7 @@ const SiteSettingsPage: React.FC = () => {
         { key: 'terms', label: '이용약관', children: <SitePolicyEditor value={policy.termsOfUse} onChange={(val: string) => setPolicy({ ...policy, termsOfUse: val })} /> },
         { key: 'privacy', label: '개인정보처리방침', children: <SitePolicyEditor value={policy.privacyPolicy} onChange={(val: string) => setPolicy({ ...policy, privacyPolicy: val })} /> },
         { key: 'legal', label: '법적고지', children: <SitePolicyEditor value={policy.legalNotice} onChange={(val: string) => setPolicy({ ...policy, legalNotice: val })} /> },
+        { key: 'marketing', label: '마케팅활용동의', children: <SitePolicyEditor value={policy.marketingConsent} onChange={(val: string) => setPolicy({ ...policy, marketingConsent: val })} /> },
         { key: 'footer', label: '푸터 정보', children: <SitePolicyEditor value={policy.footerInfo} onChange={(val: string) => setPolicy({ ...policy, footerInfo: val })} /> }
     ];
 
@@ -93,6 +96,10 @@ const SiteSettingsPage: React.FC = () => {
                 {loading ? (
                     <div style={{ textAlign: 'center', padding: '50px' }}>
                         <Spin size="large" />
+                    </div>
+                ) : !selectedSiteCd ? (
+                    <div style={{ textAlign: 'center', padding: '50px', color: '#999' }}>
+                        <h3>사이트를 선택해주세요.</h3>
                     </div>
                 ) : (
                     <Tabs type="card" items={tabItems} />

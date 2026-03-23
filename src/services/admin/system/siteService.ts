@@ -11,6 +11,7 @@ export interface SitePolicyDTO {
     termsOfUse: string;
     privacyPolicy: string;
     legalNotice: string;
+    marketingConsent: string;
     footerInfo: string;
 }
 

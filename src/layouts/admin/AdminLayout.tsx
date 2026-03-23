@@ -86,6 +86,15 @@ const AdminLayout: React.FC = () => {
       ],
     },
     {
+      key: 'payments',
+      label: '결제 관리',
+      icon: <DollarOutlined />,
+      requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
+      children: [
+        { key: '/admin/payments', label: '결제 목록', onClick: () => navigate('/admin/payments') }
+      ],
+    },
+    {
       key: 'inout',
       label: '입출고 관리',
       icon: <SwapOutlined />,
