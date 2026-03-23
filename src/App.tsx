@@ -13,6 +13,8 @@ import ProductForm from '@/pages/admin/product/ProductForm';
 import ProductList from '@/pages/admin/product/ProductList';
 import ProductSiteList from '@/pages/admin/product/ProductSiteList';
 import PaymentListPage from '@/pages/admin/payment/PaymentListPage';
+import CashReceiptListPage from '@/pages/admin/payment/CashReceiptListPage';
+import TaxInvoiceListPage from '@/pages/admin/payment/TaxInvoiceListPage';
 import InboundListPage from '@/pages/admin/inout/InboundListPage';
 import InboundFormPage from '@/pages/admin/inout/InboundFormPage';
 import OutboundListPage from '@/pages/admin/inout/OutboundListPage';
@@ -116,6 +118,8 @@ function App() {
 
                   {/* Payment Routes */}
                   <Route path="payments" element={<PaymentListPage />} />
+                  <Route path="payments/cash-receipts" element={<CashReceiptListPage />} />
+                  <Route path="payments/tax-invoices" element={<TaxInvoiceListPage />} />
 
                   {/* In/Out Management Routes */}
                   <Route path="inout/inbound" element={<InboundListPage />} />
