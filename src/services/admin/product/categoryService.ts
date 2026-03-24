@@ -7,6 +7,8 @@ export interface ProductCategory {
   depth: number;
   displayOrder: number;
   useYn: 'Y' | 'N';
+  imageUrl?: string;
+  imageFileId?: string;
   children: ProductCategory[];
 }
 

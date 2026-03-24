@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Tree, Space, Typography } from 'antd';
+import { Tree, Space, Typography, Avatar } from 'antd';
 import { DownOutlined } from '@ant-design/icons';
 import type { DataNode } from 'antd/es/tree';
 import type { ProductCategory } from '@/services/admin/product/categoryService';
@@ -40,6 +40,9 @@ const CategoryTreeView: React.FC<CategoryTreeViewProps> = ({
         return (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingRight: 20 }}>
                 <Space>
+                    {category.imageUrl && (
+                        <Avatar src={category.imageUrl} shape="square" size="small" />
+                    )}
                     <Typography.Text strong={category.depth === 1} style={{ fontSize: '15px' }}>
                         {category.categoryName} <span style={{ color: '#999', fontSize: '12px' }}>(No.{category.displayOrder})</span>
                     </Typography.Text>
