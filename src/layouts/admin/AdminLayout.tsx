@@ -113,6 +113,7 @@ const AdminLayout: React.FC = () => {
       icon: <DollarOutlined />,
       requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
+        { key: '/admin/coupons', label: '쿠폰 관리', onClick: () => navigate('/admin/coupons') },
         { key: '/admin/display/banners', label: '배너 관리', onClick: () => navigate('/admin/display/banners') },
         { key: '/admin/display/popups', label: '팝업 관리', onClick: () => navigate('/admin/display/popups') },
       ],

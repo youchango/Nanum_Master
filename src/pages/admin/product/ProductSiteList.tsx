@@ -34,7 +34,7 @@ const ProductSiteList: React.FC = () => {
     const [isBulkModalVisible, setIsBulkModalVisible] = useState(false);
     const [selectedProductForBulk, setSelectedProductForBulk] = useState<Product | null>(null);
     const [selectedSiteCds, setSelectedSiteCds] = useState<string[]>([]);
-    const [bulkPrices, setBulkPrices] = useState<Record<string, { aPrice: number; bPrice: number; cPrice: number }>>({});
+    const [bulkPrices, setBulkPrices] = useState<Record<string, { aPrice: number; bPrice: number; cPrice: number; pointRate: number }>>({});
 
     // --- 개별 가격 상세 수정 Modal 상태 (ProductList 기존 모달 재사용) ---
     const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
@@ -121,6 +121,7 @@ const ProductSiteList: React.FC = () => {
                     aPrice: bulkPrices[siteCd]?.aPrice || 0,
                     bPrice: bulkPrices[siteCd]?.bPrice || 0,
                     cPrice: bulkPrices[siteCd]?.cPrice || 0,
+                    pointRate: (bulkPrices[siteCd]?.pointRate || 0) / 100, // % -> 소수점 
                 }))
             }
         });
@@ -309,11 +310,12 @@ const ProductSiteList: React.FC = () => {
                                     const next = { ...prev };
                                     newCds.forEach(cd => {
                                         if (!next[cd]) {
-                                            next[cd] = {
-                                                aPrice: selectedProductForBulk?.suggestedPrice || 0,
-                                                bPrice: selectedProductForBulk?.suggestedPrice || 0,
-                                                cPrice: selectedProductForBulk?.suggestedPrice || 0,
-                                            };
+                                                next[cd] = {
+                                                    aPrice: selectedProductForBulk?.suggestedPrice || 0,
+                                                    bPrice: selectedProductForBulk?.suggestedPrice || 0,
+                                                    cPrice: selectedProductForBulk?.suggestedPrice || 0,
+                                                    pointRate: 0,
+                                                };
                                         }
                                     });
                                     return next;
@@ -353,6 +355,7 @@ const ProductSiteList: React.FC = () => {
                                         <th style={{ padding: '8px', color: '#1890ff' }}>기업회원(A)</th>
                                         <th style={{ padding: '8px', color: '#52c41a' }}>일반회원(B)</th>
                                         <th style={{ padding: '8px', color: '#faad14' }}>보훈회원(C)</th>
+                                        <th style={{ padding: '8px', color: '#722ed1' }}>적립률 (%)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -369,6 +372,19 @@ const ProductSiteList: React.FC = () => {
                                                 </td>
                                                 <td style={{ padding: '8px' }}>
                                                     <InputNumber size="small" style={{ width: '100%' }} value={bulkPrices[siteCd]?.cPrice} onChange={(val) => setBulkPrices(p => ({ ...p, [siteCd]: { ...p[siteCd], cPrice: val || 0 } }))} />
+                                                </td>
+                                                <td style={{ padding: '8px' }}>
+                                                    <InputNumber 
+                                                        size="small" 
+                                                        style={{ width: '100%' }} 
+                                                        value={bulkPrices[siteCd]?.pointRate} 
+                                                        min={0}
+                                                        max={100}
+                                                        step={0.0001}
+                                                        formatter={v => `${v}%`}
+                                                        parser={v => v?.replace('%', '') as any}
+                                                        onChange={(val) => setBulkPrices(p => ({ ...p, [siteCd]: { ...p[siteCd], pointRate: val || 0 } }))} 
+                                                    />
                                                 </td>
                                             </tr>
                                         )
@@ -411,6 +427,7 @@ const ProductSiteList: React.FC = () => {
                                     aPrice: siteBasePrice?.aPrice || 0,
                                     bPrice: siteBasePrice?.bPrice || 0,
                                     cPrice: siteBasePrice?.cPrice || 0,
+                                    pointRate: (siteBasePrice?.pointRate || 0) * 100, // 소수점 -> %
                                     options: {} as Record<number, any>
                                 };
                                 prices.forEach(p => {
@@ -439,6 +456,7 @@ const ProductSiteList: React.FC = () => {
                                     aPrice: currentEditData.aPrice,
                                     bPrice: currentEditData.bPrice,
                                     cPrice: currentEditData.cPrice,
+                                    pointRate: (currentEditData.pointRate || 0) / 100, // % -> 소수점 
                                 };
                                 updatePriceMutation.mutate({
                                     productId: selectedProductId,
@@ -503,6 +521,7 @@ const ProductSiteList: React.FC = () => {
                                                         <th style={{ padding: '12px 8px', color: '#1890ff' }}>기업회원가(A)<br />{isEditing && <InputNumber size="small" value={editData[siteCd]?.aPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], aPrice: val || 0 } }))} />}</th>
                                                         <th style={{ padding: '12px 8px', color: '#52c41a' }}>일반회원가(B)<br />{isEditing && <InputNumber size="small" value={editData[siteCd]?.bPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], bPrice: val || 0 } }))} />}</th>
                                                         <th style={{ padding: '12px 8px', color: '#faad14' }}>보훈회원가(C)<br />{isEditing && <InputNumber size="small" value={editData[siteCd]?.cPrice} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], cPrice: val || 0 } }))} />}</th>
+                                                        <th style={{ padding: '12px 8px', color: '#722ed1' }}>적립률(%)<br />{isEditing && <InputNumber size="small" value={editData[siteCd]?.pointRate} step={0.0001} min={0} max={100} onChange={(val) => setEditData(p => ({ ...p, [siteCd]: { ...p[siteCd], pointRate: val || 0 } }))} />}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -519,7 +538,12 @@ const ProductSiteList: React.FC = () => {
                                                                             <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: 'bold' }}>최종: {((editData[siteCd]?.aPrice || 0) + (sp.extraPrice || 0)).toLocaleString()}원</span>
                                                                             <div style={{ fontSize: '11px', color: '#888' }}>(추가: +{sp.extraPrice.toLocaleString()}원)</div>
                                                                         </Space>
-                                                                    ) : <span>{sp.aPrice?.toLocaleString() || '-'}원</span>}
+                                                                    ) : (
+                                                                        <Space orientation="vertical" size="small" style={{ width: '100%' }}>
+                                                                            <span>{sp.aPrice?.toLocaleString() || '-'}원</span>
+                                                                            {idx === 0 && <span style={{ fontSize: '11px', color: '#722ed1' }}>({(sp.pointRate * 100).toFixed(4)}%)</span>}
+                                                                        </Space>
+                                                                    )}
                                                                 </td>
                                                                 <td style={{ padding: '12px 8px' }}>
                                                                     {isEditing && sp.optionId ? (

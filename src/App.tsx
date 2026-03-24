@@ -24,6 +24,7 @@ import ContentListPage from '@/pages/admin/contents/ContentListPage';
 import ContentFormPage from '@/pages/admin/contents/ContentFormPage';
 import BannerListPage from '@/pages/admin/display/BannerListPage';
 import PopupListPage from '@/pages/admin/display/PopupListPage';
+import CouponListPage from '@/pages/admin/coupon/CouponListPage';
 import InquiryListPage from '@/pages/admin/support/InquiryListPage';
 import CodeListPage from '@/pages/admin/system/CodeListPage';
 import SiteSettingsPage from '@/pages/admin/system/SiteSettingsPage';
@@ -131,6 +132,7 @@ function App() {
                   {/* Marketing Routes */}
                   <Route path="display/banners" element={<BannerListPage />} />
                   <Route path="display/popups" element={<PopupListPage />} />
+                  <Route path="coupons" element={<CouponListPage />} />
 
                   {/* Customer Service Routes */}
                   <Route path="inquiries" element={<InquiryListPage />} />
