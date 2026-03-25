@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Form, Input, InputNumber, Button, Select, Card, Tabs, App, Space, TreeSelect, Popconfirm, Typography, Row, Col, Radio, Tooltip } from 'antd';
+import { Form, Input, InputNumber, Button, Select, Card, Tabs, App, Space, TreeSelect, Popconfirm, Typography, Row, Col, Radio, Tooltip, Divider } from 'antd';
 import { SaveOutlined, ArrowLeftOutlined, DeleteOutlined, SearchOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -31,6 +31,7 @@ const ProductForm: React.FC = () => {
     const optionYn = Form.useWatch('optionYn', form);
     const bundleShippingYn = Form.useWatch('bundleShippingYn', form);
     const deliveryType = Form.useWatch('deliveryType', form);
+    const deliveryIslandYn = Form.useWatch('deliveryIslandYn', form);
 
     // 주소 표시용 상태
     const [outboundAddress, setOutboundAddress] = useState<string>('');
@@ -223,8 +224,25 @@ const ProductForm: React.FC = () => {
         if (thumbnailPayload) apiImages.push(thumbnailPayload);
         apiImages.push(...detailImagesPayload);
 
+        // 숫자 필드 정제 (콤마 제거 및 숫자로 변환)
+        const sanitizeNumber = (val: any) => {
+            if (val === null || val === undefined || val === '') return null;
+            if (typeof val === 'number') return val;
+            const sanitized = val.toString().replace(/,/g, '');
+            return isNaN(Number(sanitized)) ? 0 : Number(sanitized);
+        };
+
         const payload = {
             ...values,
+            deliveryMinOrderFee: sanitizeNumber(values.deliveryMinOrderFee),
+            deliveryFee: sanitizeNumber(values.deliveryFee),
+            returnFee: sanitizeNumber(values.returnFee),
+            exchangeFee: sanitizeNumber(values.exchangeFee),
+            deliveryIslandFee: sanitizeNumber(values.deliveryIslandFee),
+            deliveryRules: values.deliveryRules?.map((rule: any) => ({
+                ...rule,
+                deliveryFee: sanitizeNumber(rule.deliveryFee)
+            })),
             images: apiImages,
             optionYn: values.optionYn || 'N',
         };
@@ -397,13 +415,14 @@ const ProductForm: React.FC = () => {
                                             </Row>
                                         </Card>
                                         <Card title="배송 정책" size="small" style={{ marginBottom: 16 }}>
-                                            <Row gutter={16}>
-                                                <Col span={8}>
+                                            <Divider titlePlacement="left" style={{ marginTop: 0 }}>배송 기본 정보</Divider>
+                                            <Row gutter={24}>
+                                                <Col span={12}>
                                                     <Form.Item name="deliveryWay" label="배송방법" rules={[{ required: true, message: '배송방법을 선택하세요' }]}>
                                                         <Select options={[{ label: '택배', value: '택배' }, { label: '우편(소포/등기)', value: '우편' }, { label: '직접전달(화물)', value: '직접전달' }, { label: '퀵서비스', value: '퀵서비스' }, { label: '배송필요없음', value: '배송필요없음' }, { label: '상담예약', value: '상담예약' }]} />
                                                     </Form.Item>
                                                 </Col>
-                                                <Col span={8}>
+                                                <Col span={12}>
                                                     <Form.Item name="deliveryArea" label="배송지역" rules={[{ required: true, message: '배송지역을 선택하세요' }]}>
                                                         <Select options={[
                                                             { label: '전국', value: '전국' },
@@ -414,22 +433,107 @@ const ProductForm: React.FC = () => {
                                                         ]} />
                                                     </Form.Item>
                                                 </Col>
-                                                <Col span={8}>
-                                                    <Form.Item name="deliveryType" label="배송비정책" rules={[{ required: true, message: '배송비정책을 선택하세요' }]}>
-                                                        <Select options={[
-                                                            { label: '무료', value: 'FREE' }, 
-                                                            { label: '유료', value: 'PAY' }, 
-                                                            { label: '조건부 무료', value: 'COND' },
-                                                            { label: '수량별 반복', value: 'REPEAT' },
-                                                            { label: '수량별 구간', value: 'SECTION' }
-                                                        ]} />
-                                                    </Form.Item>
-                                                </Col>
                                             </Row>
-                                            <Row gutter={16}>
+
+                                            <Divider titlePlacement="left">배송비 정책 설정</Divider>
+                                            <div style={{ padding: '16px', background: '#f9f9f9', borderRadius: '8px', marginBottom: 24 }}>
+                                                <Row gutter={24}>
+                                                    <Col span={12}>
+                                                        <Form.Item name="deliveryType" label={<Typography.Text strong>기본 배송비 정책</Typography.Text>} rules={[{ required: true, message: '배송비정책을 선택하세요' }]}>
+                                                            <Select size="large" options={[
+                                                                { label: '무료', value: 'FREE' },
+                                                                { label: '유료', value: 'PAY' },
+                                                                { label: '조건부 무료', value: 'COND' },
+                                                                { label: '수량별 반복', value: 'REPEAT' },
+                                                                { label: '수량별 구간', value: 'SECTION' }
+                                                            ]} />
+                                                        </Form.Item>
+                                                    </Col>
+                                                    <Col span={12}>
+                                                        {deliveryType === 'COND' && (
+                                                            <Form.Item name="deliveryMinOrderFee" label="조건부 무료 최소 주문 금액" rules={[{ required: true, message: '금액을 입력하세요' }]}>
+                                                                <Space.Compact style={{ width: '100%' }}>
+                                                                    <InputNumber size="large" min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={value => value?.replace(/,/g, '') as any} style={{ width: '100%' }} />
+                                                                    <Button size="large" disabled style={{ color: 'rgba(0, 0, 0, 0.45)', cursor: 'default', background: '#f5f5f5' }}>원 이상 무료</Button>
+                                                                </Space.Compact>
+                                                            </Form.Item>
+                                                        )}
+                                                    </Col>
+                                                </Row>
+
+                                                {(deliveryType === 'REPEAT' || deliveryType === 'SECTION') && (
+                                                    <div style={{ marginTop: 8, padding: '16px', background: '#fff', border: '1px solid #eee', borderRadius: '8px' }}>
+                                                        <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+                                                            {deliveryType === 'REPEAT' ? '※ 설정한 수량 단위마다 배송비가 반복해서 부과됩니다.' : '※ 주문 수량 구간에 따라 다른 배송비를 설정할 수 있습니다.'}
+                                                        </Typography.Text>
+                                                        <Form.List name="deliveryRules">
+                                                            {(fields, { add, remove }) => (
+                                                                <>
+                                                                    {fields.map(({ key, name, ...restField }) => (
+                                                                        <Space key={key} style={{ display: 'flex', marginBottom: 12 }} align="baseline">
+                                                                            <Form.Item
+                                                                                {...restField}
+                                                                                name={[name, 'minQuantity']}
+                                                                                label={deliveryType === 'REPEAT' ? '반복 단위' : '최소 수량'}
+                                                                                rules={[{ required: true, message: '필수' }]}
+                                                                            >
+                                                                                <Space.Compact>
+                                                                                    <InputNumber min={1} />
+                                                                                    <Button disabled style={{ color: 'rgba(0, 0, 0, 0.45)', cursor: 'default', background: '#f5f5f5' }}>개</Button>
+                                                                                </Space.Compact>
+                                                                            </Form.Item>
+                                                                            {deliveryType === 'SECTION' && (
+                                                                                <Form.Item
+                                                                                    {...restField}
+                                                                                    name={[name, 'maxQuantity']}
+                                                                                    label="최대 수량"
+                                                                                >
+                                                                                    <Space.Compact>
+                                                                                        <InputNumber min={1} placeholder="무제한" />
+                                                                                        <Button disabled style={{ color: 'rgba(0, 0, 0, 0.45)', cursor: 'default', background: '#f5f5f5' }}>개</Button>
+                                                                                    </Space.Compact>
+                                                                                </Form.Item>
+                                                                            )}
+                                                                            <Form.Item
+                                                                                {...restField}
+                                                                                name={[name, 'deliveryFee']}
+                                                                                label="배송비"
+                                                                                rules={[{ required: true, message: '필수' }]}
+                                                                            >
+                                                                                <Space.Compact>
+                                                                                    <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={value => value?.replace(/,/g, '') as any} />
+                                                                                    <Button disabled style={{ color: 'rgba(0, 0, 0, 0.45)', cursor: 'default', background: '#f5f5f5' }}>원</Button>
+                                                                                </Space.Compact>
+                                                                            </Form.Item>
+                                                                            {deliveryType === 'SECTION' && (
+                                                                                <Button type="text" danger onClick={() => remove(name)} icon={<DeleteOutlined />} />
+                                                                            )}
+                                                                        </Space>
+                                                                    ))}
+                                                                    {deliveryType === 'SECTION' && (
+                                                                        <Button type="dashed" onClick={() => add()} block icon={<SearchOutlined />} style={{ marginTop: 8 }}>
+                                                                            수량 구간 추가
+                                                                        </Button>
+                                                                    )}
+                                                                    {deliveryType === 'REPEAT' && fields.length === 0 && (
+                                                                        <Button type="dashed" onClick={() => add()} block icon={<SearchOutlined />} style={{ marginTop: 8 }}>
+                                                                            반복 단위 설정 추가
+                                                                        </Button>
+                                                                    )}
+                                                                </>
+                                                            )}
+                                                        </Form.List>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <Row gutter={24}>
                                                 <Col span={8}>
-                                                    <Form.Item name="bundleShippingYn" label="묶음배송 가능">
-                                                        <Radio.Group><Radio value="Y">가능</Radio><Radio value="N">불가</Radio></Radio.Group>
+                                                    <Form.Item name="bundleShippingYn" label="묶음배송 가능 여부">
+                                                        <Radio.Group optionType="button" buttonStyle="solid">
+                                                            <Radio value="Y">가능</Radio>
+                                                            <Radio value="N">불가</Radio>
+                                                        </Radio.Group>
                                                     </Form.Item>
                                                 </Col>
                                                 <Col span={8}>
@@ -437,7 +541,7 @@ const ProductForm: React.FC = () => {
                                                         name="deliveryPolicyType"
                                                         label={
                                                             <Space>
-                                                                배송비 계산 기준
+                                                                묶음배송 계산 기준
                                                                 <Tooltip title="여러 상품 주문 시, 배송비가 가장 높은 상품의 기준을 따르거나 낮은 기준을 따르도록 설정합니다.">
                                                                     <QuestionCircleOutlined />
                                                                 </Tooltip>
@@ -452,109 +556,63 @@ const ProductForm: React.FC = () => {
                                                     </Form.Item>
                                                 </Col>
                                                 <Col span={8}>
-                                                    {deliveryType === 'COND' && (
-                                                        <Form.Item name="deliveryMinOrderFee" label="조건부 무료 최소 주문 금액(원 이상 구매시 배송비 무료)" rules={[{ required: true, message: '조건부 무료 최소 주문 금액을 입력하세요' }]}>
-                                                            <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} style={{ width: '100%' }} />
-                                                        </Form.Item>
+                                                    {bundleShippingYn === 'Y' && (
+                                                        <div style={{ marginTop: 30, color: '#fa8c16' }}>
+                                                            <Typography.Text type="warning" style={{ fontSize: '12px' }}>* 선택한 기준(MAX/MIN)으로 배송비가 1회 부과됩니다.</Typography.Text>
+                                                        </div>
                                                     )}
                                                 </Col>
                                             </Row>
-                                            {bundleShippingYn === 'Y' && (
-                                                <div style={{ marginBottom: 16, color: '#888', fontSize: '12px' }}>
-                                                    * 묶음배송 시 각 상품의 배송비 중 가장 높은 금액(MAX) 또는 낮은 금액(MIN)으로 설정됩니다.
-                                                </div>
-                                            )}
-                                            <Row gutter={16}>
-                                                <Col span={6}>
-                                                    <Form.Item name="deliveryFee" label="기본 배송비">
-                                                        <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} style={{ width: '100%' }} />
+
+                                            <Divider titlePlacement="left">배송비 및 CS 비용 상세</Divider>
+                                            <Row gutter={24}>
+                                                <Col span={8}>
+                                                    <Form.Item name="deliveryFee" label="기본 배송비" extra="일반 배송 시 적용되는 금액입니다.">
+                                                        <Space.Compact style={{ width: '100%' }}>
+                                                            <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={value => value?.replace(/,/g, '') as any} style={{ width: '100%' }} />
+                                                            <Button disabled style={{ color: 'rgba(0, 0, 0, 0.45)', cursor: 'default', background: '#f5f5f5' }}>원</Button>
+                                                        </Space.Compact>
                                                     </Form.Item>
                                                 </Col>
-                                                <Col span={6}>
+                                                <Col span={8}>
                                                     <Form.Item name="returnFee" label="반품 배송비(편도)">
-                                                        <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} style={{ width: '100%' }} />
+                                                        <Space.Compact style={{ width: '100%' }}>
+                                                            <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={value => value?.replace(/,/g, '') as any} style={{ width: '100%' }} />
+                                                            <Button disabled style={{ color: 'rgba(0, 0, 0, 0.45)', cursor: 'default', background: '#f5f5f5' }}>원</Button>
+                                                        </Space.Compact>
                                                     </Form.Item>
                                                 </Col>
-                                                <Col span={6}>
+                                                <Col span={8}>
                                                     <Form.Item name="exchangeFee" label="교환 배송비(왕복)">
-                                                        <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} style={{ width: '100%' }} />
-                                                    </Form.Item>
-                                                </Col>
-                                            </Row>
-                                            <Row gutter={16}>
-                                                <Col span={8}>
-                                                    <Form.Item name="deliveryIslandYn" label="제주/도서산간 배송">
-                                                        <Radio.Group><Radio value="Y">가능</Radio><Radio value="N">불가</Radio></Radio.Group>
-                                                    </Form.Item>
-                                                </Col>
-                                                <Col span={8}>
-                                                    <Form.Item name="deliveryIslandFee" label="제주/도서산간 추가 배송비">
-                                                        <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} style={{ width: '100%' }} />
+                                                        <Space.Compact style={{ width: '100%' }}>
+                                                            <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={value => value?.replace(/,/g, '') as any} style={{ width: '100%' }} />
+                                                            <Button disabled style={{ color: 'rgba(0, 0, 0, 0.45)', cursor: 'default', background: '#f5f5f5' }}>원</Button>
+                                                        </Space.Compact>
                                                     </Form.Item>
                                                 </Col>
                                             </Row>
 
-                                            {(deliveryType === 'REPEAT' || deliveryType === 'SECTION') && (
-                                                <div style={{ marginTop: 16, padding: '16px', background: '#fafafa', borderRadius: '8px' }}>
-                                                    <Typography.Text strong>
-                                                        {deliveryType === 'REPEAT' ? '수량별 반복 설정' : '수량별 구간 설정'}
-                                                    </Typography.Text>
-                                                    <div style={{ marginTop: 8 }}>
-                                                        <Form.List name="deliveryRules">
-                                                            {(fields, { add, remove }) => (
-                                                                <>
-                                                                    {fields.map(({ key, name, ...restField }) => (
-                                                                        <Space key={key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
-                                                                            <Form.Item
-                                                                                {...restField}
-                                                                                name={[name, 'minQuantity']}
-                                                                                label={deliveryType === 'REPEAT' ? '반복 단위(개)' : '최소 수량'}
-                                                                                rules={[{ required: true, message: '필수' }]}
-                                                                            >
-                                                                                <InputNumber min={1} placeholder="수량" />
-                                                                            </Form.Item>
-                                                                            {deliveryType === 'SECTION' && (
-                                                                                <Form.Item
-                                                                                    {...restField}
-                                                                                    name={[name, 'maxQuantity']}
-                                                                                    label="최대 수량"
-                                                                                >
-                                                                                    <InputNumber min={1} placeholder="공백 시 무제한" />
-                                                                                </Form.Item>
-                                                                            )}
-                                                                            <Form.Item
-                                                                                {...restField}
-                                                                                name={[name, 'deliveryFee']}
-                                                                                label="배송비"
-                                                                                rules={[{ required: true, message: '필수' }]}
-                                                                            >
-                                                                                <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} />
-                                                                            </Form.Item>
-                                                                            {deliveryType === 'SECTION' && (
-                                                                                <Button type="link" danger onClick={() => remove(name)} icon={<DeleteOutlined />} />
-                                                                            )}
-                                                                        </Space>
-                                                                    ))}
-                                                                    {deliveryType === 'SECTION' && (
-                                                                        <Form.Item>
-                                                                            <Button type="dashed" onClick={() => add()} block icon={<SearchOutlined />}>
-                                                                                구간 추가
-                                                                            </Button>
-                                                                        </Form.Item>
-                                                                    )}
-                                                                    {deliveryType === 'REPEAT' && fields.length === 0 && (
-                                                                        <Form.Item>
-                                                                            <Button type="dashed" onClick={() => add()} block icon={<SearchOutlined />}>
-                                                                                반복 규칙 설정
-                                                                            </Button>
-                                                                        </Form.Item>
-                                                                    )}
-                                                                </>
-                                                            )}
-                                                        </Form.List>
-                                                    </div>
-                                                </div>
-                                            )}
+                                            <Divider titlePlacement="left">지역별 추가 배송비</Divider>
+                                            <Row gutter={24} align="middle">
+                                                <Col span={8}>
+                                                    <Form.Item name="deliveryIslandYn" label="제주/도서산간 배송 가능 여부" style={{ marginBottom: 0 }}>
+                                                        <Radio.Group optionType="button" buttonStyle="solid">
+                                                            <Radio value="Y">가능</Radio>
+                                                            <Radio value="N">불가</Radio>
+                                                        </Radio.Group>
+                                                    </Form.Item>
+                                                </Col>
+                                                <Col span={10}>
+                                                    {deliveryIslandYn === 'Y' && (
+                                                        <Form.Item name="deliveryIslandFee" label="제주/도서산간 추가 배송비" style={{ marginBottom: 0 }}>
+                                                            <Space.Compact style={{ width: '100%' }}>
+                                                                <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={value => value?.replace(/,/g, '') as any} style={{ width: '100%' }} />
+                                                                <Button disabled style={{ color: 'rgba(0, 0, 0, 0.45)', cursor: 'default', background: '#f5f5f5' }}>원</Button>
+                                                            </Space.Compact>
+                                                        </Form.Item>
+                                                    )}
+                                                </Col>
+                                            </Row>
                                         </Card>
                                         <Card title="리뷰 정책" size="small">
                                             <Form.Item name="reviewYn" label="리뷰 작성 가능 여부">
