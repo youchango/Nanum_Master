@@ -12,15 +12,16 @@ interface ProductSearchModalProps {
   onCancel: () => void;
   onSelect: (product: InoutProductResponse) => void;
   addedProductIds: number[];
+  pageSize?: number;
 }
 
 /**
  * 입출고용 상품 검색 모달
  */
-const ProductSearchModal: React.FC<ProductSearchModalProps> = ({ open, onCancel, onSelect, addedProductIds }) => {
+const ProductSearchModal: React.FC<ProductSearchModalProps> = ({ open, onCancel, onSelect, addedProductIds, pageSize = 10 }) => {
   const [params, setParams] = useState({
     page: 1,
-    pageSize: 5,
+    pageSize: pageSize,
     searchType: 'all',
     searchKeyword: '',
   });

@@ -233,6 +233,7 @@ const InboundFormPage: React.FC = () => {
         open={searchModalOpen}
         onCancel={() => setSearchModalOpen(false)}
         onSelect={handleProductSelect}
+        pageSize={10}
         addedProductIds={selectedItems.filter(i => !i.optionId).map(i => i.productId)}
       />
 

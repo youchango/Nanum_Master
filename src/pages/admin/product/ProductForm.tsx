@@ -416,7 +416,13 @@ const ProductForm: React.FC = () => {
                                                 </Col>
                                                 <Col span={8}>
                                                     <Form.Item name="deliveryType" label="배송비정책" rules={[{ required: true, message: '배송비정책을 선택하세요' }]}>
-                                                        <Select options={[{ label: '무료', value: 'FREE' }, { label: '유료', value: 'PAY' }, { label: '조건부 무료', value: 'COND' }]} />
+                                                        <Select options={[
+                                                            { label: '무료', value: 'FREE' }, 
+                                                            { label: '유료', value: 'PAY' }, 
+                                                            { label: '조건부 무료', value: 'COND' },
+                                                            { label: '수량별 반복', value: 'REPEAT' },
+                                                            { label: '수량별 구간', value: 'SECTION' }
+                                                        ]} />
                                                     </Form.Item>
                                                 </Col>
                                             </Row>
@@ -447,7 +453,7 @@ const ProductForm: React.FC = () => {
                                                 </Col>
                                                 <Col span={8}>
                                                     {deliveryType === 'COND' && (
-                                                        <Form.Item name="deliveryMinOrderFee" label="조건부 무료 최소 주문 금액" rules={[{ required: true, message: '조건부 무료 최소 주문 금액을 입력하세요' }]}>
+                                                        <Form.Item name="deliveryMinOrderFee" label="조건부 무료 최소 주문 금액(원 이상 구매시 배송비 무료)" rules={[{ required: true, message: '조건부 무료 최소 주문 금액을 입력하세요' }]}>
                                                             <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} style={{ width: '100%' }} />
                                                         </Form.Item>
                                                     )}
@@ -487,6 +493,68 @@ const ProductForm: React.FC = () => {
                                                     </Form.Item>
                                                 </Col>
                                             </Row>
+
+                                            {(deliveryType === 'REPEAT' || deliveryType === 'SECTION') && (
+                                                <div style={{ marginTop: 16, padding: '16px', background: '#fafafa', borderRadius: '8px' }}>
+                                                    <Typography.Text strong>
+                                                        {deliveryType === 'REPEAT' ? '수량별 반복 설정' : '수량별 구간 설정'}
+                                                    </Typography.Text>
+                                                    <div style={{ marginTop: 8 }}>
+                                                        <Form.List name="deliveryRules">
+                                                            {(fields, { add, remove }) => (
+                                                                <>
+                                                                    {fields.map(({ key, name, ...restField }) => (
+                                                                        <Space key={key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                                                            <Form.Item
+                                                                                {...restField}
+                                                                                name={[name, 'minQuantity']}
+                                                                                label={deliveryType === 'REPEAT' ? '반복 단위(개)' : '최소 수량'}
+                                                                                rules={[{ required: true, message: '필수' }]}
+                                                                            >
+                                                                                <InputNumber min={1} placeholder="수량" />
+                                                                            </Form.Item>
+                                                                            {deliveryType === 'SECTION' && (
+                                                                                <Form.Item
+                                                                                    {...restField}
+                                                                                    name={[name, 'maxQuantity']}
+                                                                                    label="최대 수량"
+                                                                                >
+                                                                                    <InputNumber min={1} placeholder="공백 시 무제한" />
+                                                                                </Form.Item>
+                                                                            )}
+                                                                            <Form.Item
+                                                                                {...restField}
+                                                                                name={[name, 'deliveryFee']}
+                                                                                label="배송비"
+                                                                                rules={[{ required: true, message: '필수' }]}
+                                                                            >
+                                                                                <InputNumber min={0} formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} />
+                                                                            </Form.Item>
+                                                                            {deliveryType === 'SECTION' && (
+                                                                                <Button type="link" danger onClick={() => remove(name)} icon={<DeleteOutlined />} />
+                                                                            )}
+                                                                        </Space>
+                                                                    ))}
+                                                                    {deliveryType === 'SECTION' && (
+                                                                        <Form.Item>
+                                                                            <Button type="dashed" onClick={() => add()} block icon={<SearchOutlined />}>
+                                                                                구간 추가
+                                                                            </Button>
+                                                                        </Form.Item>
+                                                                    )}
+                                                                    {deliveryType === 'REPEAT' && fields.length === 0 && (
+                                                                        <Form.Item>
+                                                                            <Button type="dashed" onClick={() => add()} block icon={<SearchOutlined />}>
+                                                                                반복 규칙 설정
+                                                                            </Button>
+                                                                        </Form.Item>
+                                                                    )}
+                                                                </>
+                                                            )}
+                                                        </Form.List>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </Card>
                                         <Card title="리뷰 정책" size="small">
                                             <Form.Item name="reviewYn" label="리뷰 작성 가능 여부">

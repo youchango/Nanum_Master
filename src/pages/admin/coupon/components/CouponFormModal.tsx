@@ -149,6 +149,7 @@ const CouponFormModal: React.FC<Props> = ({ visible, onCancel, onSuccess, siteCd
               setIsProductModalVisible(false);
           }}
           addedProductIds={form.getFieldValue('targetProductId') ? [form.getFieldValue('targetProductId')] : []}
+          pageSize={10}
       />
     </CommonModalForm>
   );
