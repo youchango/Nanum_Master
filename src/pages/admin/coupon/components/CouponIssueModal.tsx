@@ -3,7 +3,7 @@ import { Card, Button, Space, Typography, Divider, App, Tag, Flex } from 'antd';
 import { SearchOutlined, UserOutlined, DeleteOutlined } from '@ant-design/icons';
 import CommonModalForm from '@/components/common/CommonModalForm';
 import { couponService, type CouponResponse } from '@/services/admin/coupon/couponService';
-import MemberDetailModal from '@/components/admin/member/MemberDetailModal';
+import MemberEditModal from '@/components/admin/member/MemberEditModal';
 import type { MemberDTO } from '@/services/admin/member/memberService';
 
 const { Text, Title } = Typography;
@@ -182,7 +182,7 @@ const CouponIssueModal: React.FC<Props> = ({ visible, coupon, onCancel, onSucces
         </div>
       </CommonModalForm>
 
-      <MemberDetailModal 
+      <MemberEditModal 
           open={isMemberModalVisible}
           onCancel={() => setIsMemberModalVisible(false)}
           onSelect={(members) => {

@@ -1,181 +1,109 @@
-import React, { useState } from 'react';
-import { Modal, Input, Table, Button, Tag, Space, Select } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
-import { SearchOutlined } from '@ant-design/icons';
+import React from 'react';
+import { Modal, Descriptions, Tag, Typography, Divider, Button } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { memberService, type MemberDTO } from '@/services/admin/member/memberService';
+import dayjs from 'dayjs';
+import { memberService } from '@/services/admin/member/memberService';
+
+const { Title, Text } = Typography;
 
 interface MemberDetailModalProps {
     open: boolean;
     onCancel: () => void;
-    onSelect: (members: MemberDTO[]) => void;
-    title?: string;
-    selectedMemberCodes?: string[];
+    memberCode: string | null;
 }
 
 /**
- * 회원 검색 및 지정 모달 (다중 선택 가능)
+ * 회원 상세 정보 보기 모달
  */
 const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
     open,
     onCancel,
-    onSelect,
-    title = "회원 검색 및 지정",
-    selectedMemberCodes = []
+    memberCode
 }) => {
-    // UI 검색 상태
-    const [inputKeyword, setInputKeyword] = useState('');
-    const [inputRole, setInputRole] = useState<string | undefined>('ALL');
-
-    // 쿼리 상태
-    const [queryKeyword, setQueryKeyword] = useState('');
-    const [queryRole, setQueryRole] = useState<string | undefined>('ALL');
-
-    // 페이징
-    const [currentPage, setCurrentPage] = useState(1);
-    const pageSize = 10;
-
-    // 선택된 행 관리 (내부 상태)
-    const [selectedRows, setSelectedRows] = useState<MemberDTO[]>([]);
-    const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(selectedMemberCodes);
-
-    // 모달이 열릴 때 초기 선택 상태 동기화
-    React.useEffect(() => {
-        if (open) {
-            setSelectedRowKeys(selectedMemberCodes);
-        }
-    }, [open, selectedMemberCodes]);
-
-    const { data: memberData, isLoading } = useQuery({
-        queryKey: ['memberSearchDetail', queryKeyword, queryRole, currentPage],
-        queryFn: () => memberService.getList({
-            page: currentPage,
-            size: pageSize,
-            searchKeyword: queryKeyword,
-            searchRole: queryRole === 'ALL' ? undefined : queryRole
-        }),
-        select: (res) => res.data.data,
-        enabled: open
+    const { data: member, isLoading } = useQuery({
+        queryKey: ['memberDetail', memberCode],
+        queryFn: () => memberCode ? memberService.getDetail(memberCode) : Promise.reject('No memberCode'),
+        enabled: open && !!memberCode,
+        select: (res: any) => res.data.data
     });
 
-    const handleSearch = () => {
-        setCurrentPage(1);
-        setQueryKeyword(inputKeyword);
-        setQueryRole(inputRole);
-    };
-
-    const handleOk = () => {
-        onSelect(selectedRows);
-        onCancel();
-    };
-
-    const columns: ColumnsType<MemberDTO> = [
-        {
-            title: '회원명',
-            dataIndex: 'memberName',
-            key: 'memberName',
-        },
-        {
-            title: '아이디',
-            dataIndex: 'memberId',
-            key: 'memberId',
-        },
-        {
-            title: '연락처',
-            dataIndex: 'mobilePhone',
-            key: 'mobilePhone',
-        },
-        {
-            title: '구분',
-            dataIndex: 'memberType',
-            key: 'memberType',
-            render: (type) => {
-                let color = 'default';
-                let text = type;
-                if (type === 'U') { color = 'blue'; text = '일반'; }
-                if (type === 'B') { color = 'orange'; text = '기업'; }
-                if (type === 'V') { color = 'purple'; text = '보훈'; }
-                return <Tag color={color}>{text}</Tag>;
-            }
-        },
-        {
-            title: '권한',
-            dataIndex: 'role',
-            key: 'role',
-            render: (role) => {
-                let color = 'default';
-                if (role === 'ROLE_MASTER') color = 'red';
-                if (role === 'ROLE_BIZ') color = 'blue';
-                return <Tag color={color}>{role}</Tag>;
-            }
-        }
-    ];
-
-    const rowSelection = {
-        selectedRowKeys,
-        onChange: (keys: React.Key[], rows: MemberDTO[]) => {
-            setSelectedRowKeys(keys);
-            // 전체 선택된 row 데이터를 유지하기 위해 이전 선택과 현재 선택을 합칩니다.
-            // (페이징 시 사라지는 데이터 방지 로직이 필요할 수 있으나, 여기서는 간단히 처리)
-            setSelectedRows(rows);
-        },
-        preserveSelectedRowKeys: true,
+    const getMemberTypeLabel = (type: string) => {
+        const typeMap: Record<string, { label: string; color: string }> = {
+            'U': { label: '일반 회원', color: 'blue' },
+            'B': { label: '기업 회원', color: 'orange' },
+            'V': { label: '보훈 회원', color: 'purple' }
+        };
+        return typeMap[type] || { label: type, color: 'default' };
     };
 
     return (
         <Modal
-            title={title}
+            title={<Title level={4} style={{ margin: 0 }}>회원 상세 정보</Title>}
             open={open}
             onCancel={onCancel}
-            onOk={handleOk}
-            width={800}
-            destroyOnHidden
-            okText="지정 완료"
-            cancelText="취소"
+            width={700}
+            footer={[
+                <Button key="close" onClick={onCancel}>닫기</Button>
+            ]}
         >
-            <Space style={{ marginBottom: 16 }} wrap>
-                <Select
-                    placeholder="회원 구분 선택"
-                    style={{ width: 140 }}
-                    value={inputRole}
-                    onChange={setInputRole}
-                >
-                    <Select.Option value="ALL">전체 등급</Select.Option>
-                    <Select.Option value="ROLE_USER">일반 회원</Select.Option>
-                    <Select.Option value="ROLE_BIZ">기업 회원</Select.Option>
-                    <Select.Option value="ROLE_VETERAN">보훈 회원</Select.Option>
-                </Select>
-                <Input
-                    placeholder="이름/ID 검색"
-                    value={inputKeyword}
-                    onChange={(e) => setInputKeyword(e.target.value)}
-                    onPressEnter={handleSearch}
-                    style={{ width: 250 }}
-                />
-                <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
-                    검색
-                </Button>
-            </Space>
+            {isLoading ? (
+                <div style={{ padding: '40px', textAlign: 'center' }}>데이터를 불러오는 중...</div>
+            ) : member ? (
+                <div>
+                    <Descriptions title="기본 정보" bordered column={2} size="small">
+                        <Descriptions.Item label="성명">{member.memberName}</Descriptions.Item>
+                        <Descriptions.Item label="아이디">{member.memberId}</Descriptions.Item>
+                        <Descriptions.Item label="회원유형">
+                            <Tag color={getMemberTypeLabel(member.memberType).color}>
+                                {getMemberTypeLabel(member.memberType).label}
+                            </Tag>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="권한">{member.role}</Descriptions.Item>
+                        <Descriptions.Item label="휴대폰">{member.mobilePhone || '-'}</Descriptions.Item>
+                        <Descriptions.Item label="이메일">{member.email || '-'}</Descriptions.Item>
+                        <Descriptions.Item label="가입일">{member.createdAt ? dayjs(member.createdAt).format('YYYY-MM-DD HH:mm:ss') : '-'}</Descriptions.Item>
+                        <Descriptions.Item label="상태">
+                            {member.withdrawYn === 'Y' ? <Tag color="red">탈퇴</Tag> : <Tag color="green">정상</Tag>}
+                        </Descriptions.Item>
+                    </Descriptions>
 
-            <Table
-                rowSelection={{
-                    type: 'checkbox',
-                    ...rowSelection,
-                }}
-                columns={columns}
-                dataSource={memberData?.memberList || []}
-                rowKey="memberCode"
-                loading={isLoading}
-                pagination={{
-                    current: currentPage,
-                    pageSize: pageSize,
-                    position: ['bottomCenter'],
-                    total: memberData?.totalCount || 0,
-                    onChange: setCurrentPage,
-                    showSizeChanger: false
-                }}
-                size="small"
-            />
+                    <Divider style={{ margin: '20px 0' }} />
+
+                    <Descriptions title="주소 정보" bordered column={1} size="small">
+                        <Descriptions.Item label="우편번호">{member.zipcode || '-'}</Descriptions.Item>
+                        <Descriptions.Item label="주소">
+                            {member.address} {member.addressDetail}
+                        </Descriptions.Item>
+                    </Descriptions>
+
+                    {member.memberType === 'B' && (
+                        <>
+                            <Divider style={{ margin: '20px 0' }} />
+                            <Descriptions title="기업 정보" bordered column={2} size="small">
+                                <Descriptions.Item label="사업자 번호">{member.businessNumber || '-'}</Descriptions.Item>
+                                <Descriptions.Item label="상호명">{member.companyName || '-'}</Descriptions.Item>
+                                <Descriptions.Item label="대표자명">{member.ceoName || '-'}</Descriptions.Item>
+                                <Descriptions.Item label="업태/종목">{member.businessType} / {member.businessItem}</Descriptions.Item>
+                            </Descriptions>
+                        </>
+                    )}
+
+                    <Divider style={{ margin: '20px 0' }} />
+
+                    <Descriptions title="관리 정보" bordered column={1} size="small">
+                        <Descriptions.Item label="승인 여부">
+                            <Tag color={member.applyYn === 'Y' ? 'success' : 'warning'}>
+                                {member.applyYn === 'Y' ? '승인' : '미승인'}
+                            </Tag>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="관리자 메모">
+                            <Text style={{ whiteSpace: 'pre-wrap' }}>{member.memo || '등록된 메모가 없습니다.'}</Text>
+                        </Descriptions.Item>
+                    </Descriptions>
+                </div>
+            ) : (
+                <div style={{ padding: '40px', textAlign: 'center' }}>회원 정보를 찾을 수 없습니다.</div>
+            )}
         </Modal>
     );
 };

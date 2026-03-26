@@ -101,7 +101,7 @@ const PaymentListPage: React.FC = () => {
                 let color = 'default';
                 let label = status;
                 if (status === 'PAID') { color = 'green'; label = '결제완료'; }
-                else if (status === 'PENDING') { color = 'orange'; label = '결제대기'; }
+                else if (status === 'PAYMENT_WAIT') { color = 'orange'; label = '결제대기'; }
                 else if (status === 'CANCELLED') { color = 'red'; label = '결제취소'; }
                 return <Tag color={color}>{label}</Tag>;
             }
@@ -131,7 +131,7 @@ const PaymentListPage: React.FC = () => {
                     <Space>
                         <Radio.Group value={searchParams.status} onChange={handleStatusChange}>
                             <Radio.Button value="">전체</Radio.Button>
-                            <Radio.Button value="PENDING">결제대기</Radio.Button>
+                            <Radio.Button value="PAYMENT_WAIT">결제대기</Radio.Button>
                             <Radio.Button value="PAID">결제완료</Radio.Button>
                             <Radio.Button value="CANCELLED">결제취소</Radio.Button>
                         </Radio.Group>

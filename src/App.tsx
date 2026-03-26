@@ -12,6 +12,7 @@ import ManagerListPage from '@/pages/admin/members/ManagerListPage';
 import ProductForm from '@/pages/admin/product/ProductForm';
 import ProductList from '@/pages/admin/product/ProductList';
 import ProductSiteList from '@/pages/admin/product/ProductSiteList';
+import OrderListPage from '@/pages/admin/order/OrderListPage';
 import PaymentListPage from '@/pages/admin/payment/PaymentListPage';
 import CashReceiptListPage from '@/pages/admin/payment/CashReceiptListPage';
 import TaxInvoiceListPage from '@/pages/admin/payment/TaxInvoiceListPage';
@@ -113,8 +114,8 @@ function App() {
                   <Route path="products/:id" element={<ProductForm />} />
                   <Route path="products/categories" element={<CategoryManagement />} />
 
-                  {/* Order & Delivery Routes - Placeholder */}
-                  <Route path="orders" element={<div>주문 관리 (준비중)</div>} />
+                  {/* Order & Delivery Routes */}
+                  <Route path="orders" element={<OrderListPage />} />
                   <Route path="delivery" element={<div>배송 관리 (준비중)</div>} />
 
                   {/* Payment Routes */}
