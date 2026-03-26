@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Input, DatePicker, Select, Typography, Tag, Flex, Modal, message } from 'antd';
+import { Card, Button, Input, DatePicker, Select, Typography, Tag, Flex } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
@@ -7,11 +7,13 @@ import { ShoppingCartOutlined, SearchOutlined } from '@ant-design/icons';
 
 import { orderService, type OrderListItem, type OrderStatus } from '@/services/admin/order/orderService';
 import { useAuthStore } from '@/store/useAuthStore';
+import { antdInstance } from '@/utils/antdInstance';
 import SiteTab from '@/components/common/SiteTab';
 import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 import OrderDetailModal from './components/OrderDetailModal';
 import MemberDetailModal from '@/components/admin/member/MemberDetailModal';
+import DeliveryModal from './components/DeliveryModal';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -50,21 +52,26 @@ const OrderListPage: React.FC = () => {
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
     const [selectedMemberCode, setSelectedMemberCode] = useState<string | null>(null);
     const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
+    
+    // Delivery Modal State
+    const [deliveryOrderId, setDeliveryOrderId] = useState<number | null>(null);
+    const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState(false);
+
     const queryClient = useQueryClient();
 
     const confirmPaymentMutation = useMutation({
         mutationFn: (orderId: number) => orderService.confirmPayment(orderId),
         onSuccess: () => {
-            message.success('결제 처리가 완료되었습니다.');
+            antdInstance.message.success('결제 처리가 완료되었습니다.');
             queryClient.invalidateQueries({ queryKey: ['adminOrders'] });
         },
         onError: () => {
-            message.error('결제 처리 중 오류가 발생했습니다.');
+            antdInstance.message.error('결제 처리 중 오류가 발생했습니다.');
         }
     });
 
     const handleConfirmPayment = (orderId: number) => {
-        Modal.confirm({
+        antdInstance.modal.confirm({
             title: '결제 처리 확인',
             content: '해당 주문을 결제 완료 처리하시겠습니까? (상태가 배송준비로 변경됩니다)',
             okText: '확인',
@@ -117,12 +124,6 @@ const OrderListPage: React.FC = () => {
             render: (_, __, index) => (orderData?.totalCount || 0) - ((currentPage - 1) * pageSize) - index
         },
         {
-            title: '주문일시',
-            dataIndex: 'createdAt',
-            key: 'createdAt',
-            render: (val) => dayjs(val).format('YYYY-MM-DD HH:mm:ss')
-        },
-        {
             title: '주문번호',
             dataIndex: 'orderNo',
             key: 'orderNo',
@@ -170,18 +171,36 @@ const OrderListPage: React.FC = () => {
             }
         },
         {
+            title: '주문일시',
+            dataIndex: 'createdAt',
+            key: 'createdAt',
+            render: (val) => dayjs(val).format('YYYY-MM-DD HH:mm:ss')
+        },
+        {
             title: '관리',
             key: 'action',
             width: 120,
             render: (_, record) => (
                 <Flex gap="small">
-                    {activeStatus === 'PAYMENT_WAIT' && (
-                        <Button 
-                            size="small" 
-                            type="primary" 
+                    {record.status === 'PAYMENT_WAIT' && (
+                        <Button
+                            size="small"
+                            type="primary"
                             onClick={() => handleConfirmPayment(record.orderId)}
                         >
                             결제처리
+                        </Button>
+                    )}
+                    {record.status === 'PREPARING' && (
+                        <Button
+                            size="small"
+                            type="primary"
+                            onClick={() => {
+                                setDeliveryOrderId(record.orderId);
+                                setIsDeliveryModalOpen(true);
+                            }}
+                        >
+                            송장등록
                         </Button>
                     )}
                 </Flex>
@@ -273,6 +292,18 @@ const OrderListPage: React.FC = () => {
                 onCancel={() => {
                     setIsMemberModalOpen(false);
                     setSelectedMemberCode(null);
+                }}
+            />
+
+            <DeliveryModal
+                open={isDeliveryModalOpen}
+                orderId={deliveryOrderId}
+                onClose={() => {
+                    setIsDeliveryModalOpen(false);
+                    setDeliveryOrderId(null);
+                }}
+                onSuccess={() => {
+                    queryClient.invalidateQueries({ queryKey: ['adminOrders'] });
                 }}
             />
         </div>

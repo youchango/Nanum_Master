@@ -47,6 +47,26 @@ export interface OrderDetailResponse {
     paymentStatus: string;
     createdAt: string;
     items: OrderDetailItem[];
+    payments: OrderPayment[];
+    deliveries: OrderDelivery[];
+}
+
+export interface OrderPayment {
+    paymentId: number;
+    paymentPrice: number;
+    paymentStatus: string;
+    paymentMethod: string;
+    depositorName?: string;
+    paymentDate?: string;
+}
+
+export interface OrderDelivery {
+    deliveryId: number;
+    deliveryCorp?: string;
+    trackingNumber?: string;
+    status: string;
+    shippedAt?: string;
+    completedAt?: string;
 }
 
 export interface OrderDetailItem {
@@ -77,6 +97,12 @@ export interface UpdateStatusRequest {
     trackingNumber?: string;
 }
 
+export interface DeliveryRegisterRequest {
+    orderDetailId: number;
+    deliveryCorp: string;
+    trackingNumber: string;
+}
+
 export const orderService = {
     getList: (params: OrderSearchDTO) => {
         const searchParams = {
@@ -101,5 +127,9 @@ export const orderService = {
 
     cancelOrder: (orderId: number) => {
         return apiClient.post<ResponseDTO<string>>(`/admin/orders/${orderId}/cancel`);
+    },
+
+    registerDelivery: (orderId: number, data: DeliveryRegisterRequest[]) => {
+        return apiClient.post<ResponseDTO<string>>(`/admin/orders/${orderId}/delivery`, data);
     }
 };

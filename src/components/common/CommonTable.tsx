@@ -53,8 +53,8 @@ const CommonTable = <T extends object>({
                 onChange: onPageChange,
                 showSizeChanger: false,
                 placement: ['bottomCenter'],
-                showTotal: (total) => `Total ${total} items`
-            }}
+                showFirstLastButtons: true
+            } as any}
             onRow={onRow}
             expandable={expandable}
             bordered

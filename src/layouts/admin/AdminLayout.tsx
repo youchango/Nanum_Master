@@ -91,7 +91,7 @@ const AdminLayout: React.FC = () => {
       icon: <DollarOutlined />,
       requiredRoles: ['ROLE_MASTER', 'ROLE_SCM', 'ROLE_ADMIN'],
       children: [
-        { key: '/admin/payments', label: '결제 목록', onClick: () => navigate('/admin/payments') },
+        // { key: '/admin/payments', label: '결제 목록', onClick: () => navigate('/admin/payments') },
         { key: '/admin/payments/cash-receipts', label: '현금영수증 신청', onClick: () => navigate('/admin/payments/cash-receipts') },
         { key: '/admin/payments/tax-invoices', label: '세금계산서 신청', onClick: () => navigate('/admin/payments/tax-invoices') }
       ],
