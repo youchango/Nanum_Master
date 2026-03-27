@@ -70,6 +70,17 @@ const OrderListPage: React.FC = () => {
         }
     });
 
+    const completeDeliveryMutation = useMutation({
+        mutationFn: (orderId: number) => orderService.completeDelivery(orderId),
+        onSuccess: () => {
+            antdInstance.message.success('배송 완료 처리가 완료되었습니다.');
+            queryClient.invalidateQueries({ queryKey: ['adminOrders'] });
+        },
+        onError: () => {
+            antdInstance.message.error('배송 완료 처리 중 오류가 발생했습니다.');
+        }
+    });
+
     const handleConfirmPayment = (orderId: number) => {
         antdInstance.modal.confirm({
             title: '결제 처리 확인',
@@ -77,6 +88,16 @@ const OrderListPage: React.FC = () => {
             okText: '확인',
             cancelText: '취소',
             onOk: () => confirmPaymentMutation.mutate(orderId)
+        });
+    };
+
+    const handleCompleteDelivery = (orderId: number) => {
+        antdInstance.modal.confirm({
+            title: '배송 완료 처리 확인',
+            content: '해당 주문을 배송 완료 처리하시겠습니까?',
+            okText: '확인',
+            cancelText: '취소',
+            onOk: () => completeDeliveryMutation.mutate(orderId)
         });
     };
 
@@ -201,6 +222,15 @@ const OrderListPage: React.FC = () => {
                             }}
                         >
                             송장등록
+                        </Button>
+                    )}
+                    {record.status === 'SHIPPING' && (
+                        <Button
+                            size="small"
+                            type="primary"
+                            onClick={() => handleCompleteDelivery(record.orderId)}
+                        >
+                            완료처리
                         </Button>
                     )}
                 </Flex>

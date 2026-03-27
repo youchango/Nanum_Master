@@ -131,5 +131,9 @@ export const orderService = {
 
     registerDelivery: (orderId: number, data: DeliveryRegisterRequest[]) => {
         return apiClient.post<ResponseDTO<string>>(`/admin/orders/${orderId}/delivery`, data);
+    },
+
+    completeDelivery: (orderId: number) => {
+        return apiClient.post<ResponseDTO<string>>(`/admin/orders/${orderId}/complete-delivery`);
     }
 };
