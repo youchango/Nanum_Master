@@ -20,6 +20,7 @@ export interface OrderListItem {
     memberCode: string;
     receiverName: string;
     createdAt: string;
+    memo?: string;
 }
 
 export interface OrderListResponse {
@@ -46,6 +47,7 @@ export interface OrderDetailResponse {
     paymentMethod: string;
     paymentStatus: string;
     createdAt: string;
+    memo?: string;
     items: OrderDetailItem[];
     payments: OrderPayment[];
     deliveries: OrderDelivery[];
@@ -103,6 +105,10 @@ export interface DeliveryRegisterRequest {
     trackingNumber: string;
 }
 
+export interface MemoUpdateRequest {
+    memo: string;
+}
+
 export const orderService = {
     getList: (params: OrderSearchDTO) => {
         const searchParams = {
@@ -135,5 +141,9 @@ export const orderService = {
 
     completeDelivery: (orderId: number) => {
         return apiClient.post<ResponseDTO<string>>(`/admin/orders/${orderId}/complete-delivery`);
+    },
+
+    updateMemo: (orderId: number, data: MemoUpdateRequest) => {
+        return apiClient.patch<ResponseDTO<string>>(`/admin/orders/${orderId}/memo`, data);
     }
 };

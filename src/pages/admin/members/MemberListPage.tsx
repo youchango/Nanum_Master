@@ -11,7 +11,9 @@ import CommonTable from '@/components/common/CommonTable';
 import SearchFilterBar from '@/components/common/SearchFilterBar';
 import PhoneNumberInput from '@/components/common/PhoneNumberInput';
 import AddressSearchModal from '@/components/common/AddressSearchModal';
-import { Space } from 'antd';
+import { Space, Tooltip } from 'antd';
+import { EditOutlined } from '@ant-design/icons';
+import MemberMemoModal from './components/MemberMemoModal';
 
 const { Option } = Select;
 const { Title } = Typography;
@@ -102,6 +104,10 @@ const MemberListPage: React.FC = () => {
     const [isEdit, setIsEdit] = useState(false);
     const [currentId, setCurrentId] = useState<string | null>(null);
     const [form] = Form.useForm();
+
+    // Memo Modal States
+    const [isMemoModalOpen, setIsMemoModalOpen] = useState(false);
+    const [memoTargetMember, setMemoTargetMember] = useState<{ code: string; memo: string } | null>(null);
 
 
 
@@ -301,16 +307,34 @@ const MemberListPage: React.FC = () => {
             )
         },
         {
-            title: '관리자 메모',
+            title: '메모',
             dataIndex: 'memo',
             key: 'memo',
             width: 150,
-            ellipsis: true,
+            render: (_, record) => (
+                <Space>
+                    <Tooltip title="메모 수정">
+                        <Button
+                            size="small"
+                            icon={<EditOutlined />}
+                            onClick={() => {
+                                setMemoTargetMember({
+                                    code: record.memberCode || '',
+                                    memo: record.memo || ''
+                                });
+                                setIsMemoModalOpen(true);
+                            }}
+                        >
+                            메모
+                        </Button>
+                    </Tooltip>
+                </Space>
+            )
         },
         {
             title: '관리',
             key: 'action',
-            width: 150,
+            width: 120, // Adjusted width
             render: (_, record) => (
                 <TableActionButtons
                     onEdit={() => handleOpenModal(record)}
@@ -508,6 +532,16 @@ const MemberListPage: React.FC = () => {
                 </Form>
             </Modal>
 
+
+            <MemberMemoModal
+                open={isMemoModalOpen}
+                onCancel={() => {
+                    setIsMemoModalOpen(false);
+                    setMemoTargetMember(null);
+                }}
+                memberCode={memoTargetMember?.code || null}
+                initialMemo={memoTargetMember?.memo}
+            />
 
             <AddressSearchModal
                 open={isAddressSearchOpen}

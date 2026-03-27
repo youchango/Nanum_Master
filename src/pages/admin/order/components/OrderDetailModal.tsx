@@ -146,7 +146,6 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ orderId, open, onCl
                                                 ({order.receiverZipcode}) {order.receiverAddress} {order.receiverDetail}
                                             </Descriptions.Item>
                                             <Descriptions.Item label="배송메모">{order.deliveryMemo || '-'}</Descriptions.Item>
-                                            <Descriptions.Item label="송장번호">{order.trackingNumber || '-'}</Descriptions.Item>
                                         </Descriptions>
 
                                         <Divider style={{ margin: '20px 0' }} />

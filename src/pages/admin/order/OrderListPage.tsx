@@ -14,6 +14,7 @@ import SearchFilterBar from '@/components/common/SearchFilterBar';
 import OrderDetailModal from './components/OrderDetailModal';
 import MemberDetailModal from '@/components/admin/member/MemberDetailModal';
 import DeliveryModal from './components/DeliveryModal';
+import OrderMemoModal from './components/OrderMemoModal';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -52,10 +53,15 @@ const OrderListPage: React.FC = () => {
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
     const [selectedMemberCode, setSelectedMemberCode] = useState<string | null>(null);
     const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
-    
+
     // Delivery Modal State
     const [deliveryOrderId, setDeliveryOrderId] = useState<number | null>(null);
     const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState(false);
+
+    // Memo Modal State
+    const [memoOrderId, setMemoOrderId] = useState<number | null>(null);
+    const [isMemoModalOpen, setIsMemoModalOpen] = useState(false);
+    const [initialMemo, setInitialMemo] = useState('');
 
     const queryClient = useQueryClient();
 
@@ -198,6 +204,22 @@ const OrderListPage: React.FC = () => {
             render: (val) => dayjs(val).format('YYYY-MM-DD HH:mm:ss')
         },
         {
+            title: '메모',
+            key: 'memo',
+            render: (_, record) => (
+                <Button
+                    size="small"
+                    onClick={() => {
+                        setMemoOrderId(record.orderId);
+                        setInitialMemo(record.memo || '');
+                        setIsMemoModalOpen(true);
+                    }}
+                >
+                    메모
+                </Button>
+            )
+        },
+        {
             title: '관리',
             key: 'action',
             width: 120,
@@ -334,6 +356,16 @@ const OrderListPage: React.FC = () => {
                 }}
                 onSuccess={() => {
                     queryClient.invalidateQueries({ queryKey: ['adminOrders'] });
+                }}
+            />
+
+            <OrderMemoModal
+                open={isMemoModalOpen}
+                orderId={memoOrderId}
+                initialMemo={initialMemo}
+                onClose={() => {
+                    setIsMemoModalOpen(false);
+                    setMemoOrderId(null);
                 }}
             />
         </div>

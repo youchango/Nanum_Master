@@ -104,5 +104,8 @@ export const memberService = {
         });
     },
 
-
+    // 메모 업데이트
+    updateMemo: (memberCode: string, memo: string) => {
+        return apiClient.patch(`/admin/members/${memberCode}/memo`, { memo });
+    },
 };
