@@ -1,8 +1,11 @@
 # Stage 1: Build React App
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package.json ./
-RUN npm install
+# package.json과 package-lock.json을 함께 복사하여 npm ci가 동작하도록 준비
+COPY package.json package-lock.json ./
+# npm ci: package-lock.json 기준 결정론적 설치 (Docker/CI 환경 권장)
+# --legacy-peer-deps: react-quill의 peer dependency 호환성 문제 우회
+RUN npm ci --legacy-peer-deps
 COPY . .
 
 # Receive VITE_API_BASE_URL from build-arg (passed from Jenkins/CI)
