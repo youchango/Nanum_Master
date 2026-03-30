@@ -14,7 +14,7 @@ export default defineConfig({
     proxy: {
       '/api/v1': {
         target: 'http://localhost:8090', // Nanum Backend (Local)
-        // target: 'https://production-server.com/', // Production server (uncomment when deploying)
+        // target: 'https://nanum-server.ttcc.co.kr/', // Production server (uncomment when deploying)
         changeOrigin: true,
         secure: false,
       },
